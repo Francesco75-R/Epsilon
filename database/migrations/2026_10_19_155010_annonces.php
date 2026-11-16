@@ -21,6 +21,7 @@ return new class extends Migration
             $table->json('photos');
             $table->bigInteger('prix');
             $table->text('description');
+            $table->integer('stock')->default(1);
             $table->timestamps();
         });
     }

@@ -4,8 +4,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <meta name="description" content="Epsilon Marketplace - Achetez et vendez près de chez vous au Togo en toute sécurité. Des milliers de bonnes affaires vérifiées chaque jour.">
-    <title>@yield('title', 'Epsilon Marketplace | Place de marché nationale n°1 au Togo')</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="description" content="{{ __('Epsilon Marketplace - Achetez et vendez près de chez vous au Togo en toute sécurité. Des milliers de bonnes affaires vérifiées chaque jour.') }}">
+    <title>@yield('title', __('Epsilon Marketplace | Place de marché nationale n°1 au Togo'))</title>
 
     <!-- Google Fonts: Plus Jakarta Sans & Material Symbols -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -173,24 +174,24 @@
             <div class="flex items-center gap-3">
                 <span class="material-symbols-outlined text-secondary-fixed text-[24px]">photo_library</span>
                 <div>
-                    <h4 id="gallery-title" class="font-bold text-sm sm:text-base text-white truncate max-w-[280px] sm:max-w-md">Galerie photos</h4>
+                    <h4 id="gallery-title" class="font-bold text-sm sm:text-base text-white truncate max-w-[280px] sm:max-w-md">{{ __('Galerie photos') }}</h4>
                     <span id="gallery-counter" class="text-xs text-slate-400">Photo 1 / 1</span>
                 </div>
             </div>
-            <button type="button" onclick="closePhotoGallery()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center transition-colors text-white cursor-pointer" title="Fermer la galerie (Echap)">
+            <button type="button" onclick="closePhotoGallery()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center transition-colors text-white cursor-pointer" title="{{ __('Fermer la galerie (Echap)') }}">
                 <span class="material-symbols-outlined text-[24px]">close</span>
             </button>
         </div>
 
         <!-- Centre : Image en grand avec flèches précédente / suivante -->
         <div class="relative flex-1 flex items-center justify-center max-w-5xl mx-auto w-full my-4 overflow-hidden">
-            <button type="button" id="gallery-prev-btn" onclick="prevGalleryPhoto()" class="absolute left-2 z-10 w-12 h-12 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center transition-all cursor-pointer" title="Précédente">
+            <button type="button" id="gallery-prev-btn" onclick="prevGalleryPhoto()" class="absolute left-2 z-10 w-12 h-12 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center transition-all cursor-pointer" title="{{ __('Précédente') }}">
                 <span class="material-symbols-outlined text-[28px]">chevron_left</span>
             </button>
 
-            <img id="gallery-main-img" src="" alt="Vue agrandie" class="max-h-[68vh] max-w-full object-contain rounded-2xl shadow-2xl transition-all duration-200">
+            <img id="gallery-main-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="{{ __('Vue agrandie') }}" class="max-h-[68vh] max-w-full object-contain rounded-2xl shadow-2xl transition-all duration-200">
 
-            <button type="button" id="gallery-next-btn" onclick="nextGalleryPhoto()" class="absolute right-2 z-10 w-12 h-12 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center transition-all cursor-pointer" title="Suivante">
+            <button type="button" id="gallery-next-btn" onclick="nextGalleryPhoto()" class="absolute right-2 z-10 w-12 h-12 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center transition-all cursor-pointer" title="{{ __('Suivante') }}">
                 <span class="material-symbols-outlined text-[28px]">chevron_right</span>
             </button>
         </div>
@@ -201,82 +202,8 @@
         </div>
     </div>
 
-    <!-- ================================================================= -->
-    <!-- MODALE FLOTTANTE : AJOUTER AU PANIER                             -->
-    <!-- ================================================================= -->
-    <div id="add-to-cart-modal" class="fixed inset-0 z-[110] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 hidden" style="display: none;" onclick="closeAddToCartModal(event)">
-        <div class="bg-white rounded-3xl shadow-2xl border border-slate-100 max-w-md w-full overflow-hidden animate-[fadeIn_0.2s_ease-out] transform transition-all">
-            <!-- Entête modale -->
-            <div class="p-5 sm:p-6 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-xl bg-secondary/20 flex items-center justify-center text-secondary-fixed">
-                        <span class="material-symbols-outlined text-[22px]">shopping_cart</span>
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-base sm:text-lg text-white">Ajouter au panier</h3>
-                        <p class="text-xs text-slate-300">Confirmez votre sélection d'article</p>
-                    </div>
-                </div>
-                <button type="button" onclick="closeAddToCartModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer" title="Fermer">
-                    <span class="material-symbols-outlined text-[20px]">close</span>
-                </button>
-            </div>
-
-            <!-- Corps modale -->
-            <div class="p-5 sm:p-6 space-y-5">
-                <!-- Détail produit sélectionné -->
-                <div class="flex gap-4 items-center bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
-                    <img id="cart-modal-photo" src="" alt="Produit" class="w-20 h-20 rounded-xl object-cover border border-slate-200/80 flex-shrink-0">
-                    <div class="flex-1 min-w-0">
-                        <span id="cart-modal-category" class="text-[11px] font-bold text-secondary uppercase tracking-wider block truncate">Catégorie</span>
-                        <h4 id="cart-modal-title" class="font-bold text-slate-800 text-sm sm:text-base truncate">Titre de l'annonce</h4>
-                        <div class="flex items-center gap-1.5 mt-1 text-xs text-slate-500">
-                            <span class="material-symbols-outlined text-[15px] text-slate-400">location_on</span>
-                            <span id="cart-modal-location" class="truncate">Lieu</span>
-                        </div>
-                        <div class="mt-1.5">
-                            <span id="cart-modal-price" class="text-base font-extrabold text-secondary">0</span>
-                            <span class="text-xs font-bold text-slate-600">FCFA</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Sélecteur de quantité -->
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Quantité souhaitée</label>
-                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl p-2">
-                        <button type="button" onclick="changeCartQuantity(-1)" class="w-10 h-10 rounded-xl bg-white border border-slate-200 hover:border-slate-300 flex items-center justify-center text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer font-bold text-lg">
-                            -
-                        </button>
-                        <input id="cart-modal-qty" type="number" min="1" max="99" value="1" readonly class="w-16 text-center font-extrabold text-lg bg-transparent border-none outline-none text-slate-800">
-                        <button type="button" onclick="changeCartQuantity(1)" class="w-10 h-10 rounded-xl bg-white border border-slate-200 hover:border-slate-300 flex items-center justify-center text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer font-bold text-lg">
-                            +
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Total calculé en direct -->
-                <div class="flex items-center justify-between p-3.5 bg-emerald-50/60 rounded-2xl border border-emerald-100">
-                    <span class="text-xs sm:text-sm font-semibold text-emerald-900">Total estimé</span>
-                    <div class="text-right">
-                        <span id="cart-modal-total" class="text-lg sm:text-xl font-extrabold text-secondary">0</span>
-                        <span class="text-xs font-bold text-emerald-800">FCFA</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Boutons d'action -->
-            <div class="p-5 sm:p-6 bg-slate-50/80 border-t border-slate-100 flex items-center gap-3">
-                <button type="button" onclick="closeAddToCartModal()" class="w-1/2 py-3 px-4 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm transition-colors cursor-pointer">
-                    Annuler
-                </button>
-                <button type="button" onclick="confirmAddToCart()" class="w-1/2 py-3 px-4 rounded-xl bg-secondary hover:bg-on-secondary-container text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer">
-                    <span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
-                    <span>Mettre au panier</span>
-                </button>
-            </div>
-        </div>
-    </div>
+    @include('partials.ad_detail_modal')
+    @include('partials.signalement_modal')
 
     <!-- Toast Notifications Container -->
     <div id="toast-container" class="fixed bottom-6 right-6 z-[110] flex flex-col gap-2.5 pointer-events-none"></div>
@@ -284,8 +211,18 @@
     <!-- Configuration globale Auth & Routes JS -->
     <script>
         window.isUserLoggedIn = {{ Auth::check() ? 'true' : 'false' }};
+        window.currentUserId = {{ Auth::check() ? (int) Auth::id() : 'null' }};
         window.loginUrl = "{{ route('login') }}";
         window.assetBaseUrl = "{{ asset('') }}";
+        window.csrfToken = "{{ csrf_token() }}";
+        window.marketplaceRoutes = {
+            cartStore: "{{ route('panier.store') }}",
+            favToggle: "{{ route('favoris.toggle') }}",
+            panierIndex: "{{ route('panier.index') }}",
+            favorisIndex: "{{ route('favoris.index') }}",
+            signalementsStore: "{{ route('signalements.store') }}"
+        };
+        window.userPanierQuantities = @json($userPanierQuantities ?? []);
     </script>
 
     <!-- Scripts Client -->

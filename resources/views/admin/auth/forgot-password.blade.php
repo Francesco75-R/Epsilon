@@ -1,10 +1,10 @@
 @php $errors = $errors ?? new \Illuminate\Support\ViewErrorBag; @endphp
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Espace Administrateur - Mot de passe oublié | Epsilon</title>
+    <title>{{ __('Espace Administrateur - Mot de passe oublié | Epsilon') }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -91,18 +91,18 @@
 
             <!-- Progress Step -->
             <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 24px;">
-                <span style="padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; background: #006c4a; color: #ffffff;">1. E-mail</span>
+                <span style="padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; background: #006c4a; color: #ffffff;">{{ __('1. E-mail') }}</span>
                 <span style="color:#cbd5e1;">→</span>
-                <span style="padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; background: #f1f5f9; color: #94a3b8;">2. Code OTP</span>
+                <span style="padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; background: #f1f5f9; color: #94a3b8;">{{ __('2. Code OTP') }}</span>
                 <span style="color:#cbd5e1;">→</span>
-                <span style="padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; background: #f1f5f9; color: #94a3b8;">3. Nouveau mot de passe</span>
+                <span style="padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; background: #f1f5f9; color: #94a3b8;">{{ __('3. Nouveau mot de passe') }}</span>
             </div>
 
             <div class="form-header" style="text-align: center; margin-bottom: 24px;">
-                <div class="admin-badge">🔒 Sécurité Administrateur</div>
-                <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 6px;">Mot de passe administrateur oublié</h2>
+                <div class="admin-badge">🔒 {{ __('Sécurité Administrateur') }}</div>
+                <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 6px;">{{ __('Mot de passe administrateur oublié') }}</h2>
                 <p style="font-size: 13px; color: #64748b; line-height: 1.5;">
-                    Saisissez l'adresse e-mail de votre compte administrateur. Un code de sécurité à 6 chiffres vous sera envoyé par e-mail.
+                    {{ __("Saisissez l'adresse e-mail de votre compte administrateur. Un code de sécurité à 6 chiffres vous sera envoyé par e-mail.") }}
                 </p>
             </div>
 
@@ -131,7 +131,7 @@
                 @csrf
 
                 <div class="form-group" style="margin-bottom: 20px;">
-                    <label class="form-label" for="email">Adresse e-mail administrateur</label>
+                    <label class="form-label" for="email">{{ __('Adresse e-mail administrateur') }}</label>
                     <div class="input-wrapper">
                         <span class="input-icon">✉</span>
                         <input type="email" class="form-input with-icon" id="email" name="email" value="{{ old('email') }}" placeholder="admin@domaine.com" required autofocus>
@@ -139,13 +139,13 @@
                 </div>
 
                 <button type="submit" class="form-submit" style="width: 100%; justify-content: center; padding: 14px; background: #006c4a; color: white; border: none; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; transition: background 0.2s;">
-                    <span>Envoyer le code administrateur</span>
+                    <span>{{ __('Envoyer le code administrateur') }}</span>
                 </button>
             </form>
 
             <div style="text-align: center; margin-top: 24px; padding-top: 16px; border-top: 1px solid #f1f5f9;">
                 <a href="{{ route('admin.login') }}" style="font-size: 13px; font-weight: 600; color: #006c4a; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
-                    ← Retour à la connexion administrateur
+                    ← {{ __('Retour à la connexion administrateur') }}
                 </a>
             </div>
         </div>

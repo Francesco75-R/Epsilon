@@ -17,16 +17,61 @@ class Annonce extends Model
         'lieu',
         'photos',
         'prix',
+        'stock',
+        'vues',
         'description',
     ];
 
     protected $casts = [
         'photos' => 'array',
+        'prix' => 'integer',
+        'stock' => 'integer',
+        'vues' => 'integer',
     ];
 
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Lignes de panier associées à cette annonce.
+     */
+    public function paniers()
+    {
+        return $this->hasMany(Panier::class);
+    }
+
+    /**
+     * Favoris associés à cette annonce.
+     */
+    public function favoris()
+    {
+        return $this->hasMany(Favori::class);
+    }
+
+    /**
+     * Signalements associés à cette annonce.
+     */
+    public function signalements()
+    {
+        return $this->hasMany(Signalement::class);
+    }
+
+    /**
+     * Enregistrements de vues uniques associés à cette annonce.
+     */
+    public function annonceVues()
+    {
+        return $this->hasMany(AnnonceVue::class);
+    }
+
+    /**
+     * Messages mentionnant cette annonce.
+     */
+    public function messages()
+    {
+        return $this->hasMany(Message::class);
     }
 
     /**
@@ -36,7 +81,7 @@ class Annonce extends Model
     public function getFormattedDateAttribute(): string
     {
         if (!$this->created_at) {
-            return 'Récemment';
+            return __('Récemment');
         }
 
         $now = now();
@@ -47,23 +92,29 @@ class Annonce extends Model
         $diffYears = (int) $this->created_at->diffInYears($now);
 
         if ($diffMinutes < 1) {
-            return "À l'instant";
+            return __("À l'instant");
         } elseif ($diffMinutes < 60) {
-            return "Il y a {$diffMinutes} min";
+            return __('Il y a :count min', ['count' => $diffMinutes]);
         } elseif ($diffHours < 24) {
-            return $diffHours === 1 ? "Il y a 1 heure" : "Il y a {$diffHours} heures";
+            return $diffHours === 1
+                ? __('Il y a 1 heure')
+                : __('Il y a :count heures', ['count' => $diffHours]);
         } elseif ($diffDays < 30) {
-            return "Il y a {$diffDays} j";
+            return __('Il y a :count j', ['count' => $diffDays]);
         } elseif ($diffYears < 1) {
-            return $diffMonths === 1 ? "Il y a 1 mois" : "Il y a {$diffMonths} mois";
+            return $diffMonths === 1
+                ? __('Il y a 1 mois')
+                : __('Il y a :count mois', ['count' => $diffMonths]);
         } else {
             $remainingMonths = $diffMonths % 12;
             if ($remainingMonths > 0) {
-                return $diffYears === 1 
-                    ? "Il y a 1 an {$remainingMonths} mois" 
-                    : "Il y a {$diffYears} ans {$remainingMonths} mois";
+                return $diffYears === 1
+                    ? __('Il y a 1 an :months mois', ['months' => $remainingMonths])
+                    : __('Il y a :years ans :months mois', ['years' => $diffYears, 'months' => $remainingMonths]);
             }
-            return $diffYears === 1 ? "Il y a 1 an" : "Il y a {$diffYears} ans";
+            return $diffYears === 1
+                ? __('Il y a 1 an')
+                : __('Il y a :count ans', ['count' => $diffYears]);
         }
     }
 }

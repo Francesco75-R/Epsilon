@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html class="light" lang="fr">
+<html class="light" lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Vérification du Compte Vendeur | Epsilon Marketplace</title>
+    <title>{{ __('Vérification du Compte Vendeur') }} | Epsilon Marketplace</title>
 
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -49,25 +49,27 @@
             </a>
             <span class="text-slate-300 hidden sm:inline">|</span>
             <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full hidden sm:inline-block">
-                Vérification d'identité Vendeur
+                {{ __('Vérification d\'identité Vendeur') }}
             </span>
         </div>
 
-        <a href="{{ route('dashboard', ['tab' => 'profil']) }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-emerald-700 bg-slate-100 hover:bg-slate-200 px-3.5 py-2 rounded-xl transition-all">
-            <span class="material-symbols-outlined text-[18px]">arrow_back</span>
-            <span>Retour au Dashboard</span>
-        </a>
+        <div class="flex items-center gap-2.5">
+            @include('partials.lang_switcher', ['variant' => 'light'])
+            <a href="{{ route('dashboard', ['tab' => 'profil']) }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-emerald-700 bg-slate-100 hover:bg-slate-200 px-3.5 py-2 rounded-xl transition-all">
+                <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                <span>{{ __('Retour au Dashboard') }}</span>
+            </a>
+        </div>
     </header>
 
     <!-- Contenu principal -->
     <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
 
-        <!-- Alertes Flash (Erreur de restriction ou Succès) -->
         @if(session('error'))
         <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 flex items-start gap-3 shadow-sm">
             <span class="material-symbols-outlined text-red-600 text-[22px] flex-shrink-0 mt-0.5">gpp_maybe</span>
             <div>
-                <h3 class="text-sm font-extrabold text-red-900">Accès restreint aux comptes Vendeurs vérifiés</h3>
+                <h3 class="text-sm font-extrabold text-red-900">{{ __('Accès restreint aux comptes Vendeurs vérifiés') }}</h3>
                 <p class="text-xs text-red-700 mt-0.5">{{ session('error') }}</p>
             </div>
         </div>
@@ -77,7 +79,7 @@
         <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-start gap-3 shadow-sm">
             <span class="material-symbols-outlined text-emerald-600 text-[22px] flex-shrink-0 mt-0.5">check_circle</span>
             <div>
-                <h3 class="text-sm font-extrabold text-emerald-900">Opération réussie</h3>
+                <h3 class="text-sm font-extrabold text-emerald-900">{{ __('Opération réussie') }}</h3>
                 <p class="text-xs text-emerald-700 mt-0.5">{{ session('success') }}</p>
             </div>
         </div>
@@ -87,7 +89,7 @@
         <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 shadow-sm">
             <div class="flex items-center gap-2 font-extrabold text-sm mb-1.5 text-red-900">
                 <span class="material-symbols-outlined text-[20px] text-red-600">error</span>
-                <span>Veuillez corriger les erreurs suivantes :</span>
+                <span>{{ __('Veuillez corriger les erreurs suivantes :') }}</span>
             </div>
             <ul class="list-disc list-inside text-xs space-y-1 text-red-700">
                 @foreach($errors->all() as $err)
@@ -103,11 +105,11 @@
                 <div class="space-y-2 max-w-xl">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
                         <span class="material-symbols-outlined text-[16px]">verified_user</span>
-                        <span>Mutation Compte Client → Compte Vendeur</span>
+                        <span>{{ __('Mutation Compte Client → Compte Vendeur') }}</span>
                     </div>
-                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Vérifiez votre identité</h1>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">{{ __('Vérifiez votre identité') }}</h1>
                     <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                        Pour garantir la sécurité des transactions sur Epsilon Marketplace et débloquer la publication d'annonces, veuillez fournir une photo claire de votre visage (selfie) ainsi qu'une photo lisible de votre pièce d'identité.
+                        {{ __('Pour garantir la sécurité des transactions sur Epsilon Marketplace et débloquer la publication d\'annonces, veuillez fournir une photo claire de votre visage (selfie) ainsi qu\'une photo lisible de votre pièce d\'identité.') }}
                     </p>
                 </div>
 
@@ -115,19 +117,18 @@
                     @if(($user->profil ?? 'client') === 'vendeur')
                     <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold text-xs shadow">
                         <span class="material-symbols-outlined text-[18px]">verified</span>
-                        <span>Compte Vendeur Actif</span>
+                        <span>{{ __('Compte Vendeur Actif') }}</span>
                     </span>
                     @else
                     <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-amber-400/20 border border-amber-400/40 text-amber-300 font-bold text-xs">
                         <span class="material-symbols-outlined text-[18px]">person</span>
-                        <span>Statut actuel : Compte Client</span>
+                        <span>{{ __('Statut actuel : Compte Client') }}</span>
                     </span>
                     @endif
                 </div>
             </div>
         </div>
 
-        <!-- État de la dernière demande si existante -->
         @if($latestVerification)
         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-start gap-3.5">
@@ -136,11 +137,11 @@
                     <span class="material-symbols-outlined text-[24px]">verified</span>
                 </div>
                 <div>
-                    <h3 class="text-sm font-bold text-slate-900">Dernière demande : Vérifiée (<code class="text-emerald-700 font-bold">{{ $latestVerification->status }}</code>)</h3>
+                    <h3 class="text-sm font-bold text-slate-900">{{ __('Dernière demande : Vérifiée') }} (<code class="text-emerald-700 font-bold">{{ $latestVerification->status }}</code>)</h3>
                     <p class="text-xs text-slate-500 mt-0.5">
-                        Soumise le {{ $latestVerification->created_at?->format('d/m/Y à H:i') }}
+                        {{ __('Soumise le') }} {{ $latestVerification->created_at?->format('d/m/Y H:i') }}
                         @if($latestVerification->verified_at)
-                        • Validée le {{ $latestVerification->verified_at->format('d/m/Y à H:i') }}
+                        • {{ __('Validée le') }} {{ $latestVerification->verified_at->format('d/m/Y H:i') }}
                         @endif
                     </p>
                 </div>
@@ -149,16 +150,16 @@
                     <span class="material-symbols-outlined text-[24px]">cancel</span>
                 </div>
                 <div>
-                    <h3 class="text-sm font-bold text-slate-900">Dernière demande : Rejetée</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Veuillez soumettre à nouveau des photos nettes et lisibles ci-dessous.</p>
+                    <h3 class="text-sm font-bold text-slate-900">{{ __('Dernière demande : Rejetée') }}</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">{{ __('Veuillez soumettre à nouveau des photos nettes et lisibles ci-dessous.') }}</p>
                 </div>
                 @else
                 <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
                     <span class="material-symbols-outlined text-[24px]">hourglass_top</span>
                 </div>
                 <div>
-                    <h3 class="text-sm font-bold text-slate-900">Demande en cours de vérification (<code class="text-amber-700 font-bold">{{ $latestVerification->status }}</code>)</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Dossier enregistré le {{ $latestVerification->created_at?->format('d/m/Y à H:i') }}. Votre profil passera automatiquement en <strong>Vendeur</strong> dès validation.</p>
+                    <h3 class="text-sm font-bold text-slate-900">{{ __('Demande en cours de vérification') }} (<code class="text-amber-700 font-bold">{{ $latestVerification->status }}</code>)</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">{{ __('Dossier enregistré le') }} {{ $latestVerification->created_at?->format('d/m/Y H:i') }}. {{ __('Votre profil passera automatiquement en Vendeur dès validation.') }}</p>
                 </div>
                 @endif
             </div>
@@ -175,33 +176,32 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-                <!-- 1. Champ Selfie (Photo claire du visage) -->
+                <!-- 1. Champ Selfie -->
                 <div class="flex flex-col justify-between rounded-2xl border-2 border-dashed border-slate-200 hover:border-emerald-500/60 bg-slate-50/50 p-5 transition-all" id="card-photo">
                     <div class="space-y-3">
                         <div class="flex items-center justify-between">
                             <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">
                                 <span class="material-symbols-outlined text-[16px]">face</span>
-                                <span>Étape 1 • Selfie</span>
+                                <span>{{ __('Étape 1 • Selfie') }}</span>
                             </span>
                             <span class="text-[11px] font-semibold text-slate-400">Max 10 Mo</span>
                         </div>
 
-                        <h2 class="text-base font-extrabold text-slate-900">Photo claire du visage <span class="text-red-500">*</span></h2>
+                        <h2 class="text-base font-extrabold text-slate-900">{{ __('Photo claire du visage') }} <span class="text-red-500">*</span></h2>
                         <p class="text-xs text-slate-500 leading-relaxed">
-                            Prenez un selfie récent, visage découvert et bien éclairé, sans lunettes de soleil ni chapeau.
-                            <strong class="text-slate-700 block mt-1">Formats acceptés : JPG, JPEG, PNG, WEBP uniquement.</strong>
+                            {{ __('Prenez un selfie récent, visage découvert et bien éclairé, sans lunettes de soleil ni chapeau.') }}
+                            <strong class="text-slate-700 block mt-1">{{ __('Formats acceptés : JPG, JPEG, PNG, WEBP uniquement.') }}</strong>
                         </p>
                     </div>
 
-                    <!-- Zone de prévisualisation Selfie -->
                     <div class="my-4 relative w-full h-52 rounded-xl bg-white border border-slate-200/80 overflow-hidden flex flex-col items-center justify-center cursor-pointer group" onclick="document.getElementById('input-photo').click()">
-                        <img id="preview-photo" src="" alt="Aperçu Selfie" class="w-full h-full object-cover hidden" />
+                        <img id="preview-photo" src="" alt="{{ __('Aperçu Selfie') }}" class="w-full h-full object-cover hidden" />
                         <div id="placeholder-photo" class="flex flex-col items-center justify-center text-center p-4">
                             <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
                                 <span class="material-symbols-outlined text-[28px]">photo_camera</span>
                             </div>
-                            <span class="text-xs font-bold text-slate-700">Cliquez pour choisir votre selfie</span>
-                            <span class="text-[11px] text-slate-400 mt-0.5">Image JPG, PNG ou WEBP (Max 10 Mo)</span>
+                            <span class="text-xs font-bold text-slate-700">{{ __('Cliquez pour choisir votre selfie') }}</span>
+                            <span class="text-[11px] text-slate-400 mt-0.5">{{ __('Image JPG, PNG ou WEBP (Max 10 Mo)') }}</span>
                         </div>
                     </div>
 
@@ -214,33 +214,32 @@
                     </div>
                 </div>
 
-                <!-- 2. Champ Carte d'identité (Image uniquement, interdiction stricte des PDF) -->
+                <!-- 2. Champ Carte d'identité -->
                 <div class="flex flex-col justify-between rounded-2xl border-2 border-dashed border-slate-200 hover:border-emerald-500/60 bg-slate-50/50 p-5 transition-all" id="card-carte">
                     <div class="space-y-3">
                         <div class="flex items-center justify-between">
                             <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">
                                 <span class="material-symbols-outlined text-[16px]">badge</span>
-                                <span>Étape 2 • Pièce d'identité</span>
+                                <span>{{ __('Étape 2 • Pièce d\'identité') }}</span>
                             </span>
-                            <span class="text-[11px] font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-md">PDF Interdit</span>
+                            <span class="text-[11px] font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-md">{{ __('PDF Interdit') }}</span>
                         </div>
 
-                        <h2 class="text-base font-extrabold text-slate-900">Photo de la carte d'identité <span class="text-red-500">*</span></h2>
+                        <h2 class="text-base font-extrabold text-slate-900">{{ __('Photo de la carte d\'identité') }} <span class="text-red-500">*</span></h2>
                         <p class="text-xs text-slate-500 leading-relaxed">
-                            Importez une photo nette et lisible de votre Carte Nationale d'Identité, Passeport ou Carte d'électeur.
-                            <strong class="text-red-600 block mt-1">Image uniquement (JPG, PNG, WEBP) — Les fichiers PDF sont strictement interdits (Max 10 Mo).</strong>
+                            {{ __('Importez une photo nette et lisible de votre Carte Nationale d\'Identité, Passeport ou Carte d\'électeur.') }}
+                            <strong class="text-red-600 block mt-1">{{ __('Image uniquement (JPG, PNG, WEBP) — Les fichiers PDF sont strictement interdits (Max 10 Mo).') }}</strong>
                         </p>
                     </div>
 
-                    <!-- Zone de prévisualisation Carte -->
                     <div class="my-4 relative w-full h-52 rounded-xl bg-white border border-slate-200/80 overflow-hidden flex flex-col items-center justify-center cursor-pointer group" onclick="document.getElementById('input-carte').click()">
-                        <img id="preview-carte" src="" alt="Aperçu Carte d'identité" class="w-full h-full object-contain bg-slate-900/5 hidden" />
+                        <img id="preview-carte" src="" alt="{{ __('Aperçu Carte d\'identité') }}" class="w-full h-full object-contain bg-slate-900/5 hidden" />
                         <div id="placeholder-carte" class="flex flex-col items-center justify-center text-center p-4">
                             <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
                                 <span class="material-symbols-outlined text-[28px]">id_card</span>
                             </div>
-                            <span class="text-xs font-bold text-slate-700">Cliquez pour choisir la photo de la carte</span>
-                            <span class="text-[11px] text-slate-400 mt-0.5">Image JPG, PNG ou WEBP uniquement (Max 10 Mo)</span>
+                            <span class="text-xs font-bold text-slate-700">{{ __('Cliquez pour choisir la photo de la carte') }}</span>
+                            <span class="text-[11px] text-slate-400 mt-0.5">{{ __('Image JPG, PNG ou WEBP uniquement (Max 10 Mo)') }}</span>
                         </div>
                     </div>
 
@@ -255,20 +254,19 @@
 
             </div>
 
-            <!-- Note de confidentialité & Bouton de soumission -->
             <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="flex items-start gap-2.5 text-xs text-slate-500 max-w-md">
                     <span class="material-symbols-outlined text-emerald-600 text-[18px] flex-shrink-0 mt-0.5">lock</span>
-                    <span>Vos documents sont chiffrés et utilisés exclusivement par l'équipe Epsilon pour certifier votre statut de Vendeur.</span>
+                    <span>{{ __('Vos documents sont chiffrés et utilisés exclusivement par l\'équipe Epsilon pour certifier votre statut de Vendeur.') }}</span>
                 </div>
 
                 <div class="flex items-center gap-3 self-end sm:self-auto">
                     <a href="{{ route('dashboard', ['tab' => 'profil']) }}" class="px-5 py-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all">
-                        Annuler
+                        {{ __('Annuler') }}
                     </a>
                     <button type="submit" class="inline-flex items-center gap-2 px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md hover:shadow-lg transition-all active:scale-[0.98] cursor-pointer">
                         <span class="material-symbols-outlined text-[18px]">verified_user</span>
-                        <span>Envoyer ma demande de vérification</span>
+                        <span>{{ __('Envoyer ma demande de vérification') }}</span>
                     </button>
                 </div>
             </div>
@@ -277,7 +275,9 @@
 
     <script>
         const allowedMimeTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
-        const maxFileSize = 10 * 1024 * 1024; // 10 Mo
+        const maxFileSize = 10 * 1024 * 1024;
+        const msgInvalidFormat = @js(__('Format interdit : veuillez sélectionner uniquement une image (JPG, PNG ou WEBP). Les fichiers PDF sont strictement refusés.'));
+        const msgFileTooLarge = @js(__('Le fichier dépasse la taille maximale autorisée de 10 Mo.'));
 
         function setupImagePreview(inputId, previewId, placeholderId, errorId) {
             const input = document.getElementById(inputId);
@@ -299,9 +299,8 @@
 
                 const file = e.target.files[0];
 
-                // Interdiction stricte des PDF et formats non-image
                 if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf') || !allowedMimeTypes.includes(file.type)) {
-                    errorEl.textContent = 'Format interdit : veuillez sélectionner uniquement une image (JPG, PNG ou WEBP). Les fichiers PDF sont strictement refusés.';
+                    errorEl.textContent = msgInvalidFormat;
                     errorEl.classList.remove('hidden');
                     input.value = '';
                     preview.classList.add('hidden');
@@ -310,7 +309,7 @@
                 }
 
                 if (file.size > maxFileSize) {
-                    errorEl.textContent = 'Le fichier dépasse la taille maximale autorisée de 10 Mo.';
+                    errorEl.textContent = msgFileTooLarge;
                     errorEl.classList.remove('hidden');
                     input.value = '';
                     preview.classList.add('hidden');
@@ -334,4 +333,3 @@
 </body>
 
 </html>
-

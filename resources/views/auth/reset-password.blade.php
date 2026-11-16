@@ -1,10 +1,10 @@
 @php $errors = $errors ?? new \Illuminate\Support\ViewErrorBag; @endphp
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nouveau mot de passe - Epsilon Marketplace</title>
+    <title>{{ __('Nouveau mot de passe - Epsilon Marketplace') }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -110,17 +110,17 @@
 
             <!-- Progress Step -->
             <div class="steps-bar">
-                <span class="step-pill done">1. E-mail ✓</span>
+                <span class="step-pill done">{{ __('1. E-mail') }} ✓</span>
                 <span style="color:#cbd5e1;">→</span>
-                <span class="step-pill done">2. Code OTP ✓</span>
+                <span class="step-pill done">{{ __('2. Code OTP') }} ✓</span>
                 <span style="color:#cbd5e1;">→</span>
-                <span class="step-pill active">3. Nouveau mot de passe</span>
+                <span class="step-pill active">{{ __('3. Nouveau mot de passe') }}</span>
             </div>
 
             <div class="form-header" style="text-align: center; margin-bottom: 24px;">
-                <h2 style="font-size: 22px; font-weight: 800; color: #0f172a; margin-bottom: 6px;">Définir un nouveau mot de passe</h2>
+                <h2 style="font-size: 22px; font-weight: 800; color: #0f172a; margin-bottom: 6px;">{{ __('Définir un nouveau mot de passe') }}</h2>
                 <p style="font-size: 13.5px; color: #64748b; line-height: 1.5; margin: 0;">
-                    Votre code OTP a été validé. Veuillez renseigner et confirmer votre nouveau mot de passe pour <strong>{{ $email }}</strong>.
+                    {{ __('Votre code OTP a été validé. Veuillez renseigner et confirmer votre nouveau mot de passe pour') }} <strong>{{ $email }}</strong>.
                 </p>
             </div>
 
@@ -144,10 +144,10 @@
 
                 <!-- Champ 1 : Nouveau mot de passe -->
                 <div class="form-group" style="margin-bottom: 18px;">
-                    <label class="form-label" for="new_password">Nouveau mot de passe</label>
+                    <label class="form-label" for="new_password">{{ __('Nouveau mot de passe') }}</label>
                     <div class="input-wrapper">
                         <span class="input-icon">🔒</span>
-                        <input type="password" class="form-input with-icon has-toggle" id="new_password" name="password" placeholder="Minimum 8 caractères" required autofocus>
+                        <input type="password" class="form-input with-icon has-toggle" id="new_password" name="password" placeholder="{{ __('Minimum 8 caractères') }}" required autofocus>
                         <button type="button" class="btn-toggle-pw" onclick="togglePasswordVisibility('new_password', this)" tabindex="-1">👁</button>
                     </div>
                     <div id="pw-length-msg" class="pw-feedback" style="display: none;"></div>
@@ -155,23 +155,23 @@
 
                 <!-- Champ 2 : Confirmation du mot de passe -->
                 <div class="form-group" style="margin-bottom: 24px;">
-                    <label class="form-label" for="new_password_confirmation">Confirmation du mot de passe</label>
+                    <label class="form-label" for="new_password_confirmation">{{ __('Confirmation du mot de passe') }}</label>
                     <div class="input-wrapper">
                         <span class="input-icon">🔒</span>
-                        <input type="password" class="form-input with-icon has-toggle" id="new_password_confirmation" name="password_confirmation" placeholder="Répétez le nouveau mot de passe" required>
+                        <input type="password" class="form-input with-icon has-toggle" id="new_password_confirmation" name="password_confirmation" placeholder="{{ __('Répétez le nouveau mot de passe') }}" required>
                         <button type="button" class="btn-toggle-pw" onclick="togglePasswordVisibility('new_password_confirmation', this)" tabindex="-1">👁</button>
                     </div>
                     <div id="pw-match-msg" class="pw-feedback" style="display: none;"></div>
                 </div>
 
                 <button type="submit" id="btn-submit-reset" class="form-submit" style="width: 100%; justify-content: center; padding: 14px; background: #006c4a; color: white; border: none; border-radius: 14px; font-weight: 700; font-size: 15px; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 12px rgba(0,108,74,0.25);">
-                    Enregistrer mon nouveau mot de passe
+                    {{ __('Enregistrer mon nouveau mot de passe') }}
                 </button>
             </form>
 
             <div style="text-align: center; margin-top: 24px; padding-top: 16px; border-top: 1px solid #f1f5f9;">
                 <a href="{{ route('login') }}" style="font-size: 13px; font-weight: 600; color: #006c4a; text-decoration: none;">
-                    ← Retour à la connexion
+                    ← {{ __('Retour à la connexion') }}
                 </a>
             </div>
         </div>
@@ -208,10 +208,10 @@
                     lengthMsg.style.display = 'flex';
                     if (p1.length >= 8) {
                         lengthMsg.className = 'pw-feedback valid';
-                        lengthMsg.innerHTML = '<span>✓</span> Longueur valide (au moins 8 caractères)';
+                        lengthMsg.innerHTML = '<span>✓</span> ' + @js(__('Longueur valide (au moins 8 caractères)'));
                     } else {
                         lengthMsg.className = 'pw-feedback invalid';
-                        lengthMsg.innerHTML = '<span>✕</span> Le mot de passe doit comporter au moins 8 caractères (' + p1.length + '/8)';
+                        lengthMsg.innerHTML = '<span>✕</span> ' + @js(__('Le mot de passe doit comporter au moins 8 caractères')) + ' (' + p1.length + '/8)';
                         isValid = false;
                     }
                 } else {
@@ -224,10 +224,10 @@
                     matchMsg.style.display = 'flex';
                     if (p1 === p2) {
                         matchMsg.className = 'pw-feedback valid';
-                        matchMsg.innerHTML = '<span>✓</span> Les deux mots de passe correspondent parfaitement';
+                        matchMsg.innerHTML = '<span>✓</span> ' + @js(__('Les deux mots de passe correspondent parfaitement'));
                     } else {
                         matchMsg.className = 'pw-feedback invalid';
-                        matchMsg.innerHTML = '<span>✕</span> Les deux mots de passe ne correspondent pas';
+                        matchMsg.innerHTML = '<span>✕</span> ' + @js(__('Les deux mots de passe ne correspondent pas'));
                         isValid = false;
                     }
                 } else {
@@ -246,10 +246,10 @@
                 if (!valid) {
                     e.preventDefault();
                     if (pwd.value.length < 8) {
-                        alert('Le nouveau mot de passe doit contenir au moins 8 caractères.');
+                        alert(@js(__('Le nouveau mot de passe doit contenir au moins 8 caractères.')));
                         pwd.focus();
                     } else if (pwd.value !== pwdConfirm.value) {
-                        alert('Attention : Les deux mots de passe ne correspondent pas.');
+                        alert(@js(__('Attention : Les deux mots de passe ne correspondent pas.')));
                         pwdConfirm.focus();
                     }
                 }

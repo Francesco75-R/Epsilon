@@ -40,8 +40,9 @@ function slideTo(target) {
             heading.style.opacity = '0';
             subheading.style.opacity = '0';
             setTimeout(() => {
-                heading.textContent = "Créer un compte Epsilon";
-                subheading.textContent = "Rejoignez la communauté et publiez vos annonces gratuitement";
+                const i18n = window.epsilonAuthI18n || {};
+                heading.textContent = i18n.signupHeading || "Créer un compte Epsilon";
+                subheading.textContent = i18n.signupSubheading || "Rejoignez la communauté et publiez vos annonces gratuitement";
                 heading.style.opacity = '1';
                 subheading.style.opacity = '1';
             }, 150);
@@ -60,8 +61,9 @@ function slideTo(target) {
             heading.style.opacity = '0';
             subheading.style.opacity = '0';
             setTimeout(() => {
-                heading.textContent = "Bienvenue sur Epsilon";
-                subheading.textContent = "Accédez à votre espace membre pour gérer vos annonces";
+                const i18n = window.epsilonAuthI18n || {};
+                heading.textContent = i18n.loginHeading || "Bienvenue sur Epsilon";
+                subheading.textContent = i18n.loginSubheading || "Accédez à votre espace membre pour gérer vos annonces";
                 heading.style.opacity = '1';
                 subheading.style.opacity = '1';
             }, 150);

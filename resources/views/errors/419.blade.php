@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr" class="h-full">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Session Expirée - 419 | Epsilon Marketplace</title>
+    <title>{{ __('Session Expirée - 419 | Epsilon Marketplace') }}</title>
     
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,13 +46,13 @@
                 </svg>
                 <div class="flex flex-col">
                     <span class="text-xl font-extrabold text-brand tracking-tight leading-tight">Epsilon</span>
-                    <span class="text-[10px] uppercase font-bold text-accent tracking-widest leading-none">Marketplace</span>
+                    <span class="text-[10px] uppercase font-bold text-accent-dark tracking-widest leading-none">Marketplace</span>
                 </div>
             </a>
 
             <div class="flex items-center gap-3">
                 <a href="{{ route('home') }}" class="text-sm font-semibold text-slate-600 hover:text-brand transition-colors">
-                    Accueil
+                    {{ __('Accueil') }}
                 </a>
             </div>
         </div>
@@ -64,7 +64,7 @@
             <!-- Badge 419 -->
             <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200/80 font-bold text-xs uppercase tracking-wider mb-6 shadow-sm">
                 <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-                Code Erreur HTTP 419 • Session Expirée
+                {{ __('Code Erreur HTTP 419 • Session Expirée') }}
             </div>
 
             <!-- Illustration Stylisée 419 -->
@@ -81,10 +81,10 @@
 
             <!-- Titre & Message -->
             <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-6 tracking-tight">
-                Votre session a expiré.
+                {{ __('Votre session a expiré.') }}
             </h2>
             <p class="text-slate-600 text-sm sm:text-base mt-3 leading-relaxed max-w-md mx-auto">
-                Par mesure de sécurité contre les attaques par usurpation (CSRF), la session de votre formulaire a expiré suite à une période d'inactivité.
+                {{ __("Par mesure de sécurité contre les attaques par usurpation (CSRF), la session de votre formulaire a expiré suite à une période d'inactivité.") }}
             </p>
 
             <!-- Actions -->
@@ -93,11 +93,11 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                     </svg>
-                    Rafraîchir et réessayer
+                    {{ __('Rafraîchir et réessayer') }}
                 </button>
 
                 <a href="{{ route('home') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-semibold text-sm border border-slate-300 transition-colors">
-                    Retour à l'accueil
+                    {{ __("Retour à l'accueil") }}
                 </a>
             </div>
         </div>
@@ -105,7 +105,7 @@
 
     <!-- Pied de page -->
     <footer class="w-full py-5 text-center text-xs text-slate-500 border-t border-slate-200 bg-white">
-        © {{ date('Y') }} Epsilon Marketplace Togo • Plateforme nationale sécurisée.
+        © {{ date('Y') }} Epsilon Marketplace Togo • {{ __('Plateforme nationale sécurisée.') }}
     </footer>
 
 </body>

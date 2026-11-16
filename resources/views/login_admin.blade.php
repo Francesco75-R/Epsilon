@@ -1,6 +1,6 @@
 @extends('layouts.auth')
 
-@section('title', 'Epsilon Togo | Portail Administrateur')
+@section('title', __('Epsilon Togo | Portail Administrateur'))
 
 @section('content')
 <div id="page-login" class="page">
@@ -14,7 +14,7 @@
             <line x1="19" y1="12" x2="5" y2="12" />
             <polyline points="12 19 5 12 12 5" />
         </svg>
-        Retour au Marketplace
+        {{ __('Retour au Marketplace') }}
     </a>
 
     <div class="login-wrap">
@@ -46,8 +46,8 @@
                     Epsilon Security Core
                 </div>
 
-                <h2>Portail d'Administration <em>Sécurisé</em> Epsilon</h2>
-                <p class="hero-desc">Console centrale réservée aux administrateurs pour la supervision des annonces, le contrôle anti-fraude et la vérification des comptes vendeurs.</p>
+                <h2>{!! __("Portail d'Administration <em>Sécurisé</em> Epsilon") !!}</h2>
+                <p class="hero-desc">{{ __('Console centrale réservée aux administrateurs pour la supervision des annonces, le contrôle anti-fraude et la vérification des comptes vendeurs.') }}</p>
 
                 <!-- 5 Piliers Administration -->
                 <div class="trust-items">
@@ -58,8 +58,8 @@
                             </svg>
                         </div>
                         <div class="trust-text">
-                            <h4>Validation des Vendeurs</h4>
-                            <p>Contrôle des pièces d'identité et mutation automatique des comptes clients en vendeurs.</p>
+                            <h4>{{ __('Validation des Vendeurs') }}</h4>
+                            <p>{{ __("Contrôle des pièces d'identité et mutation automatique des comptes clients en vendeurs.") }}</p>
                         </div>
                     </div>
 
@@ -71,8 +71,8 @@
                             </svg>
                         </div>
                         <div class="trust-text">
-                            <h4>Modération des Annonces</h4>
-                            <p>Surveillance de la conformité des offres publiées sur l'ensemble du territoire togolais.</p>
+                            <h4>{{ __('Modération des Annonces') }}</h4>
+                            <p>{{ __("Surveillance de la conformité des offres publiées sur l'ensemble du territoire togolais.") }}</p>
                         </div>
                     </div>
 
@@ -84,8 +84,8 @@
                             </svg>
                         </div>
                         <div class="trust-text">
-                            <h4>Authentification Chiffrée</h4>
-                            <p>Sessions d'administration isolées et protégées contre les accès non autorisés.</p>
+                            <h4>{{ __('Authentification Chiffrée') }}</h4>
+                            <p>{{ __("Sessions d'administration isolées et protégées contre les accès non autorisés.") }}</p>
                         </div>
                     </div>
 
@@ -96,8 +96,8 @@
                             </svg>
                         </div>
                         <div class="trust-text">
-                            <h4>Supervision en Temps Réel</h4>
-                            <p>Suivi de l'activité, des transactions et de la santé du catalogue marketplace.</p>
+                            <h4>{{ __('Supervision en Temps Réel') }}</h4>
+                            <p>{{ __("Suivi de l'activité, des transactions et de la santé du catalogue marketplace.") }}</p>
                         </div>
                     </div>
 
@@ -111,8 +111,8 @@
                             </svg>
                         </div>
                         <div class="trust-text">
-                            <h4>Équipe Opérationnelle</h4>
-                            <p>Gestion collaborative des droits et accès pour l'équipe support Epsilon.</p>
+                            <h4>{{ __('Équipe Opérationnelle') }}</h4>
+                            <p>{{ __("Gestion collaborative des droits et accès pour l'équipe support Epsilon.") }}</p>
                         </div>
                     </div>
                 </div>
@@ -140,14 +140,14 @@
             @endif
 
             <div class="form-header">
-                <h3 id="form-heading">Portail Administrateur</h3>
-                <p class="sub" id="form-subheading">Accédez à votre console de gestion et validation Epsilon</p>
+                <h3 id="form-heading">{{ __('Portail Administrateur') }}</h3>
+                <p class="sub" id="form-subheading">{{ __('Accédez à votre console de gestion et validation Epsilon') }}</p>
             </div>
 
             <div class="tabs-container">
                 <div class="tabs">
-                    <button class="tab on" id="tab-login" type="button" onclick="slideTo('login')">Connexion Admin</button>
-                    <button class="tab" id="tab-signup" type="button" onclick="slideTo('signup')">Nouvel Admin</button>
+                    <button class="tab on" id="tab-login" type="button" onclick="slideTo('login')">{{ __('Connexion Admin') }}</button>
+                    <button class="tab" id="tab-signup" type="button" onclick="slideTo('signup')">{{ __('Nouvel Admin') }}</button>
                     <div class="tab-slider-pill" id="tab-slider-pill"></div>
                 </div>
             </div>
@@ -161,7 +161,7 @@
                             @csrf
 
                             <div class="form-group">
-                                <label class="form-label" for="login-identifier">Email Administrateur</label>
+                                <label class="form-label" for="login-identifier">{{ __('Email Administrateur') }}</label>
                                 <div class="input-wrapper">
                                     <span class="input-icon">✉</span>
                                     <input class="form-input with-icon" id="login-identifier" name="login" type="email" placeholder="admin@domaine.com" value="{{ old('login') }}" required autofocus>
@@ -169,22 +169,22 @@
                             </div>
 
                             <div class="form-group">
-                                <label class="form-label" for="login-password">Mot de passe</label>
+                                <label class="form-label" for="login-password">{{ __('Mot de passe') }}</label>
                                 <div class="input-wrapper">
                                     <span class="input-icon">🔒</span>
                                     <input class="form-input with-icon has-toggle" id="login-password" name="password" type="password" placeholder="••••••••" required autocomplete="current-password">
-                                    <button type="button" class="btn-toggle-pw" onclick="togglePassword('login-password', this, event)" title="Afficher ou masquer le mot de passe" tabindex="-1">👁</button>
+                                    <button type="button" class="btn-toggle-pw" onclick="togglePassword('login-password', this, event)" title="{{ __('Afficher ou masquer le mot de passe') }}" tabindex="-1">👁</button>
                                 </div>
                             </div>
 
                             <div class="form-options">
                                 <div class="form-forgot">
-                                    <a href="{{ route('admin.password.request') }}" class="text-xs text-emerald-600 hover:underline">Mot de passe oublié ?</a>
+                                    <a href="{{ route('admin.password.request') }}" class="text-xs text-emerald-600 hover:underline">{{ __('Mot de passe oublié ?') }}</a>
                                 </div>
                             </div>
 
                             <button type="submit" class="form-submit">
-                                <span>Se connecter à l'administration</span>
+                                <span>{{ __("Se connecter à l'administration") }}</span>
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                                     <line x1="5" y1="12" x2="19" y2="12" />
                                     <polyline points="12 5 19 12 12 19" />
@@ -192,8 +192,8 @@
                             </button>
 
                             <div class="form-bottom">
-                                Nouvel Administrateur ?
-                                <a href="#" class="link-switch" onclick="slideTo('signup'); return false;">Créer un compte admin</a>
+                                {{ __('Nouvel Administrateur ?') }}
+                                <a href="#" class="link-switch" onclick="slideTo('signup'); return false;">{{ __('Créer un compte admin') }}</a>
                             </div>
                         </form>
                     </div>
@@ -205,17 +205,17 @@
 
                             <div class="form-row">
                                 <div class="form-group">
-                                    <label class="form-label" for="signup-prenom">Prénom</label>
-                                    <input class="form-input" id="signup-prenom" name="prenom" type="text" placeholder="Prénom admin" value="{{ old('prenom') }}" required>
+                                    <label class="form-label" for="signup-prenom">{{ __('Prénom') }}</label>
+                                    <input class="form-input" id="signup-prenom" name="prenom" type="text" placeholder="{{ __('Prénom admin') }}" value="{{ old('prenom') }}" required>
                                 </div>
                                 <div class="form-group">
-                                    <label class="form-label" for="signup-nom">Nom</label>
-                                    <input class="form-input" id="signup-nom" name="nom" type="text" placeholder="Nom admin" value="{{ old('nom') }}" required>
+                                    <label class="form-label" for="signup-nom">{{ __('Nom') }}</label>
+                                    <input class="form-input" id="signup-nom" name="nom" type="text" placeholder="{{ __('Nom admin') }}" value="{{ old('nom') }}" required>
                                 </div>
                             </div>
 
                             <div class="form-group">
-                                <label class="form-label" for="signup-email">Email professionnel</label>
+                                <label class="form-label" for="signup-email">{{ __('Email professionnel') }}</label>
                                 <div class="input-wrapper">
                                     <span class="input-icon">✉</span>
                                     <input type="email" class="form-input with-icon" name="email" id="signup-email" placeholder="admin@domaine.com" value="{{ old('email') }}" required>
@@ -224,17 +224,17 @@
 
                             <div class="form-row">
                                 <div class="form-group">
-                                    <label class="form-label" for="signup-password">Mot de passe</label>
+                                    <label class="form-label" for="signup-password">{{ __('Mot de passe') }}</label>
                                     <div class="input-wrapper">
-                                        <input class="form-input has-toggle" id="signup-password" name="password" type="password" placeholder="8+ caractères" required minlength="8" oninput="checkPasswordStrength(this.value); checkPasswordMatch();">
-                                        <button type="button" class="btn-toggle-pw" onclick="togglePassword('signup-password', this, event)" title="Afficher ou masquer" tabindex="-1">👁</button>
+                                        <input class="form-input has-toggle" id="signup-password" name="password" type="password" placeholder="{{ __('8+ caractères') }}" required minlength="8" oninput="checkPasswordStrength(this.value); checkPasswordMatch();">
+                                        <button type="button" class="btn-toggle-pw" onclick="togglePassword('signup-password', this, event)" title="{{ __('Afficher ou masquer') }}" tabindex="-1">👁</button>
                                     </div>
                                 </div>
                                 <div class="form-group">
-                                    <label class="form-label" for="signup-confirm">Confirmer</label>
+                                    <label class="form-label" for="signup-confirm">{{ __('Confirmer') }}</label>
                                     <div class="input-wrapper">
-                                        <input class="form-input has-toggle" id="signup-confirm" name="password_confirmation" type="password" placeholder="Répéter" required minlength="8" oninput="checkPasswordMatch();">
-                                        <button type="button" class="btn-toggle-pw" onclick="togglePassword('signup-confirm', this, event)" title="Afficher ou masquer" tabindex="-1">👁</button>
+                                        <input class="form-input has-toggle" id="signup-confirm" name="password_confirmation" type="password" placeholder="{{ __('Répéter') }}" required minlength="8" oninput="checkPasswordMatch();">
+                                        <button type="button" class="btn-toggle-pw" onclick="togglePassword('signup-confirm', this, event)" title="{{ __('Afficher ou masquer') }}" tabindex="-1">👁</button>
                                     </div>
                                 </div>
                             </div>
@@ -245,18 +245,18 @@
                                     <div id="strength-fill" class="strength-fill"></div>
                                 </div>
                                 <div class="strength-meta">
-                                    <span id="strength-label" class="strength-label">Entrez au moins 8 caractères</span>
+                                    <span id="strength-label" class="strength-label">{{ __('Entrez au moins 8 caractères') }}</span>
                                     <span id="pw-match-badge" class="pw-match-badge"></span>
                                 </div>
                             </div>
 
                             <button type="submit" class="form-submit">
-                                <span>Créer le compte Administrateur</span>
+                                <span>{{ __('Créer le compte Administrateur') }}</span>
                             </button>
 
                             <div class="form-bottom">
-                                Vous possédez déjà un compte admin ?
-                                <a href="#" class="link-switch" onclick="slideTo('login'); return false;">Se connecter</a>
+                                {{ __('Vous possédez déjà un compte admin ?') }}
+                                <a href="#" class="link-switch" onclick="slideTo('login'); return false;">{{ __('Se connecter') }}</a>
                             </div>
                         </form>
                     </div>
@@ -279,11 +279,11 @@
             const subheading = document.getElementById('form-subheading');
 
             if (target === 'signup') {
-                if (heading) heading.textContent = "Créer un compte Administrateur";
-                if (subheading) subheading.textContent = "Enregistrement d'un nouvel administrateur Epsilon";
+                if (heading) heading.textContent = @js(__('Créer un compte Administrateur'));
+                if (subheading) subheading.textContent = @js(__("Enregistrement d'un nouvel administrateur Epsilon"));
             } else {
-                if (heading) heading.textContent = "Portail Administrateur";
-                if (subheading) subheading.textContent = "Accédez à votre console de gestion et validation Epsilon";
+                if (heading) heading.textContent = @js(__('Portail Administrateur'));
+                if (subheading) subheading.textContent = @js(__('Accédez à votre console de gestion et validation Epsilon'));
             }
         };
 

@@ -27,6 +27,7 @@ class User extends Authenticatable
         'genre',
         'photo',
         'profil',
+        'langue',
         'password',
         'email_verified_at',
     ];
@@ -60,6 +61,62 @@ class User extends Authenticatable
     public function annonces()
     {
         return $this->hasMany(Annonce::class);
+    }
+
+    /**
+     * Les articles présents dans le panier de l'utilisateur.
+     */
+    public function paniers()
+    {
+        return $this->hasMany(Panier::class);
+    }
+
+    /**
+     * Les annonces mises en favoris par l'utilisateur.
+     */
+    public function favoris()
+    {
+        return $this->hasMany(Favori::class);
+    }
+
+    /**
+     * Les signalements soumis par l'utilisateur.
+     */
+    public function signalements()
+    {
+        return $this->hasMany(Signalement::class);
+    }
+
+    /**
+     * Les signalements reçus à l'encontre de cet utilisateur.
+     */
+    public function reportedSignalements()
+    {
+        return $this->hasMany(Signalement::class, 'reported_user_id');
+    }
+
+    /**
+     * Messages envoyés par l'utilisateur.
+     */
+    public function sentMessages()
+    {
+        return $this->hasMany(Message::class, 'sender_id');
+    }
+
+    /**
+     * Messages reçus par l'utilisateur.
+     */
+    public function receivedMessages()
+    {
+        return $this->hasMany(Message::class, 'receiver_id');
+    }
+
+    /**
+     * Consultations d'annonces effectuées par l'utilisateur.
+     */
+    public function annonceVues()
+    {
+        return $this->hasMany(AnnonceVue::class);
     }
 
     /**

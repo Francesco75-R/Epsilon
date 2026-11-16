@@ -61,21 +61,59 @@ class Verification extends Model
         });
     }
 
+    public const PENDING_STATUSES = ['en cours', 'en_cours', 'pending', 'en_attente', 'en attente'];
+    public const APPROVED_STATUSES = ['verifier', 'vérifié', 'verifie', 'approved'];
+    public const REJECTED_STATUSES = ['rejeté', 'rejete', 'rejected', 'refuse', 'refusé'];
+
     /**
-     * Indique si le statut correspond à un dossier validé ("verifier").
+     * Portée : demandes en attente ('En cours', 'pending', 'en_attente').
      */
-    public function isVerifiedStatus(): bool
+    public function scopePending($query)
     {
-        return in_array(mb_strtolower(trim((string) $this->status)), ['verifier', 'vérifié', 'verifie', 'approved'], true);
+        return $query->whereRaw('LOWER(TRIM(status)) IN (?, ?, ?, ?, ?)', self::PENDING_STATUSES);
     }
 
     /**
-     * Méthode utilitaire pour valider la demande depuis le futur contrôleur Admin :
-     * Passe status à "verifier", remplit verified_at et mute automatiquement l'utilisateur en "vendeur".
+     * Portée : demandes approuvées ('verifier', 'approved', ...).
      */
-    public function valider(): bool
+    public function scopeApproved($query)
     {
-        $this->status = 'verifier';
+        return $query->whereRaw('LOWER(TRIM(status)) IN (?, ?, ?, ?)', self::APPROVED_STATUSES);
+    }
+
+    /**
+     * Indique si le statut correspond à un dossier validé.
+     */
+    public function isVerifiedStatus(): bool
+    {
+        return in_array(mb_strtolower(trim((string) $this->status)), self::APPROVED_STATUSES, true);
+    }
+
+    /**
+     * Indique si le statut correspond à un dossier en attente de validation.
+     */
+    public function isPendingStatus(): bool
+    {
+        return in_array(mb_strtolower(trim((string) $this->status)), self::PENDING_STATUSES, true);
+    }
+
+    /**
+     * Indique si le statut correspond à un dossier rejeté.
+     */
+    public function isRejectedStatus(): bool
+    {
+        return in_array(mb_strtolower(trim((string) $this->status)), self::REJECTED_STATUSES, true);
+    }
+
+    /**
+     * Méthode utilitaire pour valider la demande :
+     * Passe status à 'approved' (ou 'verifier'), remplit verified_at et mute automatiquement l'utilisateur en "vendeur".
+     */
+    public function valider(string $targetStatus = 'approved'): bool
+    {
+        $this->status = in_array(mb_strtolower(trim($targetStatus)), self::APPROVED_STATUSES, true)
+            ? $targetStatus
+            : 'approved';
         $this->verified_at = now();
 
         return $this->save();

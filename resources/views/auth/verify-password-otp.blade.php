@@ -1,13 +1,13 @@
 @php 
     $errors = $errors ?? new \Illuminate\Support\ViewErrorBag; 
-    $email = $email ?? session('reset_password_email', 'votre adresse e-mail');
+    $email = $email ?? session('reset_password_email', __('votre adresse e-mail'));
 @endphp
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Validation du code OTP - Epsilon Marketplace</title>
+    <title>{{ __('Validation du code OTP - Epsilon Marketplace') }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -148,20 +148,20 @@
 
             <!-- Progress Step -->
             <div class="steps-bar">
-                <span class="step-pill done">1. E-mail ✓</span>
+                <span class="step-pill done">{{ __('1. E-mail') }} ✓</span>
                 <span style="color:#cbd5e1;">→</span>
-                <span class="step-pill active">2. Code OTP</span>
+                <span class="step-pill active">{{ __('2. Code OTP') }}</span>
                 <span style="color:#cbd5e1;">→</span>
-                <span class="step-pill pending">3. Nouveau mot de passe</span>
+                <span class="step-pill pending">{{ __('3. Nouveau mot de passe') }}</span>
             </div>
 
             <div class="form-header" style="text-align: center; margin-bottom: 20px;">
                 <div style="width: 52px; height: 52px; margin: 0 auto 14px auto; background: #ecfdf5; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #006c4a; font-size: 24px;">
                     🔑
                 </div>
-                <h2 style="font-size: 22px; font-weight: 800; color: #0f172a; margin-bottom: 8px;">Étape 2 : Saisie du code reçu</h2>
+                <h2 style="font-size: 22px; font-weight: 800; color: #0f172a; margin-bottom: 8px;">{{ __('Étape 2 : Saisie du code reçu') }}</h2>
                 <p style="font-size: 13.5px; color: #64748b; line-height: 1.5; margin: 0;">
-                    Veuillez renseigner le code à <strong>6 chiffres</strong> envoyé par e-mail à :<br>
+                    {!! __('Veuillez renseigner le code à <strong>6 chiffres</strong> envoyé par e-mail à :') !!}<br>
                     <span style="display: inline-block; margin-top: 4px; font-weight: 700; color: #006c4a; background: #f0fdf4; padding: 4px 10px; border-radius: 8px;">{{ $email }}</span>
                 </p>
             </div>
@@ -201,19 +201,19 @@
                 </div>
 
                 <button type="submit" id="btn-submit-pwd-otp" class="form-submit" style="width: 100%; justify-content: center; padding: 14px; background: #006c4a; color: white; border: none; border-radius: 14px; font-weight: 700; font-size: 15px; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 12px rgba(0,108,74,0.25);">
-                    Valider le code et Continuer
+                    {{ __('Valider le code et Continuer') }}
                 </button>
             </form>
 
             <div style="text-align: center; margin-top: 24px; padding-top: 18px; border-top: 1px solid #f1f5f9; display: flex; flex-direction: column; gap: 10px;">
                 <form action="{{ route('password.otp.resend') }}" method="POST">
                     @csrf
-                    <span style="font-size: 13px; color: #64748b;">Code non reçu ou expiré ?</span>
-                    <button type="submit" class="resend-btn">Renvoyer un nouveau code</button>
+                    <span style="font-size: 13px; color: #64748b;">{{ __('Code non reçu ou expiré ?') }}</span>
+                    <button type="submit" class="resend-btn">{{ __('Renvoyer un nouveau code') }}</button>
                 </form>
 
                 <a href="{{ route('password.request') }}" style="font-size: 13px; font-weight: 600; color: #64748b; text-decoration: none; margin-top: 6px;">
-                    ← Modifier l'adresse e-mail
+                    ← {{ __("Modifier l'adresse e-mail") }}
                 </a>
             </div>
         </div>
@@ -274,7 +274,7 @@
                 const code = updateHidden();
                 if (code.length !== 6) {
                     e.preventDefault();
-                    alert('Veuillez saisir les 6 chiffres du code reçu par e-mail.');
+                    alert(@js(__('Veuillez saisir les 6 chiffres du code reçu par e-mail.')));
                     inputs[0].focus();
                 }
             });

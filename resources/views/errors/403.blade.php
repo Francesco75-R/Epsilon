@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr" class="h-full">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Accès Refusé - 403 | Epsilon Marketplace</title>
+    <title>{{ __('Accès Refusé - 403 | Epsilon Marketplace') }}</title>
     
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,16 +46,16 @@
                 </svg>
                 <div class="flex flex-col">
                     <span class="text-xl font-extrabold text-brand tracking-tight leading-tight">Epsilon</span>
-                    <span class="text-[10px] uppercase font-bold text-accent tracking-widest leading-none">Marketplace</span>
+                    <span class="text-[10px] uppercase font-bold text-accent-dark tracking-widest leading-none">Marketplace</span>
                 </div>
             </a>
 
             <div class="flex items-center gap-3">
                 <a href="{{ route('home') }}" class="text-sm font-semibold text-slate-600 hover:text-brand transition-colors">
-                    Accueil
+                    {{ __('Accueil') }}
                 </a>
                 <a href="{{ route('login') }}" class="text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors">
-                    Connexion
+                    {{ __('Connexion') }}
                 </a>
             </div>
         </div>
@@ -67,7 +67,7 @@
             <!-- Badge 403 -->
             <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200/80 font-bold text-xs uppercase tracking-wider mb-6 shadow-sm">
                 <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                Code Erreur HTTP 403 • Accès Non Autorisé
+                {{ __('Code Erreur HTTP 403 • Accès Non Autorisé') }}
             </div>
 
             <!-- Illustration Stylisée 403 -->
@@ -84,10 +84,10 @@
 
             <!-- Titre & Message -->
             <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-6 tracking-tight">
-                Zone ou action restreinte.
+                {{ __('Zone ou action restreinte.') }}
             </h2>
             <p class="text-slate-600 text-sm sm:text-base mt-3 leading-relaxed max-w-md mx-auto">
-                {{ $message ?? 'Vous ne possédez pas les autorisations nécessaires pour accéder à cette page ou exécuter cette opération.' }}
+                {{ $message ?? __('Vous ne possédez pas les autorisations nécessaires pour accéder à cette page ou exécuter cette opération.') }}
             </p>
 
             <!-- Actions -->
@@ -96,11 +96,11 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                     </svg>
-                    Retour à l'accueil
+                    {{ __("Retour à l'accueil") }}
                 </a>
 
                 <a href="{{ route('login') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-semibold text-sm border border-slate-300 transition-colors">
-                    Changer de compte
+                    {{ __('Changer de compte') }}
                 </a>
             </div>
         </div>
@@ -108,7 +108,7 @@
 
     <!-- Pied de page -->
     <footer class="w-full py-5 text-center text-xs text-slate-500 border-t border-slate-200 bg-white">
-        © {{ date('Y') }} Epsilon Marketplace Togo • Plateforme nationale sécurisée.
+        © {{ date('Y') }} Epsilon Marketplace Togo • {{ __('Plateforme nationale sécurisée.') }}
     </footer>
 
 </body>

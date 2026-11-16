@@ -1,13 +1,13 @@
 @php 
     $errors = $errors ?? new \Illuminate\Support\ViewErrorBag; 
-    $email = $email ?? session('admin_reset_password_email', 'votre adresse e-mail administrateur');
+    $email = $email ?? session('admin_reset_password_email', __('votre adresse e-mail administrateur'));
 @endphp
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Validation du code OTP Administrateur - Epsilon</title>
+    <title>{{ __('Validation du code OTP Administrateur - Epsilon') }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -123,18 +123,18 @@
 
             <!-- Progress Step -->
             <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 24px;">
-                <span style="padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; background: #dcfce7; color: #166534;">1. E-mail ✓</span>
+                <span style="padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; background: #dcfce7; color: #166534;">{{ __('1. E-mail') }} ✓</span>
                 <span style="color:#cbd5e1;">→</span>
-                <span style="padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; background: #006c4a; color: #ffffff;">2. Code OTP</span>
+                <span style="padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; background: #006c4a; color: #ffffff;">{{ __('2. Code OTP') }}</span>
                 <span style="color:#cbd5e1;">→</span>
-                <span style="padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; background: #f1f5f9; color: #94a3b8;">3. Nouveau mot de passe</span>
+                <span style="padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; background: #f1f5f9; color: #94a3b8;">{{ __('3. Nouveau mot de passe') }}</span>
             </div>
 
             <div class="form-header" style="text-align: center; margin-bottom: 20px;">
-                <div class="admin-badge">🔒 Sécurité Administrateur</div>
-                <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 6px;">Vérification de sécurité</h2>
+                <div class="admin-badge">🔒 {{ __('Sécurité Administrateur') }}</div>
+                <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 6px;">{{ __('Vérification de sécurité') }}</h2>
                 <p style="font-size: 13px; color: #64748b; line-height: 1.5;">
-                    Saisissez le code à 6 chiffres envoyé à <br><strong style="color: #0A1128;">{{ $email }}</strong>
+                    {{ __('Saisissez le code à 6 chiffres envoyé à') }} <br><strong style="color: #0A1128;">{{ $email }}</strong>
                 </p>
             </div>
 
@@ -175,19 +175,19 @@
                 <input type="hidden" name="code" id="hidden-code">
 
                 <button type="submit" class="form-submit" style="width: 100%; justify-content: center; padding: 14px; background: #006c4a; color: white; border: none; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; transition: background 0.2s;">
-                    <span>Valider le code</span>
+                    <span>{{ __('Valider le code') }}</span>
                 </button>
             </form>
 
             <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 24px; padding-top: 16px; border-top: 1px solid #f1f5f9; font-size: 13px;">
                 <a href="{{ route('admin.password.request') }}" style="color: #64748b; text-decoration: none; font-weight: 500;">
-                    ← Modifier l'e-mail
+                    ← {{ __("Modifier l'e-mail") }}
                 </a>
 
                 <form action="{{ route('admin.password.otp.resend') }}" method="POST" style="margin: 0;">
                     @csrf
                     <button type="submit" style="background: none; border: none; padding: 0; color: #006c4a; font-weight: 700; cursor: pointer; font-size: 13px;">
-                        Renvoyer un code
+                        {{ __('Renvoyer un code') }}
                     </button>
                 </form>
             </div>

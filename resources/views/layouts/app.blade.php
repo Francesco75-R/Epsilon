@@ -4,8 +4,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <meta name="description" content="Epsilon Marketplace - Achetez et vendez près de chez vous au Togo en toute sécurité. Des milliers de bonnes affaires vérifiées chaque jour.">
-    <title>@yield('title', 'Epsilon Marketplace | Place de marché nationale n°1 au Togo')</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="description" content="{{ __('Epsilon Marketplace - Achetez et vendez près de chez vous au Togo en toute sécurité. Des milliers de bonnes affaires vérifiées chaque jour.') }}">
+    <title>@yield('title', __('Epsilon Marketplace | Place de marché nationale n°1 au Togo'))</title>
 
     <!-- Google Fonts: Plus Jakarta Sans & Material Symbols -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -173,24 +174,24 @@
             <div class="flex items-center gap-3">
                 <span class="material-symbols-outlined text-secondary-fixed text-[24px]">photo_library</span>
                 <div>
-                    <h4 id="gallery-title" class="font-bold text-sm sm:text-base text-white truncate max-w-[280px] sm:max-w-md">Galerie photos</h4>
+                    <h4 id="gallery-title" class="font-bold text-sm sm:text-base text-white truncate max-w-[280px] sm:max-w-md">{{ __('Galerie photos') }}</h4>
                     <span id="gallery-counter" class="text-xs text-slate-400">Photo 1 / 1</span>
                 </div>
             </div>
-            <button type="button" onclick="closePhotoGallery()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center transition-colors text-white cursor-pointer" title="Fermer la galerie (Echap)">
+            <button type="button" onclick="closePhotoGallery()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center transition-colors text-white cursor-pointer" title="{{ __('Fermer la galerie (Echap)') }}">
                 <span class="material-symbols-outlined text-[24px]">close</span>
             </button>
         </div>
 
         <!-- Centre : Image en grand avec flèches précédente / suivante -->
         <div class="relative flex-1 flex items-center justify-center max-w-5xl mx-auto w-full my-4 overflow-hidden">
-            <button type="button" id="gallery-prev-btn" onclick="prevGalleryPhoto()" class="absolute left-2 z-10 w-12 h-12 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center transition-all cursor-pointer" title="Précédente">
+            <button type="button" id="gallery-prev-btn" onclick="prevGalleryPhoto()" class="absolute left-2 z-10 w-12 h-12 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center transition-all cursor-pointer" title="{{ __('Précédente') }}">
                 <span class="material-symbols-outlined text-[28px]">chevron_left</span>
             </button>
 
-            <img id="gallery-main-img" src="" alt="Vue agrandie" class="max-h-[68vh] max-w-full object-contain rounded-2xl shadow-2xl transition-all duration-200">
+            <img id="gallery-main-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="{{ __('Vue agrandie') }}" class="max-h-[68vh] max-w-full object-contain rounded-2xl shadow-2xl transition-all duration-200">
 
-            <button type="button" id="gallery-next-btn" onclick="nextGalleryPhoto()" class="absolute right-2 z-10 w-12 h-12 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center transition-all cursor-pointer" title="Suivante">
+            <button type="button" id="gallery-next-btn" onclick="nextGalleryPhoto()" class="absolute right-2 z-10 w-12 h-12 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center transition-all cursor-pointer" title="{{ __('Suivante') }}">
                 <span class="material-symbols-outlined text-[28px]">chevron_right</span>
             </button>
         </div>
@@ -201,88 +202,24 @@
         </div>
     </div>
 
-    <!-- ================================================================= -->
-    <!-- MODALE FLOTTANTE : AJOUTER AU PANIER                              -->
-    <!-- ================================================================= -->
-    <div id="add-to-cart-modal" class="fixed inset-0 z-[110] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 hidden" style="display: none;" onclick="closeAddToCartModal(event)">
-        <div class="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden transform transition-all p-6 sm:p-7 space-y-5" onclick="event.stopPropagation()">
-            
-            <!-- En-tête -->
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                <div class="flex items-center gap-2 text-secondary font-extrabold text-sm uppercase tracking-wide">
-                    <span class="material-symbols-outlined text-[20px]">shopping_cart</span>
-                    <span>Mettre au panier</span>
-                </div>
-                <button type="button" onclick="closeAddToCartModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-colors cursor-pointer" title="Fermer">
-                    <span class="material-symbols-outlined text-[18px]">close</span>
-                </button>
-            </div>
-
-            <!-- Détails du produit sélectionné -->
-            <div class="flex items-center gap-4 bg-slate-50/80 p-3.5 rounded-2xl border border-slate-100">
-                <img id="cart-modal-img" src="" alt="Aperçu produit" class="w-20 h-20 rounded-xl object-cover border border-slate-200 flex-shrink-0" />
-                <div class="min-w-0 flex-1">
-                    <span id="cart-modal-cat" class="text-[11px] font-bold text-secondary uppercase tracking-wider block truncate">Catégorie</span>
-                    <h4 id="cart-modal-title" class="font-extrabold text-slate-900 text-sm sm:text-base leading-snug line-clamp-2 mt-0.5">Titre du produit</h4>
-                    <div class="flex items-center gap-1.5 mt-1 text-xs text-slate-500">
-                        <span class="material-symbols-outlined text-[14px] text-slate-400">location_on</span>
-                        <span id="cart-modal-lieu" class="truncate">Lomé</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Prix unitaire -->
-            <div class="flex items-baseline justify-between bg-emerald-50/50 p-3.5 rounded-2xl border border-emerald-100">
-                <span class="text-xs font-bold text-slate-600">Prix unitaire</span>
-                <div class="text-right">
-                    <span id="cart-modal-price" class="text-xl sm:text-2xl font-extrabold text-emerald-700">0</span>
-                    <span class="text-xs font-bold text-emerald-800">FCFA</span>
-                </div>
-            </div>
-
-            <!-- Sélecteur de Quantité -->
-            <div class="space-y-2">
-                <label class="text-xs font-bold text-slate-700 block">Quantité souhaitée</label>
-                <div class="flex items-center justify-between border border-slate-200 rounded-2xl p-2 bg-slate-50/50">
-                    <button type="button" onclick="changeCartQuantity(-1)" class="w-10 h-10 rounded-xl bg-white hover:bg-slate-200 text-slate-700 font-extrabold flex items-center justify-center shadow-sm transition-all active:scale-95 cursor-pointer">
-                        <span class="material-symbols-outlined text-[20px]">remove</span>
-                    </button>
-                    <div class="flex items-center gap-1 font-extrabold text-lg text-slate-900 px-4">
-                        <span id="cart-modal-qty">1</span>
-                    </div>
-                    <button type="button" onclick="changeCartQuantity(1)" class="w-10 h-10 rounded-xl bg-white hover:bg-slate-200 text-slate-700 font-extrabold flex items-center justify-center shadow-sm transition-all active:scale-95 cursor-pointer">
-                        <span class="material-symbols-outlined text-[20px]">add</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Sous-total -->
-            <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-sm">
-                <span class="font-bold text-slate-600">Total à payer :</span>
-                <div class="text-right">
-                    <span id="cart-modal-total" class="font-extrabold text-xl text-primary">0</span>
-                    <span class="text-xs font-bold text-slate-500">FCFA</span>
-                </div>
-            </div>
-
-            <!-- Boutons d'action -->
-            <div class="flex items-center gap-3 pt-2">
-                <button type="button" onclick="closeAddToCartModal()" class="flex-1 py-3 px-4 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all text-center">
-                    Annuler
-                </button>
-                <button type="button" onclick="confirmAddToCart()" class="flex-1 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95">
-                    <span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
-                    <span>Mettre au panier</span>
-                </button>
-            </div>
-        </div>
-    </div>
+    @include('partials.ad_detail_modal')
+    @include('partials.signalement_modal')
 
     <!-- Configuration globale Auth & Routes JS -->
     <script>
         window.isUserLoggedIn = {{ Auth::check() ? 'true' : 'false' }};
+        window.currentUserId = {{ Auth::check() ? (int) Auth::id() : 'null' }};
         window.loginUrl = "{{ route('login') }}";
         window.assetBaseUrl = "{{ asset('') }}";
+        window.csrfToken = "{{ csrf_token() }}";
+        window.marketplaceRoutes = {
+            cartStore: "{{ route('panier.store') }}",
+            favToggle: "{{ route('favoris.toggle') }}",
+            panierIndex: "{{ route('panier.index') }}",
+            favorisIndex: "{{ route('favoris.index') }}",
+            signalementsStore: "{{ route('signalements.store') }}"
+        };
+        window.userPanierQuantities = @json($userPanierQuantities ?? []);
     </script>
 
     <!-- Scripts Client -->

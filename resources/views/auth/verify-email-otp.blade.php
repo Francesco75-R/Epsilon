@@ -1,13 +1,13 @@
 @php 
     $errors = $errors ?? new \Illuminate\Support\ViewErrorBag; 
-    $email = $email ?? session('verify_email', 'votre adresse e-mail');
+    $email = $email ?? session('verify_email', __('votre adresse e-mail'));
 @endphp
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vérification de votre e-mail - Epsilon Marketplace</title>
+    <title>{{ __("Vérification de votre e-mail - Epsilon Marketplace") }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -124,9 +124,9 @@
                 <div style="width: 52px; height: 52px; margin: 0 auto 14px auto; background: #ecfdf5; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #006c4a; font-size: 24px;">
                     ✉
                 </div>
-                <h2 style="font-size: 22px; font-weight: 800; color: #0f172a; margin-bottom: 8px;">Vérification de l'adresse e-mail</h2>
+                <h2 style="font-size: 22px; font-weight: 800; color: #0f172a; margin-bottom: 8px;">{{ __("Vérification de l'adresse e-mail") }}</h2>
                 <p style="font-size: 13.5px; color: #64748b; line-height: 1.5; margin: 0;">
-                    Un code de validation à <strong>6 chiffres</strong> a été envoyé à l'adresse suivante :<br>
+                    {!! __("Un code de validation à <strong>6 chiffres</strong> a été envoyé à l'adresse suivante :") !!}<br>
                     <span style="display: inline-block; margin-top: 4px; font-weight: 700; color: #006c4a; background: #f0fdf4; padding: 4px 10px; border-radius: 8px;">{{ $email }}</span>
                 </p>
             </div>
@@ -173,19 +173,19 @@
                 </div>
 
                 <button type="submit" id="btn-submit-otp" class="form-submit" style="width: 100%; justify-content: center; padding: 14px; background: #006c4a; color: white; border: none; border-radius: 14px; font-weight: 700; font-size: 15px; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 12px rgba(0,108,74,0.25);">
-                    Confirmer et Activer mon compte
+                    {{ __('Confirmer et Activer mon compte') }}
                 </button>
             </form>
 
             <div style="text-align: center; margin-top: 24px; padding-top: 18px; border-top: 1px solid #f1f5f9; display: flex; flex-direction: column; gap: 10px;">
                 <form action="{{ route('verification.otp.resend') }}" method="POST">
                     @csrf
-                    <span style="font-size: 13px; color: #64748b;">Vous n'avez rien reçu ?</span>
-                    <button type="submit" class="resend-btn">Renvoyer un code à 6 chiffres</button>
+                    <span style="font-size: 13px; color: #64748b;">{{ __("Vous n'avez rien reçu ?") }}</span>
+                    <button type="submit" class="resend-btn">{{ __('Renvoyer un code à 6 chiffres') }}</button>
                 </form>
 
                 <a href="{{ route('login') }}" style="font-size: 13px; font-weight: 600; color: #64748b; text-decoration: none; margin-top: 6px;">
-                    ← Revenir à l'écran de connexion
+                    ← {{ __("Revenir à l'écran de connexion") }}
                 </a>
             </div>
         </div>
@@ -250,7 +250,7 @@
                 const code = updateHidden();
                 if (code.length !== 6) {
                     e.preventDefault();
-                    alert('Veuillez saisir les 6 chiffres du code de vérification.');
+                    alert(@js(__('Veuillez saisir les 6 chiffres du code de vérification.')));
                     inputs[0].focus();
                 }
             });

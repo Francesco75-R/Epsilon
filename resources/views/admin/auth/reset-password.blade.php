@@ -1,10 +1,10 @@
 @php $errors = $errors ?? new \Illuminate\Support\ViewErrorBag; @endphp
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Espace Administrateur - Nouveau mot de passe | Epsilon</title>
+    <title>{{ __('Espace Administrateur - Nouveau mot de passe | Epsilon') }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -113,18 +113,18 @@
 
             <!-- Étapes -->
             <div class="steps-bar">
-                <span class="step-pill done">1. E-mail ✓</span>
+                <span class="step-pill done">{{ __('1. E-mail') }} ✓</span>
                 <span style="color:#cbd5e1;">→</span>
-                <span class="step-pill done">2. Code OTP ✓</span>
+                <span class="step-pill done">{{ __('2. Code OTP') }} ✓</span>
                 <span style="color:#cbd5e1;">→</span>
-                <span class="step-pill active">3. Nouveau mot de passe</span>
+                <span class="step-pill active">{{ __('3. Nouveau mot de passe') }}</span>
             </div>
 
             <div class="form-header" style="text-align: center; margin-bottom: 24px;">
-                <div class="admin-badge">🔒 Sécurité Administrateur</div>
-                <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 6px;">Définir un nouveau mot de passe</h2>
+                <div class="admin-badge">🔒 {{ __('Sécurité Administrateur') }}</div>
+                <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 6px;">{{ __('Définir un nouveau mot de passe') }}</h2>
                 <p style="font-size: 13px; color: #64748b; line-height: 1.5;">
-                    Choisissez un mot de passe robuste (au moins 8 caractères) pour sécuriser l'accès administrateur à <strong>{{ $email }}</strong>.
+                    {{ __("Choisissez un mot de passe robuste (au moins 8 caractères) pour sécuriser l'accès administrateur à") }} <strong>{{ $email }}</strong>.
                 </p>
             </div>
 
@@ -154,32 +154,32 @@
 
                 <!-- Nouveau mot de passe -->
                 <div class="form-group" style="margin-bottom: 16px;">
-                    <label class="form-label" for="new-pw">Nouveau mot de passe administrateur</label>
+                    <label class="form-label" for="new-pw">{{ __('Nouveau mot de passe administrateur') }}</label>
                     <div class="input-wrapper">
                         <span class="input-icon">🔒</span>
-                        <input class="form-input with-icon has-toggle" id="new-pw" name="password" type="password" placeholder="Minimum 8 caractères" required minlength="8" autocomplete="new-password">
+                        <input class="form-input with-icon has-toggle" id="new-pw" name="password" type="password" placeholder="{{ __('Minimum 8 caractères') }}" required minlength="8" autocomplete="new-password">
                         <button type="button" class="btn-toggle-pw" onclick="togglePasswordVisibility('new-pw', this)" tabindex="-1">👁</button>
                     </div>
                 </div>
 
                 <!-- Confirmation -->
                 <div class="form-group" style="margin-bottom: 24px;">
-                    <label class="form-label" for="confirm-pw">Confirmer le nouveau mot de passe</label>
+                    <label class="form-label" for="confirm-pw">{{ __('Confirmer le nouveau mot de passe') }}</label>
                     <div class="input-wrapper">
                         <span class="input-icon">🔒</span>
-                        <input class="form-input with-icon has-toggle" id="confirm-pw" name="password_confirmation" type="password" placeholder="Répétez le mot de passe" required minlength="8" autocomplete="new-password">
+                        <input class="form-input with-icon has-toggle" id="confirm-pw" name="password_confirmation" type="password" placeholder="{{ __('Répétez le mot de passe') }}" required minlength="8" autocomplete="new-password">
                         <button type="button" class="btn-toggle-pw" onclick="togglePasswordVisibility('confirm-pw', this)" tabindex="-1">👁</button>
                     </div>
                 </div>
 
                 <button type="submit" class="form-submit" style="width: 100%; justify-content: center; padding: 14px; background: #006c4a; color: white; border: none; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; transition: background 0.2s;">
-                    <span>Enregistrer le nouveau mot de passe</span>
+                    <span>{{ __('Enregistrer le nouveau mot de passe') }}</span>
                 </button>
             </form>
 
             <div style="text-align: center; margin-top: 24px; padding-top: 16px; border-top: 1px solid #f1f5f9;">
                 <a href="{{ route('admin.login') }}" style="font-size: 13px; font-weight: 600; color: #006c4a; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
-                    ← Revenir à la page de connexion
+                    ← {{ __('Revenir à la page de connexion') }}
                 </a>
             </div>
         </div>

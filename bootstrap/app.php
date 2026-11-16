@@ -12,6 +12,7 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Illuminate\Session\TokenMismatchException;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -20,6 +21,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->web(append: [
+            \App\Http\Middleware\SetLocale::class,
+            'throttle:global-web',
+        ]);
+
+        $middleware->alias([
+            'admin' => \App\Http\Middleware\AdminMiddleware::class,
+        ]);
+
         $middleware->redirectGuestsTo(function (Request $request) {
             if ($request->is('admin') || $request->is('admin/*')) {
                 return route('admin.login');
@@ -94,7 +104,33 @@ return Application::configure(basePath: dirname(__DIR__))
             return response()->view('errors.419', [], 419);
         });
 
-        $exceptions->render(function (HttpException $e, Request $request) {
+        // 4bis. Limitation de débit / Rate Limiting (429 Too Many Requests)
+        $renderRateLimited = static function (Request $request, array $headers = []) {
+            $retryAfter = max(1, (int) ($headers['Retry-After'] ?? $headers['retry-after'] ?? 60));
+
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return response()->json([
+                    'status' => 'error',
+                    'code' => 429,
+                    'message' => __('Trop de requêtes effectuées. Veuillez patienter :seconds secondes avant de réessayer.', ['seconds' => $retryAfter]),
+                    'retry_after' => $retryAfter,
+                ], 429, $headers);
+            }
+
+            return response()->view('errors.429', [
+                'retryAfter' => $retryAfter,
+            ], 429, $headers);
+        };
+
+        $exceptions->render(function (ThrottleRequestsException $e, Request $request) use ($renderRateLimited) {
+            return $renderRateLimited($request, $e->getHeaders());
+        });
+
+        $exceptions->render(function (HttpException $e, Request $request) use ($renderRateLimited) {
+            if ($e->getStatusCode() === 429) {
+                return $renderRateLimited($request, $e->getHeaders());
+            }
+
             if ($e->getStatusCode() === 419) {
                 if ($request->expectsJson() || $request->is('api/*')) {
                     return response()->json([
