@@ -259,5 +259,13 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perMinute(8)->by($request->ip() . '|' . (string) $request->route('delivery_token')),
             ];
         });
+
+        RateLimiter::for('resend-validation-email', function (Request $request) {
+            $userId = $request->user()?->id ?? $request->ip();
+            $scParam = $request->route('sousCommande');
+            $scId = is_object($scParam) ? $scParam->id : (string) $scParam;
+
+            return Limit::perMinute(1)->by($userId . '|' . $scId);
+        });
     }
 }

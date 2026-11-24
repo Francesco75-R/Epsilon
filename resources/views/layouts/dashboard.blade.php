@@ -705,6 +705,7 @@
         });
     </script>
 
+    <script src="{{ asset('js/copier.js') }}?v={{ @filemtime(public_path('js/copier.js')) }}"></script>
     @stack('scripts')
 </body>
 

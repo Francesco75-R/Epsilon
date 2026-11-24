@@ -99,4 +99,27 @@ class VendeurValidationController extends Controller
         return redirect()->route('validation.index', ['onglet' => 'nouveau'])
             ->with('success', __('Nouveau lien de validation livreur généré. L\'ancien lien est désormais invalide.'));
     }
+
+    /**
+     * Renvoie l'e-mail contenant le lien de validation au vendeur (limité à 1 envoi par minute).
+     */
+    public function resendEmail(SousCommande $sousCommande)
+    {
+        Gate::authorize('viewSeller', $sousCommande);
+
+        if ($sousCommande->legacy || !in_array($sousCommande->statut, ['en_preparation', 'en_livraison'], true) || empty($sousCommande->delivery_token)) {
+            return redirect()->route('validation.index')
+                ->with('warning', __('Cette commande ne permet pas le renvoi d\'e-mail de validation.'));
+        }
+
+        $sent = \App\Services\CommandeService::sendSellerValidationEmailForSubOrder($sousCommande, true);
+
+        if (!$sent) {
+            return redirect()->route('validation.index', ['onglet' => 'nouveau'])
+                ->with('error', __('Impossible de renvoyer l\'e-mail pour le moment. Vérifiez la configuration SMTP.'));
+        }
+
+        return redirect()->route('validation.index', ['onglet' => 'nouveau'])
+            ->with('success', __('E-mail contenant le lien de validation renvoyé à votre adresse.'));
+    }
 }

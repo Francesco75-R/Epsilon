@@ -201,9 +201,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard/transactions', [ClientTransactionController::class, 'index'])->name('transactions.index');
     Route::get('/dashboard/transactions/{transaction}', [ClientTransactionController::class, 'show'])->whereNumber('transaction')->name('transactions.show');
 
-    // Validation de livraison Vendeur (« Nouveau » / « Déjà validé », régénération de lien)
+    // Validation de livraison Vendeur (« Nouveau » / « Déjà validé », régénération de lien & renvoi e-mail)
     Route::get('/dashboard/validation', [VendeurValidationController::class, 'index'])->name('validation.index');
     Route::post('/dashboard/validation/{sousCommande}/regenerer-lien', [VendeurValidationController::class, 'regenerateToken'])->whereNumber('sousCommande')->middleware('throttle:listings-write')->name('validation.regenerate');
+    Route::post('/dashboard/validation/{sousCommande}/renvoyer-email', [VendeurValidationController::class, 'resendEmail'])->whereNumber('sousCommande')->middleware('throttle:resend-validation-email')->name('validation.resend-email');
 
     // Portefeuille Vendeur, RIB bancaire chiffré, Journal & Retraits manuels
     Route::get('/dashboard/portefeuille', [VendeurWalletController::class, 'index'])->name('portefeuille.index');

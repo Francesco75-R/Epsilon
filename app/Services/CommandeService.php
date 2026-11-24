@@ -213,7 +213,7 @@ class CommandeService
     /**
      * Envoie à chaque vendeur concerné son propre e-mail contenant uniquement sa sous-commande
      * et son lien de validation livreur (sans code 6 chiffres, ni QR, ni contact client, ni autre vendeur).
-     * Idempotent grâce à vendeur_notifie_at (verrou atomique UPDATE WHERE NULL).
+     * vendeur_notifie_at n'est renseigné qu'après un envoi réussi (jusqu'à 3 tentatives).
      */
     public static function sendSellerValidationEmails(Commande $commande): void
     {
@@ -222,46 +222,66 @@ class CommandeService
         }
 
         $commande->loadMissing(['client', 'sousCommandes.vendeur', 'sousCommandes.items.annonce']);
-        $buyerName = trim(($commande->client?->prenom ?? '') . ' ' . ($commande->client?->nom ?? '')) ?: __('Client Epsilon');
 
         foreach ($commande->sousCommandes as $sc) {
-            if ($sc->legacy || !in_array($sc->statut, ['en_preparation', 'en_livraison'], true) || empty($sc->delivery_token)) {
-                continue;
-            }
+            self::sendSellerValidationEmailForSubOrder($sc, false);
+        }
+    }
 
-            $vendeur = $sc->vendeur;
-            if (!$vendeur || empty($vendeur->email)) {
-                continue;
-            }
+    /**
+     * Envoie (avec 3 tentatives automatiques) l'e-mail de validation livreur pour une sous-commande.
+     * Renseigne vendeur_notifie_at uniquement après confirmation de l'envoi SMTP/Mailer.
+     */
+    public static function sendSellerValidationEmailForSubOrder(SousCommande $sc, bool $forceResend = false): bool
+    {
+        if ($sc->legacy || !in_array($sc->statut, ['en_preparation', 'en_livraison'], true) || empty($sc->delivery_token)) {
+            return false;
+        }
 
-            $claimed = SousCommande::where('id', $sc->id)
-                ->whereNull('vendeur_notifie_at')
-                ->whereIn('statut', ['en_preparation', 'en_livraison'])
-                ->update(['vendeur_notifie_at' => now()]);
+        $sc->loadMissing(['commande.client', 'vendeur', 'items.annonce']);
+        $commande = $sc->commande;
+        $vendeur = $sc->vendeur;
 
-            if ($claimed === 0) {
-                continue;
-            }
+        if (!$commande || $commande->legacy || !$vendeur || empty($vendeur->email)) {
+            return false;
+        }
 
+        if (!$forceResend && SousCommande::where('id', $sc->id)->whereNotNull('vendeur_notifie_at')->exists()) {
+            return false;
+        }
+
+        $buyerName = $sc->fullBuyerName();
+        $vendeurName = trim(($vendeur->prenom ?? '') . ' ' . ($vendeur->nom ?? '')) ?: __('Vendeur Epsilon');
+        $validationUrl = $sc->validationUrl();
+        if (!$validationUrl) {
+            return false;
+        }
+
+        $lastError = null;
+        for ($attempt = 1; $attempt <= 3; $attempt++) {
             try {
-                $vendeurName = trim(($vendeur->prenom ?? '') . ' ' . ($vendeur->nom ?? '')) ?: __('Vendeur Epsilon');
-                $validationUrl = route('livraison.show', $sc->delivery_token);
+                Mail::to($vendeur->email, $vendeurName)->send(
+                    new \App\Mail\LienValidationMail($commande, $sc, $vendeurName, $buyerName, $validationUrl)
+                );
 
-                Mail::send('emails.vendeur_validation_lien', [
-                    'commande' => $commande,
-                    'sousCommande' => $sc,
-                    'vendeurName' => $vendeurName,
-                    'buyerName' => $buyerName,
-                    'validationUrl' => $validationUrl,
-                ], function ($message) use ($vendeur, $vendeurName, $commande) {
-                    $message->to($vendeur->email, $vendeurName)
-                        ->subject(__('Nouvelle vente à livrer • :ref', ['ref' => $commande->reference]));
-                });
+                SousCommande::where('id', $sc->id)->update(['vendeur_notifie_at' => now()]);
+
+                return true;
             } catch (\Throwable $e) {
-                SousCommande::where('id', $sc->id)->update(['vendeur_notifie_at' => null]);
-                Log::error('Erreur envoi email vendeur sous-commande #' . $sc->id . ' : ' . $e->getMessage());
+                $lastError = $e->getMessage();
+                Log::warning('Tentative ' . $attempt . '/3 échouée pour LienValidationMail', [
+                    'reference' => $commande->reference,
+                    'error' => $lastError,
+                ]);
             }
         }
+
+        Log::error('Échec définitif envoi LienValidationMail après 3 tentatives', [
+            'reference' => $commande->reference,
+            'error' => $lastError,
+        ]);
+
+        return false;
     }
 
     /**

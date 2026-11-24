@@ -47,11 +47,16 @@
                 </div>
             </div>
 
-            <div style="text-align:center;margin:24px 0 18px 0;">
+            <div style="text-align:center;margin:24px 0 14px 0;">
                 <a href="{{ $validationUrl }}"
                    style="display:inline-block;padding:14px 26px;background:#047857;color:#ffffff;text-decoration:none;font-weight:800;font-size:14px;border-radius:12px;">
                     {{ __('Lien de validation livreur') }}
                 </a>
+            </div>
+
+            <div style="margin:0 0 16px 0;padding:10px 12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;text-align:center;word-break:break-all;">
+                <span style="display:block;font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;margin-bottom:4px;">{{ __('Lien direct') }}</span>
+                <span style="font-size:12px;font-family:monospace;color:#0f172a;">{{ $validationUrl }}</span>
             </div>
 
             <p style="font-size:12.5px;color:#475569;line-height:1.5;background:#ecfdf5;border:1px solid #a7f3d0;padding:12px 14px;border-radius:10px;margin-bottom:0;">

@@ -51,7 +51,7 @@
             @php
                 $buyerFull = $sc->fullBuyerName();
                 $ref = $sc->commande?->reference ?? '-';
-                $courierUrl = !empty($sc->delivery_token) ? route('livraison.show', $sc->delivery_token) : null;
+                $courierUrl = $sc->validationUrl();
                 $waMessage = $courierUrl
                     ? __('Bonjour, voici le lien de validation Epsilon pour la remise de la commande :ref (:buyer) : :url', [
                         'ref' => $ref,
@@ -110,38 +110,58 @@
                 </ul>
 
                 @if($onglet === 'nouveau' && in_array($sc->statut, ['en_preparation', 'en_livraison'], true))
-                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <div class="flex flex-wrap items-center gap-2.5 pt-1 zoom-parent">
                         @if($courierUrl)
-                            <button type="button" onclick="copyValidationLink('{{ $courierUrl }}', this)"
+                            <button type="button" onclick="copierDepuisBouton(this)"
+                                    data-lien="{{ $courierUrl }}"
+                                    data-copied-label="{{ __('Lien copié ✅') }}"
                                     data-testid="copy-validation-link-{{ $sc->id }}"
-                                    class="px-3.5 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer transition min-h-[44px]">
+                                    class="zoom-sm px-3.5 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer min-h-[44px]">
                                 <span class="material-symbols-outlined text-[17px]">content_copy</span>
                                 <span>{{ __('Copier le lien') }}</span>
                             </button>
 
                             <a href="https://wa.me/?text={{ rawurlencode($waMessage) }}" target="_blank" rel="noopener noreferrer"
                                data-testid="whatsapp-validation-link-{{ $sc->id }}"
-                               class="px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs inline-flex items-center gap-1.5 transition min-h-[44px]">
+                               class="zoom-sm px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs inline-flex items-center gap-1.5 min-h-[44px]">
                                 <span class="material-symbols-outlined text-[17px]">share</span>
                                 <span>{{ __('Partager sur WhatsApp') }}</span>
                             </a>
+
+                            <button type="button" onclick="partagerDepuisBouton(this)"
+                                    data-lien="{{ $courierUrl }}"
+                                    data-titre="{{ __('Validation Epsilon • :ref', ['ref' => $ref]) }}"
+                                    data-texte="{{ __('Lien livreur pour :buyer', ['buyer' => $buyerFull]) }}"
+                                    class="share-native-btn hidden zoom-sm px-3.5 py-2.5 rounded-xl shell-chip client-text-main font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer min-h-[44px]">
+                                <span class="material-symbols-outlined text-[17px]">ios_share</span>
+                                <span>{{ __('Partager') }}</span>
+                            </button>
                         @endif
 
                         @if($sc->statut === 'en_preparation')
                             <form action="{{ route('livraison.mark-shipping', $sc->id) }}" method="POST">
                                 @csrf
-                                <button type="submit" class="px-3.5 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer transition min-h-[44px]">
+                                <button type="submit" class="zoom-sm px-3.5 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer min-h-[44px]">
                                     <span class="material-symbols-outlined text-[17px]">local_shipping</span>
                                     <span>{{ __('Marquer en cours de livraison') }}</span>
                                 </button>
                             </form>
                         @endif
 
+                        <form action="{{ route('validation.resend-email', $sc->id) }}" method="POST">
+                            @csrf
+                            <button type="submit" data-testid="resend-email-{{ $sc->id }}"
+                                    class="zoom-sm px-3.5 py-2.5 rounded-xl shell-chip client-text-main font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer min-h-[44px]">
+                                <span class="material-symbols-outlined text-[17px]">forward_to_inbox</span>
+                                <span>{{ __('Renvoyer l\'e-mail') }}</span>
+                            </button>
+                        </form>
+
                         <form action="{{ route('validation.regenerate', $sc->id) }}" method="POST"
                               onsubmit="return confirm('{{ __('Régénérer le lien de validation ? L\'ancien lien deviendra immédiatement inutilisable.') }}')">
                             @csrf
                             <button type="submit" data-testid="regenerate-link-{{ $sc->id }}"
-                                    class="px-3.5 py-2.5 rounded-xl shell-chip client-text-main font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer transition min-h-[44px]">
+                                    class="zoom-sm px-3.5 py-2.5 rounded-xl shell-chip client-text-main font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer min-h-[44px]">
                                 <span class="material-symbols-outlined text-[17px]">refresh</span>
                                 <span>{{ __('Régénérer le lien') }}</span>
                             </button>
@@ -180,13 +200,9 @@
 </div>
 
 <script>
-    function copyValidationLink(url, btn) {
-        navigator.clipboard?.writeText(url).then(() => {
-            const orig = btn.innerHTML;
-            btn.innerHTML = '<span class="material-symbols-outlined text-[17px]">check</span><span>{{ __("Lien copié !") }}</span>';
-            setTimeout(() => { btn.innerHTML = orig; }, 2200);
-        }).catch(() => {
-            prompt('{{ __("Copiez ce lien :") }}', url);
+    if (navigator && typeof navigator.share === 'function') {
+        document.querySelectorAll('.share-native-btn').forEach(function (el) {
+            el.classList.remove('hidden');
         });
     }
 </script>

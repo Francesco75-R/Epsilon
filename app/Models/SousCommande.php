@@ -84,6 +84,28 @@ class SousCommande extends Model
         return $token;
     }
 
+    /**
+     * Construit l'URL absolue de validation livreur à partir de config('app.url').
+     */
+    public function validationUrl(): ?string
+    {
+        if (empty($this->delivery_token)) {
+            return null;
+        }
+
+        $appUrl = rtrim((string) config('app.url'), '/');
+        if ($appUrl !== '') {
+            \Illuminate\Support\Facades\URL::forceRootUrl($appUrl);
+            try {
+                return route('livraison.show', ['delivery_token' => $this->delivery_token], true);
+            } finally {
+                \Illuminate\Support\Facades\URL::forceRootUrl(null);
+            }
+        }
+
+        return route('livraison.show', ['delivery_token' => $this->delivery_token], true);
+    }
+
     public function fullBuyerName(): string
     {
         $this->loadMissing('commande.client');
