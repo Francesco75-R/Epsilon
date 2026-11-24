@@ -128,6 +128,11 @@ class LivraisonController extends Controller
                 return response()->json(['ok' => true, 'confirmed' => $outcome['payload']], 200);
             }
 
+            if ($request->input('return_to') === 'validation' && Auth::check()) {
+                return redirect()->route('validation.index', ['onglet' => 'valide'])
+                    ->with('success', __('Livraison confirmée avec succès ! Les fonds ont été libérés vers le solde disponible du vendeur.'));
+            }
+
             return redirect()->route('livraison.show', $delivery_token)
                 ->with('livraison_just_confirmed', $outcome['payload'])
                 ->with('success', __('Livraison confirmée avec succès ! Les fonds ont été libérés vers le solde disponible du vendeur.'));
@@ -135,6 +140,11 @@ class LivraisonController extends Controller
 
         if ($request->expectsJson()) {
             return response()->json(['ok' => false, 'message' => $outcome['message']], 422);
+        }
+
+        if ($request->input('return_to') === 'validation' && Auth::check()) {
+            return redirect()->route('validation.index', ['onglet' => 'nouveau'])
+                ->with('warning', $outcome['message']);
         }
 
         return redirect()->route('livraison.show', $delivery_token)

@@ -128,6 +128,21 @@
                 @if($onglet === 'nouveau' && in_array($sc->statut, ['en_preparation', 'en_livraison'], true))
                     <div class="flex flex-wrap items-center gap-2.5 pt-1 zoom-parent">
                         @if($courierUrl)
+                            <button type="button" onclick="openSellerScanner(this)"
+                                    data-sc-id="{{ $sc->id }}"
+                                    data-buyer="{{ $buyerFull }}"
+                                    data-testid="scanner-qr-sc-{{ $sc->id }}"
+                                    class="zoom-sm px-3.5 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer min-h-[44px] shadow">
+                                <span class="material-symbols-outlined text-[17px]">qr_code_scanner</span>
+                                <span>{{ __('Scanner le QR du client') }}</span>
+                            </button>
+
+                            <form id="form-scan-sc-{{ $sc->id }}" action="{{ route('livraison.validate', $sc->delivery_token) }}" method="POST" class="hidden">
+                                @csrf
+                                <input type="hidden" name="code" id="scan-code-sc-{{ $sc->id }}" value="">
+                                <input type="hidden" name="return_to" value="validation">
+                            </form>
+
                             <button type="button" onclick="copierDepuisBouton(this)"
                                     data-lien="{{ $courierUrl }}"
                                     data-copied-label="{{ __('Lien copié ✅') }}"
@@ -219,6 +234,25 @@
     if (navigator && typeof navigator.share === 'function') {
         document.querySelectorAll('.share-native-btn').forEach(function (el) {
             el.classList.remove('hidden');
+        });
+    }
+
+    function openSellerScanner(btn) {
+        if (!window.EpsilonScanner || !btn) return;
+        const scId = btn.getAttribute('data-sc-id');
+        const buyer = btn.getAttribute('data-buyer') || '';
+        const confirmTemplate = @js(__('Confirmer la remise à :buyer ? Cliquez sur « Valider » pour libérer les fonds.'));
+        window.EpsilonScanner.open({
+            mode: 'confirm',
+            confirmText: confirmTemplate.replace(':buyer', buyer),
+            onCode: function (code) {
+                const input = document.getElementById('scan-code-sc-' + scId);
+                if (input) input.value = code;
+            },
+            onConfirmSubmit: function () {
+                const form = document.getElementById('form-scan-sc-' + scId);
+                if (form) form.submit();
+            }
         });
     }
 </script>

@@ -143,12 +143,14 @@
                 </div>
             @else
                 <div class="space-y-2.5">
-                    <button type="button" id="btn-start-qr" onclick="toggleQrScanner()"
-                            class="w-full py-3 px-4 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition shadow min-h-[48px]">
+                    <button type="button" id="btn-start-qr" onclick="openCourierScanner()"
+                            class="zoom-sm w-full py-3 px-4 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition shadow min-h-[48px]">
                         <span class="material-symbols-outlined text-[20px]">qr_code_scanner</span>
                         <span>{{ __('Scanner le QR Code du client') }}</span>
                     </button>
-                    <div id="qr-reader" class="hidden rounded-2xl overflow-hidden border border-sky-500/30"></div>
+                    <div id="qr-scan-ready-banner" class="hidden p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-xs font-bold text-emerald-700 dark:text-emerald-300 text-center">
+                        {{ __('QR Code détecté ✅ Vérifiez puis cliquez sur « Valider la livraison et libérer les fonds ».') }}
+                    </div>
                 </div>
 
                 <form action="{{ route('livraison.validate', $deliveryToken) }}" method="POST" id="form-validate-delivery" class="space-y-4">
@@ -183,7 +185,32 @@
         @endif
     </div>
 
-    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+    <script>
+        window.EPSILON_SCANNER_I18N = {
+            preTitle: @js(__('Scanner le QR Code du client')),
+            preDesc: @js(__('Epsilon a besoin de la caméra pour scanner le QR Code du client et confirmer la remise du colis.')),
+            allowBtn: @js(__('Autoriser la caméra')),
+            closeBtn: @js(__('Fermer')),
+            manualBtn: @js(__('Saisir les 6 chiffres à la place')),
+            torchOn: @js(__('Allumer la torche')),
+            torchOff: @js(__('Éteindre la torche')),
+            scanningHint: @js(__('Placez le QR Code du client dans le cadre ci-dessus.')),
+            invalidQr: @js(__('QR Code non reconnu : seul un code à 6 chiffres Epsilon est accepté.')),
+            detectedTitle: @js(__('QR Code scanné ✅')),
+            confirmBtn: @js(__('Valider')),
+            cancelBtn: @js(__('Annuler')),
+            httpsRequired: @js(__('La caméra nécessite une connexion HTTPS. Ouvrez ce lien en HTTPS ou saisissez manuellement les 6 chiffres.')),
+            deniedTitle: @js(__('Accès à la caméra refusé')),
+            deniedDesc: @js(__('Vous avez bloqué la caméra pour ce site. Cliquez sur l’icône de cadenas/réglages dans la barre d’adresse de votre navigateur → Autorisations → Caméra → Autoriser, puis réessayez.')),
+            noCameraTitle: @js(__('Aucune caméra détectée')),
+            noCameraDesc: @js(__('Aucune caméra utilisable n’a été détectée sur cet appareil. Utilisez la saisie manuelle à 6 chiffres.')),
+            inUseTitle: @js(__('Caméra indisponible')),
+            inUseDesc: @js(__('La caméra est actuellement utilisée par une autre application ou bloquée par le système.')),
+            retryBtn: @js(__('Réessayer'))
+        };
+    </script>
+    <script src="{{ asset('js/qr-decoder.js') }}?v={{ @filemtime(public_path('js/qr-decoder.js')) }}" defer></script>
+    <script src="{{ asset('js/scanner.js') }}?v={{ @filemtime(public_path('js/scanner.js')) }}" defer></script>
     <script>
         function toggleCourierTheme(event) {
             const apply = () => {
@@ -239,37 +266,24 @@
             });
         });
 
-        let qrScannerInstance = null;
-        function toggleQrScanner() {
-            const box = document.getElementById('qr-reader');
-            if (!box) return;
-            if (!box.classList.contains('hidden')) {
-                box.classList.add('hidden');
-                qrScannerInstance?.stop().catch(() => {});
-                return;
-            }
-            box.classList.remove('hidden');
-            if (typeof Html5Qrcode === 'undefined') {
-                box.innerHTML = '<div class="p-4 text-xs text-center">{{ __("Scanner caméra indisponible sur cet appareil : saisissez les 6 chiffres ci-dessous.") }}</div>';
-                return;
-            }
-            qrScannerInstance = new Html5Qrcode('qr-reader');
-            qrScannerInstance.start(
-                { facingMode: 'environment' },
-                { fps: 10, qrbox: 220 },
-                (decodedText) => {
-                    const match = String(decodedText).match(/(\d{6})/);
-                    if (match) {
-                        const code = match[1];
-                        code.split('').forEach((d, k) => { if (otpInputs[k]) otpInputs[k].value = d; });
-                        syncHiddenCode();
-                        qrScannerInstance.stop().catch(() => {});
-                        document.getElementById('form-validate-delivery')?.submit();
-                    }
+        function openCourierScanner() {
+            if (!window.EpsilonScanner) return;
+            window.EpsilonScanner.open({
+                mode: 'otp',
+                onCode: function (code) {
+                    code.split('').forEach((d, k) => {
+                        if (otpInputs[k]) otpInputs[k].value = d;
+                    });
+                    syncHiddenCode();
+                    const banner = document.getElementById('qr-scan-ready-banner');
+                    if (banner) banner.classList.remove('hidden');
+                    setTimeout(() => {
+                        document.getElementById('btn-submit-delivery-code')?.focus();
+                    }, 80);
                 },
-                () => {}
-            ).catch(() => {
-                box.innerHTML = '<div class="p-4 text-xs text-center">{{ __("Caméra non autorisée : saisissez le code manuellement ci-dessous.") }}</div>';
+                onManualFallback: function () {
+                    otpInputs[0]?.focus();
+                }
             });
         }
     </script>

@@ -705,7 +705,33 @@
         });
     </script>
 
+    <script>
+        window.EPSILON_SCANNER_I18N = {
+            preTitle: @js(__('Scanner le QR Code du client')),
+            preDesc: @js(__('Epsilon a besoin de la caméra pour scanner le QR Code du client et confirmer la remise du colis.')),
+            allowBtn: @js(__('Autoriser la caméra')),
+            closeBtn: @js(__('Fermer')),
+            manualBtn: @js(__('Saisir les 6 chiffres à la place')),
+            torchOn: @js(__('Allumer la torche')),
+            torchOff: @js(__('Éteindre la torche')),
+            scanningHint: @js(__('Placez le QR Code du client dans le cadre ci-dessus.')),
+            invalidQr: @js(__('QR Code non reconnu : seul un code à 6 chiffres Epsilon est accepté.')),
+            detectedTitle: @js(__('QR Code scanné ✅')),
+            confirmBtn: @js(__('Valider')),
+            cancelBtn: @js(__('Annuler')),
+            httpsRequired: @js(__('La caméra nécessite une connexion HTTPS. Ouvrez ce lien en HTTPS ou saisissez manuellement les 6 chiffres.')),
+            deniedTitle: @js(__('Accès à la caméra refusé')),
+            deniedDesc: @js(__('Vous avez bloqué la caméra pour ce site. Cliquez sur l’icône de cadenas/réglages dans la barre d’adresse de votre navigateur → Autorisations → Caméra → Autoriser, puis réessayez.')),
+            noCameraTitle: @js(__('Aucune caméra détectée')),
+            noCameraDesc: @js(__('Aucune caméra utilisable n’a été détectée sur cet appareil. Utilisez la saisie manuelle à 6 chiffres.')),
+            inUseTitle: @js(__('Caméra indisponible')),
+            inUseDesc: @js(__('La caméra est actuellement utilisée par une autre application ou bloquée par le système.')),
+            retryBtn: @js(__('Réessayer'))
+        };
+    </script>
     <script src="{{ asset('js/copier.js') }}?v={{ @filemtime(public_path('js/copier.js')) }}"></script>
+    <script src="{{ asset('js/qr-decoder.js') }}?v={{ @filemtime(public_path('js/qr-decoder.js')) }}" defer></script>
+    <script src="{{ asset('js/scanner.js') }}?v={{ @filemtime(public_path('js/scanner.js')) }}" defer></script>
     @stack('scripts')
 </body>
 
