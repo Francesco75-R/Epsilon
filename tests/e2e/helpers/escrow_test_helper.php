@@ -25,7 +25,9 @@ use App\Models\Remboursement;
 use App\Models\SousCommande;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Models\VendeurCompteBancaire;
 use App\Models\Wallet;
+use App\Services\CommandeService;
 use App\Services\LedgerService;
 use App\Services\QrCodeService;
 use App\Services\StripeService;
@@ -245,6 +247,7 @@ try {
                     "$1[BASE64_ATTACHMENT_OMITTED]\n",
                     $decoded
                 ) ?? $decoded;
+                $decoded = preg_replace('/\r?\n[ \t]+/', ' ', $decoded) ?? $decoded;
                 $to = '';
                 if (preg_match('/^To:\s*([^\r\n]+)/m', $decoded, $m)) {
                     $to = trim($m[1]);
@@ -260,9 +263,9 @@ try {
                 ];
             }
 
-            $forEmail = fn (string $target) => array_values(array_filter(
+            $forEmail = fn(string $target) => array_values(array_filter(
                 $emails,
-                fn ($e) => $target !== '' && str_contains(strtolower($e['to']), strtolower($target))
+                fn($e) => $target !== '' && str_contains(strtolower($e['to']), strtolower($target))
             ));
 
             echo json_encode([
@@ -322,6 +325,7 @@ try {
                     'delivery_token' => $sc->delivery_token,
                     'tentatives_code' => (int) $sc->tentatives_code,
                     'vendeur_notifie_at' => $sc->vendeur_notifie_at?->toIso8601String(),
+                    'virement_en_cours_notifie_at' => $sc->virement_en_cours_notifie_at?->toIso8601String(),
                     'qr_png_magic' => $sc->delivery_code
                         ? bin2hex(substr(QrCodeService::generatePngBinary((string) $sc->delivery_code, 7, 3), 0, 8))
                         : null,
@@ -353,6 +357,10 @@ try {
                 'delivery_token' => $sc->delivery_token,
                 'tentatives_code' => (int) $sc->tentatives_code,
                 'vendeur_notifie_at' => $sc->vendeur_notifie_at?->toIso8601String(),
+                'virement_en_cours_notifie_at' => $sc->virement_en_cours_notifie_at?->toIso8601String(),
+                'auto_payout' => Payout::where('sous_commande_id', $sc->id)->first()?->only([
+                    'id', 'statut', 'montant', 'auto', 'rib_snapshot', 'reference_virement', 'motif_rejet', 'notification_payee_at',
+                ]),
                 'last_litige' => $sc->litiges->sortByDesc('id')->first()?->only(['id', 'statut', 'ouvert_par', 'resolution']),
                 'last_remboursement' => $sc->remboursements->sortByDesc('id')->first()?->only(['id', 'statut', 'stripe_refund_id', 'montant']),
             ], JSON_THROW_ON_ERROR) . PHP_EOL;
@@ -398,8 +406,47 @@ try {
                 ] : null,
                 'seller_a_first_tx_id' => Transaction::where('user_id', $sellerAId)->orderBy('id')->value('id'),
                 'buyer_first_tx_id' => Transaction::where('user_id', $buyerId)->where('partie', 'client')->orderBy('id')->value('id'),
-                'latest_payout_a' => Payout::where('user_id', $sellerAId)->latest('id')->first()?->only(['id', 'statut', 'montant', 'reference_virement']),
+                'latest_payout_a' => Payout::where('user_id', $sellerAId)->latest('id')->first()?->only([
+                    'id', 'statut', 'montant', 'auto', 'sous_commande_id', 'rib_snapshot', 'reference_virement', 'motif_rejet', 'notification_payee_at',
+                ]),
+                'payouts_a_count' => Payout::where('user_id', $sellerAId)->count(),
+                'payouts_b_count' => Payout::where('user_id', $sellerBId)->count(),
                 'reconcile' => LedgerService::reconcileReport(),
+            ], JSON_THROW_ON_ERROR) . PHP_EOL;
+            break;
+
+        case 'test_mail_failure_resilience':
+            $scId = (int) ($argv[2] ?? 0);
+            $sc = SousCommande::with(['commande.client', 'vendeur', 'items.annonce'])->findOrFail($scId);
+            $origNotified = $sc->vendeur_notifie_at;
+
+            $sc->vendeur_notifie_at = null;
+            $sc->save();
+
+            $prevMailer = config('mail.default');
+            config(['mail.default' => 'nonexistent_broken_mailer_e2e']);
+            $failedResult = CommandeService::sendSellerValidationEmailForSubOrder($sc->fresh(), false);
+            $afterFailTimestamp = $sc->fresh()->vendeur_notifie_at;
+
+            config(['mail.default' => $prevMailer]);
+            $recoveredResult = CommandeService::sendSellerValidationEmailForSubOrder($sc->fresh(), false);
+            $afterRecoverTimestamp = $sc->fresh()->vendeur_notifie_at;
+
+            // Un appel supplémentaire sans forceResend reste idempotent et ne renvoie pas
+            $idempotentResult = CommandeService::sendSellerValidationEmailForSubOrder($sc->fresh(), false);
+
+            // Restaure si nécessaire
+            if ($origNotified && !$afterRecoverTimestamp) {
+                $sc->vendeur_notifie_at = $origNotified;
+                $sc->save();
+            }
+
+            echo json_encode([
+                'failed_result' => $failedResult,
+                'notifie_after_fail' => $afterFailTimestamp,
+                'recovered_result' => $recoveredResult,
+                'notifie_after_recover' => $afterRecoverTimestamp?->toIso8601String(),
+                'idempotent_result' => $idempotentResult,
             ], JSON_THROW_ON_ERROR) . PHP_EOL;
             break;
 

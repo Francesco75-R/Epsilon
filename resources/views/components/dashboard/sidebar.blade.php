@@ -77,7 +77,7 @@
                        class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl transition min-w-0 {{ $activeSection === 'signalements' ? 'nav-zoom admin-nav-active font-semibold' : 'nav-zoom admin-nav-link font-medium' }}">
                         <span class="material-symbols-outlined zoom-icon text-[19px] flex-shrink-0 {{ $activeSection === 'signalements' ? 'text-white' : 'text-rose-500' }}">flag</span>
                         <span class="flex-1 truncate">{{ __('Signalements') }}</span>
-                        <span id="sidebar-sig-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold flex-shrink-0 {{ $openSigBadge > 0 ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/35' : 'shell-chip admin-text-muted' }}">{{ $openSigBadge }}</span>
+                        <span id="sidebar-sig-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold flex-shrink-0 {{ $activeSection === 'signalements' ? 'bg-white/25 text-white border border-white/40' : ($openSigBadge > 0 ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/35' : 'shell-chip admin-text-muted') }}">{{ $openSigBadge }}</span>
                     </a>
                 </div>
 
@@ -97,7 +97,7 @@
                        class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl transition min-w-0 {{ $activeSection === 'retraits' ? 'nav-zoom admin-nav-active font-semibold' : 'nav-zoom admin-nav-link font-medium' }}">
                         <span class="material-symbols-outlined zoom-icon text-[19px] flex-shrink-0 {{ $activeSection === 'retraits' ? 'text-white' : 'text-amber-500' }}">account_balance_wallet</span>
                         <span class="flex-1 truncate">{{ __('Retraits vendeurs') }}</span>
-                        <span id="sidebar-retraits-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold flex-shrink-0 {{ $retraitsBadge > 0 ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/35' : 'shell-chip admin-text-muted' }}">{{ $retraitsBadge }}</span>
+                        <span id="sidebar-retraits-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold flex-shrink-0 {{ $activeSection === 'retraits' ? 'bg-white/25 text-white border border-white/40' : ($retraitsBadge > 0 ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/35' : 'shell-chip admin-text-muted') }}">{{ $retraitsBadge }}</span>
                     </a>
                     <a href="{{ route('admin.litiges') }}" id="admin-nav-litiges"
                        class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl transition min-w-0 {{ $activeSection === 'litiges' ? 'nav-zoom admin-nav-active font-semibold' : 'nav-zoom admin-nav-link font-medium' }}">

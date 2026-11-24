@@ -61,6 +61,7 @@ class AppServiceProvider extends ServiceProvider
             'layouts.dashboard',
             'layouts.app',
             'layouts.acueil',
+            'components.dashboard.sidebar',
             'partials.dashboard_sidebar',
             'partials.dashboard_header',
             'dashboard',
@@ -152,6 +153,7 @@ class AppServiceProvider extends ServiceProvider
         // Partage des compteurs et catégories dynamiques pour l'interface Admin Glassmorphism
         View::composer([
             'layouts.admin',
+            'components.dashboard.sidebar',
             'admin.dashboard',
             'admin.verifications',
             'admin.rapports',
