@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
@@ -44,7 +45,7 @@ class VendeurWalletController extends Controller
 
         $comptes = VendeurCompteBancaire::where('user_id', $user->id)->latest()->get();
         $payouts = Payout::with('compteBancaire')->where('user_id', $user->id)->latest()->get();
-        $hasPendingPayout = $payouts->contains(fn (Payout $p) => in_array($p->statut, ['demande', 'approuve'], true));
+        $hasPendingPayout = $payouts->contains(fn (Payout $p) => !$p->auto && in_array($p->statut, ['demande', 'approuve'], true));
 
         $escrowSousCommandes = SousCommande::with(['commande.client', 'items.annonce'])
             ->where('vendeur_id', $user->id)
@@ -81,12 +82,19 @@ class VendeurWalletController extends Controller
             'nom_banque' => ['required', 'string', 'min:2', 'max:120'],
             'rib' => ['required', 'string', 'min:8', 'max:64'],
             'pays' => ['required', 'string', 'min:2', 'max:60'],
+            'current_password' => ['required', 'string'],
         ], [
             'titulaire.required' => __('Le nom du titulaire du compte est requis.'),
             'nom_banque.required' => __('Le nom de la banque est requis.'),
             'rib.required' => __('Le numéro RIB / IBAN est requis.'),
             'rib.min' => __('Le RIB / IBAN doit comporter au moins 8 caractères.'),
+            'current_password.required' => __('Veuillez confirmer votre mot de passe actuel.'),
         ]);
+
+        if (!Hash::check((string) $validated['current_password'], (string) $user->password)) {
+            return redirect()->route('mes-infos.index')
+                ->withErrors(['current_password' => __('Le mot de passe actuel est incorrect.')]);
+        }
 
         $cleanRib = strtoupper(preg_replace('/\s+/', '', trim($validated['rib'])));
         if (strlen($cleanRib) < 8 || !preg_match('/^[A-Z0-9\-]+$/', $cleanRib)) {
@@ -121,12 +129,7 @@ class VendeurWalletController extends Controller
         }
 
         if (!Gate::allows('manage', $compte)) {
-            if ($request->expectsJson()) {
-                abort(403, __('Modification impossible : un retrait bancaire est actuellement en cours de traitement.'));
-            }
-
-            return redirect()->route('portefeuille.index')
-                ->with('error', __('Modification du RIB impossible tant qu\'un retrait est en attente ou approuvé.'));
+            abort(403, __('Espace réservé aux comptes vendeurs.'));
         }
 
         $validated = $request->validate([
@@ -134,7 +137,13 @@ class VendeurWalletController extends Controller
             'nom_banque' => ['required', 'string', 'min:2', 'max:120'],
             'rib' => ['required', 'string', 'min:8', 'max:64'],
             'pays' => ['required', 'string', 'min:2', 'max:60'],
+            'current_password' => ['required', 'string'],
         ]);
+
+        if (!Hash::check((string) $validated['current_password'], (string) $user->password)) {
+            return redirect()->route('mes-infos.index')
+                ->withErrors(['current_password' => __('Le mot de passe actuel est incorrect.')]);
+        }
 
         $cleanRib = strtoupper(preg_replace('/\s+/', '', trim($validated['rib'])));
         if (strlen($cleanRib) < 8 || !preg_match('/^[A-Z0-9\-]+$/', $cleanRib)) {
@@ -167,12 +176,16 @@ class VendeurWalletController extends Controller
         }
 
         if (!Gate::allows('manage', $compte)) {
-            if ($request->expectsJson()) {
-                abort(403, __('Suppression impossible : un retrait est en cours de traitement.'));
-            }
+            abort(403, __('Espace réservé aux comptes vendeurs.'));
+        }
 
-            return redirect()->route('portefeuille.index')
-                ->with('error', __('Suppression du RIB impossible tant qu\'un retrait est en attente ou approuvé.'));
+        $validated = $request->validate([
+            'current_password' => ['required', 'string'],
+        ]);
+
+        if (!Hash::check((string) $validated['current_password'], (string) $user->password)) {
+            return redirect()->route('mes-infos.index')
+                ->withErrors(['current_password' => __('Le mot de passe actuel est incorrect.')]);
         }
 
         $compte->delete();

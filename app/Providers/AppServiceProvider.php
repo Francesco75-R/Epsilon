@@ -75,6 +75,8 @@ class AppServiceProvider extends ServiceProvider
             'commandes.*',
             'remboursements.*',
             'portefeuille.*',
+            'mes-infos',
+            'mes-infos.*',
             'transactions.*',
             'validation.*',
         ], function ($view) {
@@ -86,6 +88,7 @@ class AppServiceProvider extends ServiceProvider
             $sidebarSignalementPendingCount = 0;
             $sidebarUnreadMessagesCount = 0;
             $sidebarValidationNouveauCount = 0;
+            $sidebarMissingRib = false;
             $userFavoriIds = [];
             $userPanierQuantities = [];
 
@@ -123,6 +126,7 @@ class AppServiceProvider extends ServiceProvider
                             ->where('legacy', false)
                             ->whereIn('statut', ['en_preparation', 'en_livraison'])
                             ->count();
+                        $sidebarMissingRib = !VendeurCompteBancaire::where('user_id', $userId)->exists();
                     }
                 } catch (\Throwable $e) {
                     Log::warning('Impossible de charger les compteurs Panier/Favoris/Signalements : ' . $e->getMessage());
@@ -139,6 +143,7 @@ class AppServiceProvider extends ServiceProvider
                 'sidebarSignalementPendingCount' => $sidebarSignalementPendingCount,
                 'sidebarUnreadMessagesCount' => $sidebarUnreadMessagesCount,
                 'sidebarValidationNouveauCount' => $sidebarValidationNouveauCount,
+                'sidebarMissingRib' => $sidebarMissingRib,
                 'userFavoriIds' => $userFavoriIds,
                 'userPanierQuantities' => $userPanierQuantities,
             ]);

@@ -11,6 +11,22 @@
     </x-dashboard.card>
     @endif
 
+    @if($comptes->isEmpty())
+    <x-dashboard.card class="border-l-4 border-amber-500 flex flex-col sm:flex-row sm:items-center justify-between gap-3" padding="p-4" id="banner-missing-rib-wallet">
+        <div class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-amber-500 text-[22px] mt-0.5">warning</span>
+            <div class="text-xs space-y-0.5">
+                <p class="font-extrabold client-text-main">{{ __('RIB manquant ⚠️ — Aucun virement automatique configuré') }}</p>
+                <p class="client-text-sub">{{ __('Ajoutez votre compte bancaire dans « Mes infos » pour déclencher les virements automatiques après livraison.') }}</p>
+            </div>
+        </div>
+        <a href="{{ route('mes-infos.index') }}" class="zoom-sm px-4 min-h-[44px] py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs inline-flex items-center justify-center gap-1.5 flex-shrink-0">
+            <span class="material-symbols-outlined text-[17px]">account_balance</span>
+            <span>{{ __('Ajouter dans Mes infos') }}</span>
+        </a>
+    </x-dashboard.card>
+    @endif
+
     <x-dashboard.page-header
         :title="__('Portefeuille & Virements Bancaires')"
         :subtitle="__('Gérez vos soldes sous séquestre Stripe, enregistrez votre RIB bancaire chiffré et suivez vos demandes de virement.')">
@@ -48,80 +64,45 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <x-dashboard.card class="lg:col-span-6 space-y-4">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
                 <h2 class="text-base font-extrabold client-text-main flex items-center gap-2">
                     <span class="material-symbols-outlined text-emerald-500 text-[20px]">account_balance</span>
                     <span>{{ __('Mes comptes bancaires (RIB)') }}</span>
                 </h2>
-                <x-dashboard.badge tone="emerald" icon="shield">{{ __('Chiffrement AES') }}</x-dashboard.badge>
+                @if($comptes->isNotEmpty())
+                    <x-dashboard.badge tone="emerald" icon="check_circle">{{ __('RIB renseigné ✅') }}</x-dashboard.badge>
+                @else
+                    <x-dashboard.badge tone="amber" icon="warning">{{ __('RIB manquant ⚠️') }}</x-dashboard.badge>
+                @endif
             </div>
-
-            @if($hasPendingPayout)
-                <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-xs font-semibold text-amber-800 dark:text-amber-200">
-                    {{ __('Modification et suppression des RIB verrouillées pendant le traitement de votre demande de virement en cours.') }}
-                </div>
-            @endif
 
             <div class="space-y-2.5">
                 @forelse($comptes as $compte)
-                    <div class="shell-chip rounded-xl p-3.5 space-y-2.5" data-rib-id="{{ $compte->id }}">
+                    <div class="shell-chip rounded-xl p-3.5 space-y-1.5" data-rib-id="{{ $compte->id }}">
                         <div class="flex items-start justify-between gap-3">
                             <div>
                                 <div class="text-xs font-extrabold client-text-main">{{ $compte->nom_banque }} • {{ $compte->pays }}</div>
                                 <div class="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-300 mt-0.5">{{ $compte->maskedRib() }}</div>
                                 <div class="text-[11px] client-text-muted">{{ __('Titulaire : :name', ['name' => $compte->titulaire]) }}</div>
                             </div>
-
-                            @if(!$hasPendingPayout)
-                            <form action="{{ route('portefeuille.rib.destroy', $compte) }}" method="POST" onsubmit="return confirm('{{ __('Supprimer ce compte bancaire ?') }}')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="px-3 min-h-[44px] py-1 rounded-lg bg-rose-600/15 hover:bg-rose-600 hover:text-white text-rose-700 dark:text-rose-300 text-xs font-bold cursor-pointer transition">
-                                    {{ __('Supprimer') }}
-                                </button>
-                            </form>
-                            @endif
+                            <x-dashboard.badge tone="sky" icon="shield">{{ __('Masqué') }}</x-dashboard.badge>
                         </div>
-
-                        @if(!$hasPendingPayout)
-                        <details class="text-xs">
-                            <summary class="cursor-pointer font-bold text-sky-700 dark:text-sky-300 hover:underline select-none py-1">
-                                {{ __('Modifier ce RIB') }}
-                            </summary>
-                            <form action="{{ route('portefeuille.rib.update', $compte) }}" method="POST" class="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                @csrf
-                                @method('PUT')
-                                <input type="text" name="titulaire" value="{{ $compte->titulaire }}" required placeholder="{{ __('Titulaire') }}" class="shell-input min-h-[44px] rounded-lg px-3 py-1.5 text-xs" />
-                                <input type="text" name="nom_banque" value="{{ $compte->nom_banque }}" required placeholder="{{ __('Banque') }}" class="shell-input min-h-[44px] rounded-lg px-3 py-1.5 text-xs" />
-                                <input type="text" name="rib" required placeholder="{{ __('Nouveau RIB / IBAN complet') }}" class="shell-input min-h-[44px] rounded-lg px-3 py-1.5 text-xs font-mono sm:col-span-2" />
-                                <input type="text" name="pays" value="{{ $compte->pays }}" required placeholder="{{ __('Pays') }}" class="shell-input min-h-[44px] rounded-lg px-3 py-1.5 text-xs" />
-                                <button type="submit" class="px-3 min-h-[44px] py-1.5 rounded-lg bg-[#047857] hover:bg-[#065f46] text-white text-xs font-bold cursor-pointer">
-                                    {{ __('Enregistrer') }}
-                                </button>
-                            </form>
-                        </details>
-                        @endif
                     </div>
                 @empty
-                    <p class="text-xs client-text-muted py-3">{{ __('Aucun compte bancaire enregistré.') }}</p>
+                    <p class="text-xs client-text-muted py-2">{{ __('Aucun compte bancaire enregistré.') }}</p>
                 @endforelse
             </div>
 
-            <form action="{{ route('portefeuille.rib.store') }}" method="POST" id="form-add-rib" class="pt-3 border-t client-border-divider space-y-3">
-                @csrf
-                <h3 class="text-xs font-extrabold uppercase tracking-wider client-text-sub">{{ __('Ajouter un compte bancaire') }}</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <input type="text" name="titulaire" required placeholder="{{ __('Nom du titulaire du compte') }}" class="shell-input min-h-[44px] rounded-xl px-3.5 py-2 text-xs outline-none focus:border-emerald-400" />
-                    <input type="text" name="nom_banque" required placeholder="{{ __('Nom de la banque (ex : Ecobank, Orabank...)') }}" class="shell-input min-h-[44px] rounded-xl px-3.5 py-2 text-xs outline-none focus:border-emerald-400" />
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <input type="text" name="rib" required minlength="8" placeholder="{{ __('RIB / IBAN complet') }}" class="sm:col-span-2 shell-input min-h-[44px] rounded-xl px-3.5 py-2 text-xs font-mono outline-none focus:border-emerald-400" />
-                    <input type="text" name="pays" value="Togo" required placeholder="{{ __('Pays') }}" class="shell-input min-h-[44px] rounded-xl px-3.5 py-2 text-xs outline-none focus:border-emerald-400" />
-                </div>
-                <button type="submit" id="btn-save-rib" class="w-full min-h-[44px] py-2.5 px-4 rounded-xl shell-chip client-text-main hover:border-emerald-500/40 font-bold text-xs cursor-pointer transition">
-                    {{ __('Enregistrer le RIB bancaire') }}
-                </button>
-            </form>
+            <div class="pt-3 border-t client-border-divider space-y-2.5">
+                <p class="text-[11px] client-text-muted">
+                    {{ __('L\'ajout et la modification de votre RIB sont sécurisés par mot de passe dans l\'onglet « Mes infos ».') }}
+                </p>
+                <a href="{{ route('mes-infos.index') }}" id="btn-manage-rib-mes-infos"
+                   class="zoom-sm w-full min-h-[44px] py-2.5 px-4 rounded-xl shell-chip client-text-main hover:border-emerald-500/40 font-bold text-xs inline-flex items-center justify-center gap-2 transition">
+                    <span class="material-symbols-outlined text-[18px]">settings</span>
+                    <span>{{ __('Gérer / Modifier mon RIB dans Mes infos') }}</span>
+                </a>
+            </div>
         </x-dashboard.card>
 
         <x-dashboard.card class="lg:col-span-6 space-y-4">

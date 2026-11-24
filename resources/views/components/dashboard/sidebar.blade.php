@@ -189,6 +189,7 @@
         $sigPendingCount = $sidebarSignalementPendingCount ?? 0;
         $unreadMsgCount = $sidebarUnreadMessagesCount ?? 0;
         $valNouveauBadge = (int) ($sidebarValidationNouveauCount ?? 0);
+        $missingRibAlert = (bool) ($sidebarMissingRib ?? false);
     @endphp
 
     <div class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 hidden lg:hidden" id="sidebar-backdrop" onclick="toggleSidebar()"></div>
@@ -320,6 +321,19 @@
                         <span class="material-symbols-outlined zoom-icon text-[20px] flex-shrink-0">menu_book</span>
                         <span class="truncate">{{ __('Journal du portefeuille') }}</span>
                     </div>
+                </a>
+
+                <a href="{{ route('mes-infos.index') }}" id="nav-link-mes-infos" class="flex items-center justify-between gap-2 px-3 min-h-[44px] rounded-xl transition-all min-w-0 {{ $activeSection === 'mes-infos' ? 'nav-zoom client-nav-active font-semibold' : 'nav-zoom client-nav-link font-medium' }}">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="material-symbols-outlined zoom-icon text-[20px] flex-shrink-0">account_balance</span>
+                        <span class="truncate">{{ __('Mes infos') }}</span>
+                    </div>
+                    @if($missingRibAlert)
+                        <span id="sidebar-mes-infos-rib-badge" class="bg-amber-500 text-slate-950 text-[10px] font-extrabold px-2 py-0.5 rounded-full inline-flex items-center gap-1 flex-shrink-0" title="{{ __('RIB manquant') }}">
+                            <span class="material-symbols-outlined text-[12px]">warning</span>
+                            <span>{{ __('RIB') }}</span>
+                        </span>
+                    @endif
                 </a>
                 @endif
 

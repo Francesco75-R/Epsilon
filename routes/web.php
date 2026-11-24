@@ -17,6 +17,7 @@ use App\Http\Controllers\LivraisonController;
 use App\Http\Controllers\RemboursementController;
 use App\Http\Controllers\VendeurWalletController;
 use App\Http\Controllers\VendeurValidationController;
+use App\Http\Controllers\MesInfosController;
 use App\Http\Controllers\AdminFinanceController;
 use App\Http\Controllers\SignalementController;
 use App\Http\Controllers\VerificationController;
@@ -205,6 +206,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard/validation', [VendeurValidationController::class, 'index'])->name('validation.index');
     Route::post('/dashboard/validation/{sousCommande}/regenerer-lien', [VendeurValidationController::class, 'regenerateToken'])->whereNumber('sousCommande')->middleware('throttle:listings-write')->name('validation.regenerate');
     Route::post('/dashboard/validation/{sousCommande}/renvoyer-email', [VendeurValidationController::class, 'resendEmail'])->whereNumber('sousCommande')->middleware('throttle:resend-validation-email')->name('validation.resend-email');
+
+    // Mes infos vendeur (gestion sécurisée du RIB avec mot de passe actuel)
+    Route::get('/dashboard/mes-infos', [MesInfosController::class, 'index'])->name('mes-infos.index');
+    Route::post('/dashboard/mes-infos/rib', [MesInfosController::class, 'storeRib'])->middleware('throttle:listings-write')->name('mes-infos.rib.store');
+    Route::put('/dashboard/mes-infos/rib/{compte}', [MesInfosController::class, 'updateRib'])->whereNumber('compte')->middleware('throttle:listings-write')->name('mes-infos.rib.update');
+    Route::delete('/dashboard/mes-infos/rib/{compte}', [MesInfosController::class, 'destroyRib'])->whereNumber('compte')->middleware('throttle:listings-write')->name('mes-infos.rib.destroy');
 
     // Portefeuille Vendeur, RIB bancaire chiffré, Journal & Retraits manuels
     Route::get('/dashboard/portefeuille', [VendeurWalletController::class, 'index'])->name('portefeuille.index');

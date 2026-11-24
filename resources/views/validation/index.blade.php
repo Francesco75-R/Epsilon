@@ -11,6 +11,22 @@
     </x-dashboard.card>
     @endif
 
+    @if(!empty($sidebarMissingRib))
+    <x-dashboard.card class="border-l-4 border-amber-500 flex flex-col sm:flex-row sm:items-center justify-between gap-3" padding="p-4" id="banner-missing-rib-validation">
+        <div class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-amber-500 text-[22px] mt-0.5">account_balance</span>
+            <div class="text-xs space-y-0.5">
+                <p class="font-extrabold client-text-main">{{ __('RIB manquant — Virements automatiques inactifs') }}</p>
+                <p class="client-text-sub">{{ __('Renseignez votre RIB dans « Mes infos » pour recevoir automatiquement vos fonds dès confirmation de livraison.') }}</p>
+            </div>
+        </div>
+        <a href="{{ route('mes-infos.index') }}" class="zoom-sm px-4 min-h-[44px] py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs inline-flex items-center justify-center gap-1.5 flex-shrink-0">
+            <span class="material-symbols-outlined text-[17px]">settings</span>
+            <span>{{ __('Renseigner mon RIB') }}</span>
+        </a>
+    </x-dashboard.card>
+    @endif
+
     <x-dashboard.page-header
         :title="__('Validation des livraisons')"
         :badge="$nouveauCount . ' ' . __('Nouveau')"
