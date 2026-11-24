@@ -1,311 +1,353 @@
 <?php
 
+/**
+ * Helper CLI réservé exclusivement aux tests E2E Playwright en environnement local / testing.
+ * Utilise les vrais services (Stripe Test API, QrCodeService, LedgerService) sans aucun bypass.
+ */
+
 require __DIR__ . '/../../../vendor/autoload.php';
-$app = require_once __DIR__ . '/../../../bootstrap/app.php';
+
+$app = require __DIR__ . '/../../../bootstrap/app.php';
 $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
 $kernel->bootstrap();
 
-use App\Http\Controllers\CheckoutController;
+if (!app()->environment(['local', 'testing'])) {
+    fwrite(STDERR, json_encode(['error' => 'Ce script utilitaire est interdit hors environnement local/testing.']) . PHP_EOL);
+    exit(1);
+}
+
+use App\Models\Admin;
 use App\Models\Annonce;
 use App\Models\Commande;
-use App\Models\CommandeItem;
-use App\Models\Panier;
+use App\Models\Litige;
 use App\Models\Payout;
 use App\Models\Remboursement;
 use App\Models\SousCommande;
+use App\Models\Transaction;
 use App\Models\User;
-use App\Models\VendeurPayoutMethod;
+use App\Models\VendeurCompteBancaire;
+use App\Models\Wallet;
+use App\Services\LedgerService;
 use App\Services\QrCodeService;
+use App\Services\StripeService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 $action = $argv[1] ?? '';
 
-function cleanAllTestAccounts(): array
+function cleanupTestEntities(): array
 {
-    $testUsers = User::where('email', 'like', 'pw_%@epsilon.test')
-        ->orWhere('email', 'like', 'escrow_test_%@epsilon.test')
-        ->get();
+    $testUserIds = User::where('email', 'like', 'pw_escrow_%@epsilon.test')->pluck('id')->all();
+    $testAdminIds = Admin::where('email', 'like', 'pw_escrow_admin_%@epsilon.test')->pluck('id')->all();
 
-    $deletedUsersCount = 0;
-    foreach ($testUsers as $u) {
-        $cmdIds = Commande::where('client_id', $u->id)->pluck('id')->all();
-        $scIds = SousCommande::whereIn('commande_id', $cmdIds)
-            ->orWhere('vendeur_id', $u->id)
-            ->pluck('id')
-            ->all();
+    $testCommandeIds = Commande::whereIn('client_id', $testUserIds)->pluck('id')->all();
+    $testScIds = SousCommande::whereIn('commande_id', $testCommandeIds)
+        ->orWhereIn('vendeur_id', $testUserIds)
+        ->pluck('id')
+        ->unique()
+        ->all();
+    $testPayoutIds = Payout::whereIn('user_id', $testUserIds)->pluck('id')->all();
 
-        if (!empty($scIds)) {
-            Remboursement::whereIn('sous_commande_id', $scIds)->delete();
-            CommandeItem::whereIn('sous_commande_id', $scIds)->delete();
-            SousCommande::whereIn('id', $scIds)->delete();
-        }
-        if (!empty($cmdIds)) {
-            Commande::whereIn('id', $cmdIds)->delete();
-        }
-        Remboursement::where('client_id', $u->id)->delete();
-        Payout::where('vendeur_id', $u->id)->delete();
-        VendeurPayoutMethod::where('user_id', $u->id)->delete();
-        Panier::where('user_id', $u->id)->delete();
-        Annonce::where('user_id', $u->id)->delete();
-        $u->delete();
-        $deletedUsersCount++;
+    DB::statement('SET FOREIGN_KEY_CHECKS=0');
+
+    // Suppression ciblée uniquement sur les entités créées par les tests pw_escrow_*
+    DB::table('transactions')
+        ->where(function ($q) use ($testUserIds, $testCommandeIds, $testScIds, $testPayoutIds) {
+            $q->whereIn('user_id', empty($testUserIds) ? [-1] : $testUserIds)
+                ->orWhereIn('commande_id', empty($testCommandeIds) ? [-1] : $testCommandeIds)
+                ->orWhereIn('sous_commande_id', empty($testScIds) ? [-1] : $testScIds)
+                ->orWhereIn('payout_id', empty($testPayoutIds) ? [-1] : $testPayoutIds);
+        })
+        ->delete();
+
+    if (!empty($testScIds)) {
+        DB::table('litiges')->whereIn('sous_commande_id', $testScIds)->delete();
+        DB::table('remboursements')->whereIn('sous_commande_id', $testScIds)->delete();
+        DB::table('commande_items')->whereIn('sous_commande_id', $testScIds)->delete();
+        DB::table('sous_commandes')->whereIn('id', $testScIds)->delete();
     }
 
-    $remaining = User::where('email', 'like', 'pw_%@epsilon.test')
-        ->orWhere('email', 'like', 'escrow_test_%@epsilon.test')
-        ->count();
+    if (!empty($testCommandeIds)) {
+        DB::table('commandes')->whereIn('id', $testCommandeIds)->delete();
+    }
+
+    if (!empty($testUserIds)) {
+        DB::table('payouts')->whereIn('user_id', $testUserIds)->delete();
+        DB::table('vendeur_comptes_bancaires')->whereIn('user_id', $testUserIds)->delete();
+        DB::table('paniers')->whereIn('user_id', $testUserIds)->delete();
+        DB::table('annonces')->whereIn('user_id', $testUserIds)->delete();
+        DB::table('wallets')->whereIn('user_id', $testUserIds)->delete();
+        DB::table('users')->whereIn('id', $testUserIds)->delete();
+    }
+
+    if (!empty($testAdminIds)) {
+        DB::table('admin')->whereIn('id', $testAdminIds)->delete();
+    }
+
+    // Resynchroniser le portefeuille plateforme uniquement d'après les écritures plateforme restantes
+    $platformWallet = Wallet::where('type', 'plateforme')->first();
+    if ($platformWallet) {
+        $rows = DB::table('transactions')
+            ->selectRaw("compartiment, COALESCE(SUM(CASE WHEN sens = 'entree' THEN montant WHEN sens = 'sortie' THEN -montant ELSE 0 END), 0) as net")
+            ->where('wallet_id', $platformWallet->id)
+            ->groupBy('compartiment')
+            ->pluck('net', 'compartiment');
+
+        $platformWallet->update([
+            'fonds_sequestre' => (int) ($rows['sequestre'] ?? 0),
+            'commissions' => (int) ($rows['commissions'] ?? 0),
+            'retraits_a_verser' => (int) ($rows['retrait_en_cours'] ?? 0),
+        ]);
+    }
+
+    DB::statement('SET FOREIGN_KEY_CHECKS=1');
 
     return [
-        'deleted_users_count' => $deletedUsersCount,
-        'remaining_test_users' => $remaining,
+        'remaining_test_users' => User::where('email', 'like', 'pw_escrow_%@epsilon.test')->count(),
+        'remaining_test_admins' => Admin::where('email', 'like', 'pw_escrow_admin_%@epsilon.test')->count(),
     ];
 }
 
-if ($action === 'setup') {
-    cleanAllTestAccounts();
+try {
+    switch ($action) {
+        case 'setup':
+            cleanupTestEntities();
 
-    $suffix = substr(md5((string) microtime(true)), 0, 8);
-    $passwordPlain = 'Password123!';
+            $suffix = uniqid();
+            $passwordPlain = 'TestPassword123!';
+            $hash = Hash::make($passwordPlain);
 
-    $vendeur = User::create([
-        'nom' => 'VendeurTest',
-        'prenom' => 'Koffi',
-        'email' => "pw_escrow_seller_{$suffix}@epsilon.test",
-        'telephone' => '+22890112233',
-        'password' => Hash::make($passwordPlain),
-        'role' => 'utilisateur',
-        'profil' => 'vendeur',
-        'statut_verification' => 'verifie',
-        'solde_en_attente' => 0,
-        'solde_disponible' => 0,
-        'langue' => 'fr',
-    ]);
+            $buyer = User::create([
+                'nom' => 'Acheteur',
+                'prenom' => 'Paul',
+                'email' => "pw_escrow_buyer_{$suffix}@epsilon.test",
+                'telephone' => '+2289011' . random_int(1000, 9999),
+                'password' => $hash,
+                'profil' => 'client',
+                'email_verified_at' => now(),
+                'statut_verification' => 'verifie',
+            ]);
 
-    $vendeur->forceFill(['email_verified_at' => now()])->save();
+            $seller = User::create([
+                'nom' => 'Vendeur',
+                'prenom' => 'Kofi',
+                'email' => "pw_escrow_seller_{$suffix}@epsilon.test",
+                'telephone' => '+2289022' . random_int(1000, 9999),
+                'password' => $hash,
+                'profil' => 'vendeur',
+                'email_verified_at' => now(),
+                'statut_verification' => 'verifie',
+            ]);
 
-    $client = User::create([
-        'nom' => 'ClientTest',
-        'prenom' => 'Ama',
-        'email' => "pw_escrow_buyer_{$suffix}@epsilon.test",
-        'telephone' => '+22891223344',
-        'password' => Hash::make($passwordPlain),
-        'role' => 'utilisateur',
-        'profil' => 'client',
-        'solde_en_attente' => 0,
-        'solde_disponible' => 0,
-        'langue' => 'fr',
-    ]);
-    $client->forceFill(['email_verified_at' => now()])->save();
+            $otherUser = User::create([
+                'nom' => 'Tiers',
+                'prenom' => 'Marc',
+                'email' => "pw_escrow_other_{$suffix}@epsilon.test",
+                'telephone' => '+2289033' . random_int(1000, 9999),
+                'password' => $hash,
+                'profil' => 'client',
+                'email_verified_at' => now(),
+                'statut_verification' => 'verifie',
+            ]);
 
-    $annonce = Annonce::create([
-        'titre' => "Smartphone Escrow Test {$suffix}",
-        'description' => 'Annonce de test E2E Playwright pour le flux séquestre FedaPay et livraison par code/QR.',
-        'prix' => 15000,
-        'categorie' => 'Électronique',
-        'etat' => 'Neuf',
-        'lieu' => 'Lomé',
-        'photos' => json_encode(['photo/default.png']),
-        'statut' => 'disponible',
-        'stock' => 5,
-        'user_id' => $vendeur->id,
-    ]);
+            $admin = Admin::create([
+                'nom' => 'AdminTest',
+                'prenom' => 'Super',
+                'email' => "pw_escrow_admin_{$suffix}@epsilon.test",
+                'password' => $hash,
+            ]);
 
-    // Pré-remplir le panier avec 2 unités (total = 30 000 FCFA)
-    Panier::create([
-        'user_id' => $client->id,
-        'annonce_id' => $annonce->id,
-        'quantite' => 2,
-        'is_read' => false,
-    ]);
+            Wallet::firstOrCreate(['type' => 'plateforme'], ['user_id' => null]);
+            Wallet::firstOrCreate(['user_id' => $seller->id], ['type' => 'vendeur']);
 
-    echo json_encode([
-        'vendeur_id' => $vendeur->id,
-        'vendeur_email' => $vendeur->email,
-        'client_id' => $client->id,
-        'client_email' => $client->email,
-        'password' => $passwordPlain,
-        'annonce_id' => $annonce->id,
-        'initial_stock' => 5,
-        'ordered_qty' => 2,
-        'expected_total' => 30000,
-    ]);
-    exit(0);
-}
+            $annonce = Annonce::create([
+                'user_id' => $seller->id,
+                'titre' => "MacBook Test Escrow {$suffix}",
+                'categorie' => 'Electronique',
+                'etat' => 'Neuf',
+                'lieu' => 'Lome',
+                'photos' => [],
+                'prix' => 15000,
+                'stock' => 6,
+                'description' => 'Article de test Playwright Stripe Checkout et séquestre Epsilon.',
+            ]);
 
-if ($action === 'inspect_order') {
-    $clientId = (int) ($argv[2] ?? 0);
-    $annonceId = (int) ($argv[3] ?? 0);
+            echo json_encode([
+                'password' => $passwordPlain,
+                'buyer' => ['id' => $buyer->id, 'email' => $buyer->email],
+                'seller' => ['id' => $seller->id, 'email' => $seller->email],
+                'other_user' => ['id' => $otherUser->id, 'email' => $otherUser->email],
+                'admin' => ['id' => $admin->id, 'email' => $admin->email],
+                'annonce' => ['id' => $annonce->id, 'titre' => $annonce->titre, 'prix' => (int) $annonce->prix, 'stock' => (int) $annonce->stock],
+            ], JSON_THROW_ON_ERROR) . PHP_EOL;
+            break;
 
-    $commande = Commande::with('sousCommandes.vendeur', 'sousCommandes.items.annonce')
-        ->where('client_id', $clientId)
-        ->latest('id')
-        ->first();
+        case 'create_test_pi':
+            $amount = (int) ($argv[2] ?? 15000);
+            StripeService::configure();
+            $pi = \Stripe\PaymentIntent::create([
+                'amount' => $amount,
+                'currency' => strtolower((string) config('services.stripe.currency', 'xof')) ?: 'xof',
+                'automatic_payment_methods' => [
+                    'enabled' => true,
+                    'allow_redirects' => 'never',
+                ],
+                'payment_method' => 'pm_card_visa',
+                'confirm' => true,
+            ]);
 
-    if (!$commande) {
-        echo json_encode(['found' => false]);
-        exit(0);
+            echo json_encode([
+                'payment_intent_id' => (string) $pi->id,
+                'status' => (string) $pi->status,
+                'card_brand' => 'visa',
+                'card_last4' => '4242',
+            ], JSON_THROW_ON_ERROR) . PHP_EOL;
+            break;
+
+        case 'sign_webhook':
+            $payloadB64 = (string) ($argv[2] ?? '');
+            $payload = base64_decode($payloadB64, true);
+            if ($payload === false) {
+                throw new RuntimeException('Base64 payload invalide');
+            }
+            $secret = (string) config('services.stripe.webhook_secret', '');
+            if ($secret === '') {
+                throw new RuntimeException('STRIPE_WEBHOOK_SECRET manquant');
+            }
+            $timestamp = time();
+            $sig = hash_hmac('sha256', "{$timestamp}.{$payload}", $secret);
+            echo json_encode([
+                'header' => "t={$timestamp},v1={$sig}",
+                'timestamp' => $timestamp,
+            ], JSON_THROW_ON_ERROR) . PHP_EOL;
+            break;
+
+        case 'latest_commande':
+            $clientId = (int) ($argv[2] ?? 0);
+            $cmd = Commande::with('sousCommandes')
+                ->where('client_id', $clientId)
+                ->nonLegacy()
+                ->latest('id')
+                ->firstOrFail();
+
+            $sc = $cmd->sousCommandes->first();
+            $qrMagic = ($sc && $sc->delivery_code)
+                ? bin2hex(substr(QrCodeService::generatePngBinary((string) $sc->delivery_code, 7, 3), 0, 8))
+                : null;
+
+            echo json_encode([
+                'id' => $cmd->id,
+                'reference' => $cmd->reference,
+                'statut' => $cmd->statut,
+                'montant_total' => (int) $cmd->montant_total,
+                'stripe_session_id' => $cmd->stripe_session_id,
+                'stripe_payment_intent' => $cmd->stripe_payment_intent,
+                'email_envoye' => (bool) $cmd->email_envoye,
+                'tx_count_for_commande' => Transaction::where('commande_id', $cmd->id)->count(),
+                'tx_paiement_carte_count' => Transaction::where('commande_id', $cmd->id)->where('type', 'paiement_carte')->count(),
+                'sous_commande' => $sc ? [
+                    'id' => $sc->id,
+                    'statut' => $sc->statut,
+                    'montant' => (int) $sc->montant,
+                    'montant_vendeur' => (int) $sc->montant_vendeur,
+                    'delivery_code' => $sc->delivery_code,
+                    'delivery_token' => $sc->delivery_token,
+                    'tentatives_code' => (int) $sc->tentatives_code,
+                    'qr_png_magic' => $qrMagic,
+                ] : null,
+            ], JSON_THROW_ON_ERROR) . PHP_EOL;
+            break;
+
+        case 'order_by_id':
+            $cmdId = (int) ($argv[2] ?? 0);
+            $cmd = Commande::with(['sousCommandes.litiges', 'sousCommandes.remboursements'])->findOrFail($cmdId);
+            $sc = $cmd->sousCommandes->first();
+
+            echo json_encode([
+                'id' => $cmd->id,
+                'reference' => $cmd->reference,
+                'statut' => $cmd->statut,
+                'sous_commande' => $sc ? [
+                    'id' => $sc->id,
+                    'statut' => $sc->statut,
+                    'delivery_code' => $sc->delivery_code,
+                    'delivery_token' => $sc->delivery_token,
+                    'tentatives_code' => (int) $sc->tentatives_code,
+                    'litiges_count' => $sc->litiges->count(),
+                    'last_litige' => $sc->litiges->sortByDesc('id')->first()?->only(['id', 'statut', 'ouvert_par', 'resolution']),
+                    'remboursements_count' => $sc->remboursements->count(),
+                    'last_remboursement' => $sc->remboursements->sortByDesc('id')->first()?->only(['id', 'statut', 'stripe_refund_id', 'montant']),
+                ] : null,
+            ], JSON_THROW_ON_ERROR) . PHP_EOL;
+            break;
+
+        case 'state_snapshot':
+            $sellerId = (int) ($argv[2] ?? 0);
+            $annonceId = (int) ($argv[3] ?? 0);
+            $buyerId = (int) ($argv[4] ?? 0);
+
+            $sellerWallet = Wallet::where('user_id', $sellerId)->first();
+            $platformWallet = Wallet::where('type', 'plateforme')->first();
+            $annonce = Annonce::find($annonceId);
+            $sellerFirstTxId = Transaction::where('user_id', $sellerId)->orderBy('id')->value('id');
+            $latestPayout = Payout::where('user_id', $sellerId)->latest('id')->first();
+            $latestOpenLitige = Litige::whereIn('statut', ['ouvert', 'en_cours'])->latest('id')->first();
+            $buyerFirstTxId = $buyerId ? Transaction::where('user_id', $buyerId)->where('partie', 'client')->orderBy('id')->value('id') : null;
+
+            echo json_encode([
+                'stock' => $annonce ? (int) $annonce->stock : null,
+                'seller_wallet' => $sellerWallet ? [
+                    'solde_sequestre' => (int) $sellerWallet->solde_sequestre,
+                    'solde_disponible' => (int) $sellerWallet->solde_disponible,
+                    'solde_retrait_en_cours' => (int) $sellerWallet->solde_retrait_en_cours,
+                ] : null,
+                'platform_wallet' => $platformWallet ? [
+                    'fonds_sequestre' => (int) $platformWallet->fonds_sequestre,
+                    'commissions' => (int) $platformWallet->commissions,
+                    'retraits_a_verser' => (int) $platformWallet->retraits_a_verser,
+                ] : null,
+                'seller_first_tx_id' => $sellerFirstTxId ? (int) $sellerFirstTxId : null,
+                'buyer_first_tx_id' => $buyerFirstTxId ? (int) $buyerFirstTxId : null,
+                'latest_payout' => $latestPayout ? $latestPayout->only(['id', 'statut', 'montant', 'reference_virement', 'motif_rejet']) : null,
+                'latest_open_litige' => $latestOpenLitige ? $latestOpenLitige->only(['id', 'statut', 'sous_commande_id']) : null,
+                'reconcile' => LedgerService::reconcileReport(),
+            ], JSON_THROW_ON_ERROR) . PHP_EOL;
+            break;
+
+        case 'set_shipping_age':
+            $scId = (int) ($argv[2] ?? 0);
+            $hoursAgo = (int) ($argv[3] ?? 10);
+            $sc = SousCommande::findOrFail($scId);
+            $ts = now()->subHours($hoursAgo);
+            $sc->update([
+                'statut' => 'en_livraison',
+                'en_livraison_at' => $ts,
+            ]);
+            Commande::where('id', $sc->commande_id)->update([
+                'payee_at' => $ts->copy()->subMinutes(10),
+            ]);
+            echo json_encode(['ok' => true, 'sc_id' => $sc->id, 'en_livraison_at' => $ts->toIso8601String()]) . PHP_EOL;
+            break;
+
+        case 'reconcile':
+            echo json_encode(LedgerService::reconcileReport(), JSON_THROW_ON_ERROR) . PHP_EOL;
+            break;
+
+        case 'cleanup':
+            $counts = cleanupTestEntities();
+            $counts['reconcile'] = LedgerService::reconcileReport();
+            echo json_encode($counts, JSON_THROW_ON_ERROR) . PHP_EOL;
+            break;
+
+        default:
+            fwrite(STDERR, json_encode(['error' => "Action inconnue: {$action}"]) . PHP_EOL);
+            exit(1);
     }
-
-    /** @var SousCommande|null $sc */
-    $sc = $commande->sousCommandes->first();
-    $annonce = Annonce::find($annonceId);
-    $vendeur = $sc ? User::find($sc->vendeur_id) : null;
-
-    // Test idempotence: calling finalizeApprovedOrder a second time must return 'already_paid' and NOT re-send email
-    /** @var CheckoutController $ctrl */
-    $ctrl = app(CheckoutController::class);
-    $secondCall = $ctrl->finalizeApprovedOrder($commande->id, $commande->fedapay_transaction_id);
-
-    // Verify QR Code & 6-digit delivery code generation used by the unique email
-    $qrPayload = $sc ? QrCodeService::makePayload($commande->reference, (int) $sc->id, (string) $sc->delivery_code) : '';
-    $qrBase64 = $qrPayload ? QrCodeService::generatePngBase64($qrPayload, 5, 2) : '';
-
-    echo json_encode([
-        'found' => true,
-        'commande_id' => $commande->id,
-        'reference' => $commande->reference,
-        'transaction_id' => $commande->fedapay_transaction_id,
-        'payment_method' => $commande->payment_method,
-        'statut_paiement' => $commande->statut_paiement,
-        'email_envoye' => (bool) $commande->email_envoye,
-        'montant_total' => (float) $commande->montant_total,
-        'fedapay_transaction_id' => $commande->fedapay_transaction_id,
-        'second_finalize_state' => $secondCall['state'] ?? null,
-        'single_email_lock_verified' => ((bool) $commande->email_envoye === true && ($secondCall['state'] ?? '') === 'already_paid'),
-        'qr_payload' => $qrPayload,
-        'qr_has_valid_png_base64' => str_starts_with($qrBase64, 'data:image/png;base64,iVBOR'),
-        'sous_commande' => $sc ? [
-            'id' => $sc->id,
-            'statut' => $sc->statut,
-            'delivery_code' => $sc->delivery_code,
-            'delivery_token' => $sc->delivery_token,
-            'code_attempts' => (int) $sc->code_attempts,
-            'delivered_at' => $sc->delivered_at?->toIso8601String(),
-            'montant_vendeur' => (float) $sc->montant_vendeur,
-        ] : null,
-        'annonce_stock' => $annonce ? (int) $annonce->stock : null,
-        'panier_count' => Panier::where('user_id', $clientId)->count(),
-        'vendeur_solde_en_attente' => $vendeur ? (float) $vendeur->solde_en_attente : null,
-        'vendeur_solde_disponible' => $vendeur ? (float) $vendeur->solde_disponible : null,
-    ]);
-    exit(0);
+} catch (\Throwable $e) {
+    fwrite(STDERR, json_encode([
+        'error' => $e->getMessage(),
+        'file' => $e->getFile(),
+        'line' => $e->getLine(),
+    ]) . PHP_EOL);
+    exit(1);
 }
-
-if ($action === 'inspect_suborder') {
-    $scId = (int) ($argv[2] ?? 0);
-    $sc = SousCommande::with('items.annonce')->findOrFail($scId);
-    $vendeur = User::find($sc->vendeur_id);
-    $firstAnnonce = $sc->items->first()?->annonce;
-    $lastRemb = Remboursement::where('sous_commande_id', $sc->id)->latest('id')->first();
-    $lastSellerPayout = $vendeur ? Payout::where('vendeur_id', $vendeur->id)->latest('id')->first() : null;
-
-    echo json_encode([
-        'id' => $sc->id,
-        'statut' => $sc->statut,
-        'delivery_code' => $sc->delivery_code,
-        'delivery_token' => $sc->delivery_token,
-        'code_attempts' => (int) $sc->code_attempts,
-        'delivered_at' => $sc->delivered_at?->toIso8601String(),
-        'vendeur_solde_en_attente' => $vendeur ? (float) $vendeur->solde_en_attente : null,
-        'vendeur_solde_disponible' => $vendeur ? (float) $vendeur->solde_disponible : null,
-        'remboursements_count' => Remboursement::where('sous_commande_id', $sc->id)->count(),
-        'last_payout_reference' => $lastRemb?->fedapay_payout_id ?? $lastRemb?->payout_reference,
-        'seller_payouts_count' => $vendeur ? Payout::where('vendeur_id', $vendeur->id)->count() : 0,
-        'last_seller_payout_reference' => $lastSellerPayout?->fedapay_payout_id ?? $lastSellerPayout?->payout_reference,
-        'annonce_stock' => $firstAnnonce ? (int) $firstAnnonce->stock : null,
-    ]);
-    exit(0);
-}
-
-if ($action === 'setup_refund_scenarios') {
-    $clientId = (int) ($argv[2] ?? 0);
-    $vendeurId = (int) ($argv[3] ?? 0);
-    $annonceId = (int) ($argv[4] ?? 0);
-
-    $vendeur = User::findOrFail($vendeurId);
-    $annonce = Annonce::findOrFail($annonceId);
-
-    // 1. Sous-commande en_livraison depuis 10h (< 72h -> NON éligible, compte à rebours affiché)
-    $cmdRecent = Commande::create([
-        'reference' => Commande::generateUniqueReference(),
-        'client_id' => $clientId,
-        'montant_total' => 15000,
-        'fedapay_transaction_id' => 'sbx_tx_recent_' . uniqid(),
-        'statut_paiement' => 'payee',
-        'email_envoye' => true,
-        'paid_at' => now()->subHours(12),
-    ]);
-
-    $scRecent = SousCommande::create([
-        'commande_id' => $cmdRecent->id,
-        'vendeur_id' => $vendeurId,
-        'montant_vendeur' => 15000,
-        'statut' => 'en_livraison',
-        'delivery_code' => SousCommande::generateUniqueDeliveryCode(),
-        'delivery_token' => SousCommande::generateUniqueDeliveryToken(),
-        'code_attempts' => 0,
-        'shipped_at' => now()->subHours(10),
-    ]);
-
-    CommandeItem::create([
-        'sous_commande_id' => $scRecent->id,
-        'annonce_id' => $annonce->id,
-        'quantite' => 1,
-        'prix_unitaire' => 15000,
-    ]);
-
-    // 2. Sous-commande en_livraison depuis 75h (> 72h -> ÉLIGIBLE au remboursement immédiat)
-    $cmdExpired = Commande::create([
-        'reference' => Commande::generateUniqueReference(),
-        'client_id' => $clientId,
-        'montant_total' => 15000,
-        'fedapay_transaction_id' => 'sbx_tx_expired_' . uniqid(),
-        'statut_paiement' => 'payee',
-        'email_envoye' => true,
-        'paid_at' => now()->subHours(76),
-    ]);
-
-    $scExpired = SousCommande::create([
-        'commande_id' => $cmdExpired->id,
-        'vendeur_id' => $vendeurId,
-        'montant_vendeur' => 15000,
-        'statut' => 'en_livraison',
-        'delivery_code' => SousCommande::generateUniqueDeliveryCode(),
-        'delivery_token' => SousCommande::generateUniqueDeliveryToken(),
-        'code_attempts' => 0,
-        'shipped_at' => now()->subHours(75),
-    ]);
-
-    CommandeItem::create([
-        'sous_commande_id' => $scExpired->id,
-        'annonce_id' => $annonce->id,
-        'quantite' => 1,
-        'prix_unitaire' => 15000,
-    ]);
-
-    // Décrémenter 2 unités de stock pour ces 2 commandes et créditer 30 000 FCFA en solde_en_attente vendeur
-    $annonce->stock = max(0, (int) $annonce->stock - 2);
-    $annonce->save();
-
-    $vendeur->solde_en_attente = (float) $vendeur->solde_en_attente + 30000;
-    $vendeur->saveQuietly();
-
-    echo json_encode([
-        'sc_recent_id' => $scRecent->id,
-        'sc_recent_code' => $scRecent->delivery_code,
-        'sc_expired_id' => $scExpired->id,
-        'sc_expired_code' => $scExpired->delivery_code,
-        'stock_before_refund' => (int) $annonce->stock,
-        'vendeur_pending_before_refund' => (float) $vendeur->solde_en_attente,
-    ]);
-    exit(0);
-}
-
-if ($action === 'cleanup') {
-    echo json_encode(cleanAllTestAccounts());
-    exit(0);
-}
-
-fwrite(STDERR, "Unknown helper action: {$action}\n");
-exit(1);

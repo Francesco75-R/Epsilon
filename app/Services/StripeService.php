@@ -66,7 +66,7 @@ class StripeService
 
         $session = Session::create([
             'mode' => 'payment',
-            'payment_method_types' => ['card'],
+            'allowed_payment_method_types' => ['card'],
             'line_items' => $lineItems,
             'customer_email' => $user->email,
             'client_reference_id' => $commande->reference,

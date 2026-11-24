@@ -244,7 +244,7 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('delivery-code', function (Request $request) {
             return [
-                Limit::perMinute(8)->by((string) $request->ip()),
+                Limit::perMinute(20)->by((string) $request->ip()),
                 Limit::perMinute(8)->by($request->ip() . '|' . (string) $request->route('delivery_token')),
             ];
         });
