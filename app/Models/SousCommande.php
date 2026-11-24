@@ -25,6 +25,7 @@ class SousCommande extends Model
         'en_livraison_at',
         'livree_at',
         'vendeur_notifie_at',
+        'virement_en_cours_notifie_at',
         'legacy',
     ];
 
@@ -37,6 +38,7 @@ class SousCommande extends Model
         'en_livraison_at' => 'datetime',
         'livree_at' => 'datetime',
         'vendeur_notifie_at' => 'datetime',
+        'virement_en_cours_notifie_at' => 'datetime',
         'legacy' => 'boolean',
     ];
 

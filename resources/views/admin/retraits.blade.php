@@ -17,25 +17,42 @@
 
     <div class="space-y-4">
         @forelse($payouts as $p)
-            @php
-                $pTone = match($p->statut) {
-                    'paye' => 'emerald',
-                    'approuve' => 'sky',
-                    'rejete' => 'rose',
-                    default => 'amber',
-                };
-            @endphp
-            <x-dashboard.card class="space-y-4" data-admin-payout-id="{{ $p->id }}">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b admin-border-divider">
-                    <div>
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="text-sm font-extrabold admin-text-main">
-                                {{ $p->user ? trim("{$p->user->prenom} {$p->user->nom}") : '-' }}
-                            </span>
-                            <x-dashboard.badge :tone="$pTone" icon="payments">{{ ucfirst($p->statut) }}</x-dashboard.badge>
+                @php
+                    $pTone = match($p->statut) {
+                        'paye' => 'emerald',
+                        'approuve' => 'sky',
+                        'rejete' => 'rose',
+                        default => 'amber',
+                    };
+                    $ribModifiedHours = null;
+                    if ($p->compteBancaire && $p->compteBancaire->updated_at && $p->created_at && $p->compteBancaire->updated_at->greaterThan($p->created_at)) {
+                        $ribModifiedHours = max(0, (int) $p->compteBancaire->updated_at->diffInHours(now()));
+                    }
+                    $orderRef = $p->sousCommande?->commande?->reference;
+                @endphp
+                <x-dashboard.card class="space-y-4" data-admin-payout-id="{{ $p->id }}">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b admin-border-divider">
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-sm font-extrabold admin-text-main">
+                                    {{ $p->user ? trim("{$p->user->prenom} {$p->user->nom}") : '-' }}
+                                </span>
+                                @if($p->auto)
+                                    <x-dashboard.badge tone="sky" icon="autorenew">{{ __('Auto') }}</x-dashboard.badge>
+                                @endif
+                                <x-dashboard.badge :tone="$pTone" icon="payments">{{ ucfirst($p->statut) }}</x-dashboard.badge>
+                                @if(!is_null($ribModifiedHours))
+                                    <x-dashboard.badge tone="amber" icon="history">{{ __('RIB modifié il y a :h h', ['h' => $ribModifiedHours]) }}</x-dashboard.badge>
+                                @endif
+                            </div>
+                            <p class="text-xs admin-text-muted mt-0.5">
+                                {{ $p->user?->email }}
+                                @if($orderRef)
+                                    • {{ $orderRef }}
+                                @endif
+                                • {{ __('Demandé le :date', ['date' => $p->created_at?->format('d/m/Y à H:i')]) }}
+                            </p>
                         </div>
-                        <p class="text-xs admin-text-muted mt-0.5">{{ $p->user?->email }} • Demandé le {{ $p->created_at?->format('d/m/Y à H:i') }}</p>
-                    </div>
 
                     <div class="text-right">
                         <div class="text-xl font-black text-emerald-700 dark:text-emerald-300">{{ number_format((int) $p->montant, 0, ',', ' ') }} FCFA</div>

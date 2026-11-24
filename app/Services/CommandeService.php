@@ -285,6 +285,98 @@ class CommandeService
     }
 
     /**
+     * Envoie au vendeur l'e-mail post-validation (« Virement en cours » si RIB présent, sinon invitation Mes infos).
+     * Idempotent grâce à virement_en_cours_notifie_at (3 tentatives).
+     */
+    public static function sendVirementEnCoursEmail(int $sousCommandeId, ?int $payoutId = null): bool
+    {
+        $sc = SousCommande::with(['commande.client', 'vendeur'])->find($sousCommandeId);
+        if (!$sc || $sc->legacy || !is_null($sc->virement_en_cours_notifie_at)) {
+            return false;
+        }
+
+        $vendeur = $sc->vendeur;
+        $commande = $sc->commande;
+        if (!$vendeur || empty($vendeur->email) || !$commande) {
+            return false;
+        }
+
+        $payout = $payoutId ? \App\Models\Payout::find($payoutId) : null;
+        $hasRib = (bool) $payout;
+        $maskedRib = $payout ? $payout->maskedRibSnapshot() : null;
+        $vendeurName = trim(($vendeur->prenom ?? '') . ' ' . ($vendeur->nom ?? '')) ?: __('Vendeur Epsilon');
+        $buyerName = $sc->fullBuyerName();
+        $appUrl = rtrim((string) config('app.url'), '/');
+        $mesInfosUrl = ($appUrl !== '' ? $appUrl : url('/')) . '/dashboard/mes-infos';
+
+        for ($attempt = 1; $attempt <= 3; $attempt++) {
+            try {
+                Mail::to($vendeur->email, $vendeurName)->send(
+                    new \App\Mail\VirementEnCoursMail(
+                        $vendeurName,
+                        $buyerName,
+                        $commande->reference,
+                        (int) $sc->montant_vendeur,
+                        $hasRib,
+                        $maskedRib,
+                        $mesInfosUrl
+                    )
+                );
+
+                SousCommande::where('id', $sc->id)->update(['virement_en_cours_notifie_at' => now()]);
+
+                return true;
+            } catch (\Throwable $e) {
+                Log::warning('Tentative ' . $attempt . '/3 échouée pour VirementEnCoursMail', [
+                    'reference' => $commande->reference,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Envoie au vendeur la confirmation que son virement bancaire a été marqué payé par l'admin.
+     * Idempotent grâce à payouts.notification_payee_at (3 tentatives).
+     */
+    public static function sendVirementEffectueEmail(int $payoutId): bool
+    {
+        $payout = \App\Models\Payout::with('user')->find($payoutId);
+        if (!$payout || $payout->statut !== 'paye' || !is_null($payout->notification_payee_at)) {
+            return false;
+        }
+
+        $vendeur = $payout->user;
+        if (!$vendeur || empty($vendeur->email)) {
+            return false;
+        }
+
+        $vendeurName = trim(($vendeur->prenom ?? '') . ' ' . ($vendeur->nom ?? '')) ?: __('Vendeur Epsilon');
+        $maskedRib = $payout->maskedRibSnapshot();
+
+        for ($attempt = 1; $attempt <= 3; $attempt++) {
+            try {
+                Mail::to($vendeur->email, $vendeurName)->send(
+                    new \App\Mail\VirementEffectueMail($payout, $vendeurName, $maskedRib)
+                );
+
+                \App\Models\Payout::where('id', $payout->id)->update(['notification_payee_at' => now()]);
+
+                return true;
+            } catch (\Throwable $e) {
+                Log::warning('Tentative ' . $attempt . '/3 échouée pour VirementEffectueMail', [
+                    'payout_id' => $payout->id,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Envoie l'unique e-mail récapitulatif :
      * - QR Code en pièce jointe inline (CID, encodant uniquement le code à 6 chiffres) en haut
      * - Code à 6 chiffres en bas

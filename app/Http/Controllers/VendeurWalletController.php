@@ -205,6 +205,7 @@ class VendeurWalletController extends Controller
             $wallet = LedgerService::getOrCreateSellerWalletLocked($user->id);
 
             $hasActivePayout = Payout::where('user_id', $user->id)
+                ->where('auto', false)
                 ->whereIn('statut', ['demande', 'approuve'])
                 ->lockForUpdate()
                 ->exists();
@@ -242,6 +243,7 @@ class VendeurWalletController extends Controller
                 'compte_bancaire_id' => $compte->id,
                 'rib_snapshot' => (string) $compte->rib,
                 'statut' => 'demande',
+                'auto' => false,
             ]);
 
             LedgerService::enregistrerRetraitDemande($payout);

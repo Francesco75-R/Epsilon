@@ -8,6 +8,7 @@ use App\Models\Payout;
 use App\Models\Remboursement;
 use App\Models\SousCommande;
 use App\Models\Transaction;
+use App\Models\VendeurCompteBancaire;
 use App\Models\Wallet;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -242,6 +243,38 @@ class LedgerService
             'sous_commande_id' => $sc->id,
             'libelle' => "Commission Epsilon acquise • {$ref}",
         ]);
+
+        // 3. Création automatique de la demande de virement vers le RIB si le vendeur en possède un
+        $autoPayoutId = null;
+        if ((int) $sc->montant_vendeur > 0) {
+            $compte = VendeurCompteBancaire::where('user_id', $sc->vendeur_id)
+                ->orderByDesc('id')
+                ->first();
+
+            $alreadyHasPayout = Payout::where('sous_commande_id', $sc->id)
+                ->lockForUpdate()
+                ->exists();
+
+            if ($compte && !$alreadyHasPayout) {
+                $payout = Payout::create([
+                    'user_id' => $sc->vendeur_id,
+                    'montant' => (int) $sc->montant_vendeur,
+                    'compte_bancaire_id' => $compte->id,
+                    'rib_snapshot' => (string) $compte->rib,
+                    'statut' => 'demande',
+                    'auto' => true,
+                    'sous_commande_id' => $sc->id,
+                ]);
+
+                self::enregistrerRetraitDemande($payout);
+                $autoPayoutId = $payout->id;
+            }
+        }
+
+        $scId = $sc->id;
+        DB::afterCommit(function () use ($scId, $autoPayoutId) {
+            CommandeService::sendVirementEnCoursEmail($scId, $autoPayoutId);
+        });
     }
 
     /**

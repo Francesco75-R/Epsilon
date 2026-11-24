@@ -17,16 +17,21 @@ class Payout extends Model
         'compte_bancaire_id',
         'rib_snapshot',
         'statut',
+        'auto',
+        'sous_commande_id',
         'reference_virement',
         'traite_par',
         'traite_at',
         'motif_rejet',
+        'notification_payee_at',
     ];
 
     protected $casts = [
         'montant' => 'integer',
+        'auto' => 'boolean',
         'rib_snapshot' => 'encrypted',
         'traite_at' => 'datetime',
+        'notification_payee_at' => 'datetime',
     ];
 
     public function user()
@@ -37,6 +42,11 @@ class Payout extends Model
     public function compteBancaire()
     {
         return $this->belongsTo(VendeurCompteBancaire::class, 'compte_bancaire_id');
+    }
+
+    public function sousCommande()
+    {
+        return $this->belongsTo(SousCommande::class, 'sous_commande_id');
     }
 
     public function traiteur()

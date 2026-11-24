@@ -10,6 +10,7 @@ use App\Models\Remboursement;
 use App\Models\SousCommande;
 use App\Models\Transaction;
 use App\Models\Wallet;
+use App\Services\CommandeService;
 use App\Services\LedgerService;
 use App\Services\StripeService;
 use Illuminate\Http\Request;
@@ -17,6 +18,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Route;
 
 class AdminFinanceController extends Controller
 {
@@ -162,7 +164,7 @@ class AdminFinanceController extends Controller
     {
         $statutFilter = trim((string) $request->query('statut', ''));
 
-        $query = Payout::with(['user', 'compteBancaire', 'traiteur'])
+        $query = Payout::with(['user', 'compteBancaire', 'traiteur', 'sousCommande.commande'])
             ->orderByRaw("CASE statut WHEN 'demande' THEN 1 WHEN 'approuve' THEN 2 WHEN 'paye' THEN 3 ELSE 4 END")
             ->orderByDesc('id');
 
@@ -245,17 +247,7 @@ class AdminFinanceController extends Controller
                 ->with('warning', __('Un retrait doit d\'abord être approuvé avant d\'être marqué payé.'));
         }
 
-        if ($ok->user && !empty($ok->user->email)) {
-            try {
-                $nom = trim("{$ok->user->prenom} {$ok->user->nom}");
-                Mail::raw(
-                    "Bonjour {$nom},\n\nVotre virement bancaire de " . number_format((int) $ok->montant, 0, ',', ' ') . " FCFA (retrait #{$ok->id}) a été exécuté avec la référence : {$ref}.\n",
-                    fn ($m) => $m->to($ok->user->email, $nom)->subject("💸 Virement bancaire effectué • Retrait #{$ok->id}")
-                );
-            } catch (\Throwable $e) {
-                Log::info('Notification email retrait payé non envoyée : ' . $e->getMessage());
-            }
-        }
+        CommandeService::sendVirementEffectueEmail((int) $ok->id);
 
         return redirect()->route('admin.retraits')
             ->with('success', __('Retrait #:id marqué comme payé (Réf. virement : :ref).', ['id' => $payout->id, 'ref' => $ref]));
@@ -273,9 +265,9 @@ class AdminFinanceController extends Controller
         $motif = trim($validated['motif_rejet']);
 
         $ok = DB::transaction(function () use ($payout, $adminId, $motif) {
-            $locked = Payout::where('id', $payout->id)->lockForUpdate()->firstOrFail();
+            $locked = Payout::with('user')->where('id', $payout->id)->lockForUpdate()->firstOrFail();
             if (!in_array($locked->statut, ['demande', 'approuve'], true)) {
-                return false;
+                return null;
             }
 
             $previousStatut = $locked->statut;
@@ -287,12 +279,28 @@ class AdminFinanceController extends Controller
 
             LedgerService::enregistrerRetraitRejete($locked, $previousStatut, $adminId, $motif);
 
-            return true;
+            return $locked;
         });
 
         if (!$ok) {
             return redirect()->route('admin.retraits')
                 ->with('warning', __('Ce retrait ne peut plus être rejeté.'));
+        }
+
+        if ($ok->user && !empty($ok->user->email)) {
+            try {
+                $nom = trim("{$ok->user->prenom} {$ok->user->nom}");
+                $montantStr = number_format((int) $ok->montant, 0, ',', ' ');
+                $mesInfosUrl = Route::has('mes-infos.index') ? route('mes-infos.index') : route('portefeuille.index');
+                Mail::raw(
+                    "Bonjour {$nom},\n\nVotre virement bancaire de {$montantStr} FCFA (retrait #{$ok->id}) a été rejeté pour le motif suivant :\n{$motif}\n\nLe montant a été restitué sur votre solde disponible Epsilon. Vous pouvez vérifier ou mettre à jour votre RIB depuis « Mes infos » : {$mesInfosUrl}\n\n— Epsilon",
+                    fn($m) => $m->to($ok->user->email, $nom)->subject("⚠️ Virement rejeté • Retrait #{$ok->id}")
+                );
+            } catch (\Throwable $e) {
+                Log::warning('Notification email retrait rejeté non envoyée : ' . $e->getMessage(), [
+                    'payout_id' => $ok->id,
+                ]);
+            }
         }
 
         return redirect()->route('admin.retraits')
