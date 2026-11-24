@@ -194,8 +194,8 @@
     <div class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 hidden lg:hidden" id="sidebar-backdrop" onclick="toggleSidebar()"></div>
 
     <aside id="member-sidebar"
-           class="shell-sidebar-panel fixed lg:sticky top-3 lg:top-5 bottom-3 lg:bottom-auto lg:h-[calc(100vh-3.5rem)] left-3 lg:left-auto z-50 w-[264px] flex-shrink-0 flex flex-col justify-between rounded-[22px] p-4 sm:p-5 transition-transform duration-300 -translate-x-[115%] lg:translate-x-0 overflow-y-auto no-scrollbar">
-        <div class="flex flex-col space-y-4">
+           class="shell-sidebar-panel fixed lg:sticky top-3 lg:top-5 bottom-3 lg:bottom-auto lg:min-h-[calc(100vh-3.5rem)] lg:max-h-[calc(100vh-2.5rem)] left-3 lg:left-auto z-50 w-[264px] flex-shrink-0 flex flex-col justify-between rounded-[22px] p-4 transition-transform duration-300 -translate-x-[115%] lg:translate-x-0 overflow-y-auto no-scrollbar">
+        <div class="flex flex-col space-y-3">
             <div class="pb-3 border-b client-border-divider flex items-center justify-between">
                 <a href="{{ route('home') }}" class="flex items-center gap-2.5 group">
                     <svg class="h-8 w-auto object-contain" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -227,7 +227,7 @@
                 @endif
             </div>
 
-            <nav class="flex flex-col gap-1 text-[13px] min-w-0" id="sidebar-nav" aria-label="{{ __('Navigation Membre') }}">
+            <nav class="flex flex-col gap-0.5 text-[13px] min-w-0" id="sidebar-nav" aria-label="{{ __('Navigation Membre') }}">
                 @if($isDashboardPage)
                 <button type="button" onclick="switchDashboardTab('dashboard')" id="nav-btn-dashboard" class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl font-semibold transition-all client-nav-active cursor-pointer text-left min-w-0">
                     <span class="material-symbols-outlined text-[20px] flex-shrink-0">dashboard</span>

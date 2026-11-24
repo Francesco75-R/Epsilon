@@ -179,11 +179,14 @@
         box-shadow: var(--card-highlight);
     }
 
-    /* En mobile, le tiroir fixe de la sidebar est au-dessus du contenu et reste bien opaque */
+    /* En mobile, le tiroir fixe de la sidebar est opaque pour éviter toute superposition de texte */
     @media (max-width: 1023px) {
         .shell-sidebar-panel {
-            background: var(--card-bg);
+            background: #0A1128 !important;
             box-shadow: var(--shadow-shell);
+        }
+        html.light .shell-sidebar-panel {
+            background: #ffffff !important;
         }
     }
 
@@ -209,9 +212,9 @@
     .shell-input,
     .client-glass-input,
     .admin-glass-input {
-        background: var(--input-bg);
-        border: 1px solid var(--card-border);
-        color: var(--text-main);
+        background-color: var(--input-bg) !important;
+        border: 1px solid var(--card-border) !important;
+        color: var(--text-main) !important;
     }
     .shell-input::placeholder,
     .client-glass-input::placeholder,

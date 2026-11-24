@@ -25,7 +25,6 @@ use App\Models\Remboursement;
 use App\Models\SousCommande;
 use App\Models\Transaction;
 use App\Models\User;
-use App\Models\VendeurCompteBancaire;
 use App\Models\Wallet;
 use App\Services\LedgerService;
 use App\Services\QrCodeService;
@@ -50,7 +49,6 @@ function cleanupTestEntities(): array
 
     DB::statement('SET FOREIGN_KEY_CHECKS=0');
 
-    // Suppression ciblée uniquement sur les entités créées par les tests pw_escrow_*
     DB::table('transactions')
         ->where(function ($q) use ($testUserIds, $testCommandeIds, $testScIds, $testPayoutIds) {
             $q->whereIn('user_id', empty($testUserIds) ? [-1] : $testUserIds)
@@ -84,7 +82,6 @@ function cleanupTestEntities(): array
         DB::table('admin')->whereIn('id', $testAdminIds)->delete();
     }
 
-    // Resynchroniser le portefeuille plateforme uniquement d'après les écritures plateforme restantes
     $platformWallet = Wallet::where('type', 'plateforme')->first();
     if ($platformWallet) {
         $rows = DB::table('transactions')
@@ -128,11 +125,22 @@ try {
                 'statut_verification' => 'verifie',
             ]);
 
-            $seller = User::create([
-                'nom' => 'Vendeur',
+            $sellerA = User::create([
+                'nom' => 'Alpha',
                 'prenom' => 'Kofi',
-                'email' => "pw_escrow_seller_{$suffix}@epsilon.test",
+                'email' => "pw_escrow_sellera_{$suffix}@epsilon.test",
                 'telephone' => '+2289022' . random_int(1000, 9999),
+                'password' => $hash,
+                'profil' => 'vendeur',
+                'email_verified_at' => now(),
+                'statut_verification' => 'verifie',
+            ]);
+
+            $sellerB = User::create([
+                'nom' => 'Beta',
+                'prenom' => 'Ama',
+                'email' => "pw_escrow_sellerb_{$suffix}@epsilon.test",
+                'telephone' => '+2289044' . random_int(1000, 9999),
                 'password' => $hash,
                 'profil' => 'vendeur',
                 'email_verified_at' => now(),
@@ -158,27 +166,110 @@ try {
             ]);
 
             Wallet::firstOrCreate(['type' => 'plateforme'], ['user_id' => null]);
-            Wallet::firstOrCreate(['user_id' => $seller->id], ['type' => 'vendeur']);
+            Wallet::firstOrCreate(['user_id' => $sellerA->id], ['type' => 'vendeur']);
+            Wallet::firstOrCreate(['user_id' => $sellerB->id], ['type' => 'vendeur']);
 
-            $annonce = Annonce::create([
-                'user_id' => $seller->id,
-                'titre' => "MacBook Test Escrow {$suffix}",
+            $annonceA = Annonce::create([
+                'user_id' => $sellerA->id,
+                'titre' => "MacBook Alpha {$suffix}",
                 'categorie' => 'Electronique',
                 'etat' => 'Neuf',
                 'lieu' => 'Lome',
                 'photos' => [],
                 'prix' => 15000,
                 'stock' => 6,
-                'description' => 'Article de test Playwright Stripe Checkout et séquestre Epsilon.',
+                'description' => 'Produit vendeur Alpha pour test E2E multi-vendeurs Stripe.',
+            ]);
+
+            $annonceB = Annonce::create([
+                'user_id' => $sellerB->id,
+                'titre' => "Casque Beta {$suffix}",
+                'categorie' => 'Electronique',
+                'etat' => 'Neuf',
+                'lieu' => 'Lome',
+                'photos' => [],
+                'prix' => 10000,
+                'stock' => 5,
+                'description' => 'Produit vendeur Beta pour test E2E multi-vendeurs Stripe.',
             ]);
 
             echo json_encode([
                 'password' => $passwordPlain,
-                'buyer' => ['id' => $buyer->id, 'email' => $buyer->email],
-                'seller' => ['id' => $seller->id, 'email' => $seller->email],
+                'buyer' => [
+                    'id' => $buyer->id,
+                    'email' => $buyer->email,
+                    'telephone' => $buyer->telephone,
+                    'full_name' => trim("{$buyer->prenom} {$buyer->nom}"),
+                    'masked_name' => 'Paul A.',
+                ],
+                'seller_a' => ['id' => $sellerA->id, 'email' => $sellerA->email, 'full_name' => trim("{$sellerA->prenom} {$sellerA->nom}")],
+                'seller_b' => ['id' => $sellerB->id, 'email' => $sellerB->email, 'full_name' => trim("{$sellerB->prenom} {$sellerB->nom}")],
                 'other_user' => ['id' => $otherUser->id, 'email' => $otherUser->email],
                 'admin' => ['id' => $admin->id, 'email' => $admin->email],
-                'annonce' => ['id' => $annonce->id, 'titre' => $annonce->titre, 'prix' => (int) $annonce->prix, 'stock' => (int) $annonce->stock],
+                'annonce_a' => ['id' => $annonceA->id, 'titre' => $annonceA->titre, 'prix' => (int) $annonceA->prix, 'stock' => (int) $annonceA->stock],
+                'annonce_b' => ['id' => $annonceB->id, 'titre' => $annonceB->titre, 'prix' => (int) $annonceB->prix, 'stock' => (int) $annonceB->stock],
+            ], JSON_THROW_ON_ERROR) . PHP_EOL;
+            break;
+
+        case 'log_offset':
+            $logPath = storage_path('logs/laravel.log');
+            $size = file_exists($logPath) ? filesize($logPath) : 0;
+            echo json_encode(['offset' => (int) $size], JSON_THROW_ON_ERROR) . PHP_EOL;
+            break;
+
+        case 'emails_since':
+            $offset = max(0, (int) ($argv[2] ?? 0));
+            $sellerAEmail = (string) ($argv[3] ?? '');
+            $sellerBEmail = (string) ($argv[4] ?? '');
+            $buyerEmail = (string) ($argv[5] ?? '');
+
+            $logPath = storage_path('logs/laravel.log');
+            $chunk = '';
+            if (file_exists($logPath) && filesize($logPath) > $offset) {
+                $fh = fopen($logPath, 'rb');
+                fseek($fh, $offset);
+                $chunk = stream_get_contents($fh);
+                fclose($fh);
+            }
+
+            // Découper par messages MIME journalisés ("To: ...")
+            $parts = preg_split('/(?=\[\d{4}-\d{2}-\d{2}[^\]]*\]\s+\w+\.\w+:\s+From:)/', $chunk) ?: [];
+            $emails = [];
+            foreach ($parts as $rawPart) {
+                if (!str_contains($rawPart, 'Message-ID:')) {
+                    continue;
+                }
+                $decoded = quoted_printable_decode($rawPart);
+                $decoded = preg_replace(
+                    '/(Content-Transfer-Encoding:\s*base64\s*\r?\n)([A-Za-z0-9+\/=\r\n]{200,})/i',
+                    "$1[BASE64_ATTACHMENT_OMITTED]\n",
+                    $decoded
+                ) ?? $decoded;
+                $to = '';
+                if (preg_match('/^To:\s*([^\r\n]+)/m', $decoded, $m)) {
+                    $to = trim($m[1]);
+                }
+                $subject = '';
+                if (preg_match('/^Subject:\s*([^\r\n]+)/m', $decoded, $m)) {
+                    $subject = trim(mb_decode_mimeheader($m[1]));
+                }
+                $emails[] = [
+                    'to' => $to,
+                    'subject' => $subject,
+                    'body' => $decoded,
+                ];
+            }
+
+            $forEmail = fn (string $target) => array_values(array_filter(
+                $emails,
+                fn ($e) => $target !== '' && str_contains(strtolower($e['to']), strtolower($target))
+            ));
+
+            echo json_encode([
+                'total_logged_emails' => count($emails),
+                'buyer_emails' => $forEmail($buyerEmail),
+                'seller_a_emails' => $forEmail($sellerAEmail),
+                'seller_b_emails' => $forEmail($sellerBEmail),
             ], JSON_THROW_ON_ERROR) . PHP_EOL;
             break;
 
@@ -199,41 +290,43 @@ try {
             echo json_encode([
                 'payment_intent_id' => (string) $pi->id,
                 'status' => (string) $pi->status,
-                'card_brand' => 'visa',
-                'card_last4' => '4242',
             ], JSON_THROW_ON_ERROR) . PHP_EOL;
             break;
 
         case 'sign_webhook':
             $payloadB64 = (string) ($argv[2] ?? '');
             $payload = base64_decode($payloadB64, true);
-            if ($payload === false) {
-                throw new RuntimeException('Base64 payload invalide');
-            }
             $secret = (string) config('services.stripe.webhook_secret', '');
-            if ($secret === '') {
-                throw new RuntimeException('STRIPE_WEBHOOK_SECRET manquant');
-            }
             $timestamp = time();
             $sig = hash_hmac('sha256', "{$timestamp}.{$payload}", $secret);
-            echo json_encode([
-                'header' => "t={$timestamp},v1={$sig}",
-                'timestamp' => $timestamp,
-            ], JSON_THROW_ON_ERROR) . PHP_EOL;
+            echo json_encode(['header' => "t={$timestamp},v1={$sig}"], JSON_THROW_ON_ERROR) . PHP_EOL;
             break;
 
         case 'latest_commande':
             $clientId = (int) ($argv[2] ?? 0);
-            $cmd = Commande::with('sousCommandes')
+            $cmd = Commande::with(['sousCommandes.vendeur', 'sousCommandes.items'])
                 ->where('client_id', $clientId)
                 ->nonLegacy()
                 ->latest('id')
                 ->firstOrFail();
 
-            $sc = $cmd->sousCommandes->first();
-            $qrMagic = ($sc && $sc->delivery_code)
-                ? bin2hex(substr(QrCodeService::generatePngBinary((string) $sc->delivery_code, 7, 3), 0, 8))
-                : null;
+            $subOrders = [];
+            foreach ($cmd->sousCommandes as $sc) {
+                $subOrders[] = [
+                    'id' => $sc->id,
+                    'vendeur_id' => (int) $sc->vendeur_id,
+                    'statut' => $sc->statut,
+                    'montant' => (int) $sc->montant,
+                    'montant_vendeur' => (int) $sc->montant_vendeur,
+                    'delivery_code' => $sc->delivery_code,
+                    'delivery_token' => $sc->delivery_token,
+                    'tentatives_code' => (int) $sc->tentatives_code,
+                    'vendeur_notifie_at' => $sc->vendeur_notifie_at?->toIso8601String(),
+                    'qr_png_magic' => $sc->delivery_code
+                        ? bin2hex(substr(QrCodeService::generatePngBinary((string) $sc->delivery_code, 7, 3), 0, 8))
+                        : null,
+                ];
+            }
 
             echo json_encode([
                 'id' => $cmd->id,
@@ -241,92 +334,73 @@ try {
                 'statut' => $cmd->statut,
                 'montant_total' => (int) $cmd->montant_total,
                 'stripe_session_id' => $cmd->stripe_session_id,
-                'stripe_payment_intent' => $cmd->stripe_payment_intent,
                 'email_envoye' => (bool) $cmd->email_envoye,
-                'tx_count_for_commande' => Transaction::where('commande_id', $cmd->id)->count(),
                 'tx_paiement_carte_count' => Transaction::where('commande_id', $cmd->id)->where('type', 'paiement_carte')->count(),
-                'sous_commande' => $sc ? [
-                    'id' => $sc->id,
-                    'statut' => $sc->statut,
-                    'montant' => (int) $sc->montant,
-                    'montant_vendeur' => (int) $sc->montant_vendeur,
-                    'delivery_code' => $sc->delivery_code,
-                    'delivery_token' => $sc->delivery_token,
-                    'tentatives_code' => (int) $sc->tentatives_code,
-                    'qr_png_magic' => $qrMagic,
-                ] : null,
+                'sous_commandes' => $subOrders,
             ], JSON_THROW_ON_ERROR) . PHP_EOL;
             break;
 
-        case 'order_by_id':
-            $cmdId = (int) ($argv[2] ?? 0);
-            $cmd = Commande::with(['sousCommandes.litiges', 'sousCommandes.remboursements'])->findOrFail($cmdId);
-            $sc = $cmd->sousCommandes->first();
-
+        case 'sc_by_id':
+            $scId = (int) ($argv[2] ?? 0);
+            $sc = SousCommande::with(['commande', 'litiges', 'remboursements'])->findOrFail($scId);
             echo json_encode([
-                'id' => $cmd->id,
-                'reference' => $cmd->reference,
-                'statut' => $cmd->statut,
-                'sous_commande' => $sc ? [
-                    'id' => $sc->id,
-                    'statut' => $sc->statut,
-                    'delivery_code' => $sc->delivery_code,
-                    'delivery_token' => $sc->delivery_token,
-                    'tentatives_code' => (int) $sc->tentatives_code,
-                    'litiges_count' => $sc->litiges->count(),
-                    'last_litige' => $sc->litiges->sortByDesc('id')->first()?->only(['id', 'statut', 'ouvert_par', 'resolution']),
-                    'remboursements_count' => $sc->remboursements->count(),
-                    'last_remboursement' => $sc->remboursements->sortByDesc('id')->first()?->only(['id', 'statut', 'stripe_refund_id', 'montant']),
-                ] : null,
-            ], JSON_THROW_ON_ERROR) . PHP_EOL;
-            break;
-
-        case 'state_snapshot':
-            $sellerId = (int) ($argv[2] ?? 0);
-            $annonceId = (int) ($argv[3] ?? 0);
-            $buyerId = (int) ($argv[4] ?? 0);
-
-            $sellerWallet = Wallet::where('user_id', $sellerId)->first();
-            $platformWallet = Wallet::where('type', 'plateforme')->first();
-            $annonce = Annonce::find($annonceId);
-            $sellerFirstTxId = Transaction::where('user_id', $sellerId)->orderBy('id')->value('id');
-            $latestPayout = Payout::where('user_id', $sellerId)->latest('id')->first();
-            $latestOpenLitige = Litige::whereIn('statut', ['ouvert', 'en_cours'])->latest('id')->first();
-            $buyerFirstTxId = $buyerId ? Transaction::where('user_id', $buyerId)->where('partie', 'client')->orderBy('id')->value('id') : null;
-
-            echo json_encode([
-                'stock' => $annonce ? (int) $annonce->stock : null,
-                'seller_wallet' => $sellerWallet ? [
-                    'solde_sequestre' => (int) $sellerWallet->solde_sequestre,
-                    'solde_disponible' => (int) $sellerWallet->solde_disponible,
-                    'solde_retrait_en_cours' => (int) $sellerWallet->solde_retrait_en_cours,
-                ] : null,
-                'platform_wallet' => $platformWallet ? [
-                    'fonds_sequestre' => (int) $platformWallet->fonds_sequestre,
-                    'commissions' => (int) $platformWallet->commissions,
-                    'retraits_a_verser' => (int) $platformWallet->retraits_a_verser,
-                ] : null,
-                'seller_first_tx_id' => $sellerFirstTxId ? (int) $sellerFirstTxId : null,
-                'buyer_first_tx_id' => $buyerFirstTxId ? (int) $buyerFirstTxId : null,
-                'latest_payout' => $latestPayout ? $latestPayout->only(['id', 'statut', 'montant', 'reference_virement', 'motif_rejet']) : null,
-                'latest_open_litige' => $latestOpenLitige ? $latestOpenLitige->only(['id', 'statut', 'sous_commande_id']) : null,
-                'reconcile' => LedgerService::reconcileReport(),
+                'id' => $sc->id,
+                'commande_id' => $sc->commande_id,
+                'reference' => $sc->commande?->reference,
+                'vendeur_id' => (int) $sc->vendeur_id,
+                'statut' => $sc->statut,
+                'delivery_code' => $sc->delivery_code,
+                'delivery_token' => $sc->delivery_token,
+                'tentatives_code' => (int) $sc->tentatives_code,
+                'vendeur_notifie_at' => $sc->vendeur_notifie_at?->toIso8601String(),
+                'last_litige' => $sc->litiges->sortByDesc('id')->first()?->only(['id', 'statut', 'ouvert_par', 'resolution']),
+                'last_remboursement' => $sc->remboursements->sortByDesc('id')->first()?->only(['id', 'statut', 'stripe_refund_id', 'montant']),
             ], JSON_THROW_ON_ERROR) . PHP_EOL;
             break;
 
         case 'set_shipping_age':
             $scId = (int) ($argv[2] ?? 0);
-            $hoursAgo = (int) ($argv[3] ?? 10);
+            $hoursAgo = (int) ($argv[3] ?? 75);
             $sc = SousCommande::findOrFail($scId);
             $ts = now()->subHours($hoursAgo);
-            $sc->update([
-                'statut' => 'en_livraison',
-                'en_livraison_at' => $ts,
-            ]);
-            Commande::where('id', $sc->commande_id)->update([
-                'payee_at' => $ts->copy()->subMinutes(10),
-            ]);
-            echo json_encode(['ok' => true, 'sc_id' => $sc->id, 'en_livraison_at' => $ts->toIso8601String()]) . PHP_EOL;
+            $sc->update(['statut' => 'en_livraison', 'en_livraison_at' => $ts]);
+            Commande::where('id', $sc->commande_id)->update(['payee_at' => $ts->copy()->subMinutes(10)]);
+            echo json_encode(['ok' => true], JSON_THROW_ON_ERROR) . PHP_EOL;
+            break;
+
+        case 'state_snapshot':
+            $sellerAId = (int) ($argv[2] ?? 0);
+            $sellerBId = (int) ($argv[3] ?? 0);
+            $annonceAId = (int) ($argv[4] ?? 0);
+            $annonceBId = (int) ($argv[5] ?? 0);
+            $buyerId = (int) ($argv[6] ?? 0);
+
+            $walletA = Wallet::where('user_id', $sellerAId)->first();
+            $walletB = Wallet::where('user_id', $sellerBId)->first();
+            $platform = Wallet::where('type', 'plateforme')->first();
+
+            echo json_encode([
+                'stock_a' => Annonce::where('id', $annonceAId)->value('stock'),
+                'stock_b' => Annonce::where('id', $annonceBId)->value('stock'),
+                'wallet_a' => $walletA ? [
+                    'solde_sequestre' => (int) $walletA->solde_sequestre,
+                    'solde_disponible' => (int) $walletA->solde_disponible,
+                    'solde_retrait_en_cours' => (int) $walletA->solde_retrait_en_cours,
+                ] : null,
+                'wallet_b' => $walletB ? [
+                    'solde_sequestre' => (int) $walletB->solde_sequestre,
+                    'solde_disponible' => (int) $walletB->solde_disponible,
+                ] : null,
+                'platform_wallet' => $platform ? [
+                    'fonds_sequestre' => (int) $platform->fonds_sequestre,
+                    'commissions' => (int) $platform->commissions,
+                    'retraits_a_verser' => (int) $platform->retraits_a_verser,
+                ] : null,
+                'seller_a_first_tx_id' => Transaction::where('user_id', $sellerAId)->orderBy('id')->value('id'),
+                'buyer_first_tx_id' => Transaction::where('user_id', $buyerId)->where('partie', 'client')->orderBy('id')->value('id'),
+                'latest_payout_a' => Payout::where('user_id', $sellerAId)->latest('id')->first()?->only(['id', 'statut', 'montant', 'reference_virement']),
+                'reconcile' => LedgerService::reconcileReport(),
+            ], JSON_THROW_ON_ERROR) . PHP_EOL;
             break;
 
         case 'reconcile':
@@ -344,10 +418,6 @@ try {
             exit(1);
     }
 } catch (\Throwable $e) {
-    fwrite(STDERR, json_encode([
-        'error' => $e->getMessage(),
-        'file' => $e->getFile(),
-        'line' => $e->getLine(),
-    ]) . PHP_EOL);
+    fwrite(STDERR, json_encode(['error' => $e->getMessage(), 'line' => $e->getLine()]) . PHP_EOL);
     exit(1);
 }
