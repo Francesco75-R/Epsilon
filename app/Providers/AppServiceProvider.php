@@ -4,13 +4,25 @@ namespace App\Providers;
 
 use App\Models\Annonce;
 use App\Models\Favori;
+use App\Models\Litige;
 use App\Models\Message;
 use App\Models\Panier;
+use App\Models\Payout;
 use App\Models\Signalement;
+use App\Models\SousCommande;
+use App\Models\Transaction;
+use App\Models\VendeurCompteBancaire;
 use App\Models\Verification;
+use App\Models\Wallet;
+use App\Policies\CompteBancairePolicy;
+use App\Policies\PayoutPolicy;
+use App\Policies\SousCommandePolicy;
+use App\Policies\TransactionPolicy;
+use App\Policies\WalletPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
@@ -34,6 +46,12 @@ class AppServiceProvider extends ServiceProvider
     {
         Schema::defaultStringLength(191);
         $this->configureRateLimiting();
+
+        Gate::policy(Wallet::class, WalletPolicy::class);
+        Gate::policy(Transaction::class, TransactionPolicy::class);
+        Gate::policy(Payout::class, PayoutPolicy::class);
+        Gate::policy(VendeurCompteBancaire::class, CompteBancairePolicy::class);
+        Gate::policy(SousCommande::class, SousCommandePolicy::class);
 
         // Partage des compteurs Panier (non vus header vs total sidebar),
         // Favoris (non vus header vs total sidebar) et annonces de l'utilisateur connecté.
@@ -122,9 +140,15 @@ class AppServiceProvider extends ServiceProvider
             'admin.signalements',
             'admin.annonces',
             'admin.journal',
+            'admin.portefeuille',
+            'admin.transactions',
+            'admin.retraits',
+            'admin.litiges',
         ], function ($view) {
             $adminPendingKycCount = 0;
             $adminOpenSignalementsCount = 0;
+            $adminPendingPayoutsCount = 0;
+            $adminOpenLitigesCount = 0;
             $adminTotalAnnoncesCount = 0;
             $adminSidebarCategories = collect();
             $adminHeaderAlerts = collect();
@@ -132,6 +156,8 @@ class AppServiceProvider extends ServiceProvider
             try {
                 $adminPendingKycCount = (int) Verification::pending()->count();
                 $adminOpenSignalementsCount = (int) Signalement::where('statut', 'en_attente')->count();
+                $adminPendingPayoutsCount = (int) Payout::whereIn('statut', ['demande', 'approuve'])->count();
+                $adminOpenLitigesCount = (int) Litige::where('statut', 'ouvert')->count();
                 $adminTotalAnnoncesCount = (int) Annonce::count();
                 $adminSidebarCategories = Annonce::selectRaw('categorie, COUNT(*) as total')
                     ->groupBy('categorie')
@@ -170,6 +196,8 @@ class AppServiceProvider extends ServiceProvider
             $view->with([
                 'adminPendingKycCount' => $adminPendingKycCount,
                 'adminOpenSignalementsCount' => $adminOpenSignalementsCount,
+                'adminPendingPayoutsCount' => $adminPendingPayoutsCount,
+                'adminOpenLitigesCount' => $adminOpenLitigesCount,
                 'adminTotalAnnoncesCount' => $adminTotalAnnoncesCount,
                 'adminSidebarCategories' => $adminSidebarCategories,
                 'adminHeaderAlerts' => $adminHeaderAlerts,
@@ -208,6 +236,10 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('listings-write', function (Request $request) {
             return Limit::perMinute(10)->by($request->user()?->id ?: $request->ip());
+        });
+
+        RateLimiter::for('delivery-code', function (Request $request) {
+            return Limit::perMinute(8)->by($request->ip());
         });
     }
 }

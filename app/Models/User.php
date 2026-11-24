@@ -28,6 +28,10 @@ class User extends Authenticatable
         'photo',
         'profil',
         'langue',
+        /** @deprecated Utiliser exclusivement $user->wallet via LedgerService */
+        'solde_en_attente',
+        /** @deprecated Utiliser exclusivement $user->wallet via LedgerService */
+        'solde_disponible',
         'password',
         'email_verified_at',
     ];
@@ -52,6 +56,8 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'solde_en_attente' => 'decimal:2',
+            'solde_disponible' => 'decimal:2',
         ];
     }
 
@@ -125,6 +131,62 @@ class User extends Authenticatable
     public function verifications()
     {
         return $this->hasMany(Verification::class);
+    }
+
+    /**
+     * Portefeuille du vendeur / utilisateur.
+     */
+    public function wallet()
+    {
+        return $this->hasOne(Wallet::class, 'user_id');
+    }
+
+    /**
+     * Comptes bancaires (RIB chiffrés) enregistrés par le vendeur.
+     */
+    public function comptesBancaires()
+    {
+        return $this->hasMany(VendeurCompteBancaire::class, 'user_id');
+    }
+
+    /**
+     * Écritures du journal financier liées à l'utilisateur.
+     */
+    public function transactions()
+    {
+        return $this->hasMany(Transaction::class, 'user_id');
+    }
+
+    /**
+     * Commandes passées par le client.
+     */
+    public function commandes()
+    {
+        return $this->hasMany(Commande::class, 'client_id');
+    }
+
+    /**
+     * Sous-commandes reçues en tant que vendeur.
+     */
+    public function sousCommandesVendeur()
+    {
+        return $this->hasMany(SousCommande::class, 'vendeur_id');
+    }
+
+    /**
+     * Demandes de remboursements du client.
+     */
+    public function remboursements()
+    {
+        return $this->hasMany(Remboursement::class, 'user_id');
+    }
+
+    /**
+     * Retraits bancaires effectués en tant que vendeur.
+     */
+    public function payouts()
+    {
+        return $this->hasMany(Payout::class, 'user_id');
     }
 
     /**

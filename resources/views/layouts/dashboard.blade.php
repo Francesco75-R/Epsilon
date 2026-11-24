@@ -409,16 +409,19 @@
             -webkit-backdrop-filter: blur(18px) saturate(165%);
             border-color: rgba(10, 17, 40, 0.11) !important;
         }
-        html.light :is(.client-glass-sidebar, .client-glass-header, .client-glass-panel, .client-glass-modal, .client-modal-glass-scope) :is(.text-emerald-300, .text-emerald-400) {
+        html.light :is(.client-glass-sidebar, .client-glass-header, .client-glass-panel, .client-glass-modal, .client-modal-glass-scope) :is(.text-emerald-200, .text-emerald-300, .text-emerald-400) {
             color: #065f46 !important;
         }
-        html.light :is(.client-glass-sidebar, .client-glass-header, .client-glass-panel, .client-glass-modal, .client-modal-glass-scope) :is(.text-blue-300, .text-blue-400) {
+        html.light :is(.client-glass-sidebar, .client-glass-header, .client-glass-panel, .client-glass-modal, .client-modal-glass-scope) :is(.text-blue-200, .text-blue-300, .text-blue-400) {
             color: #1e40af !important;
         }
-        html.light :is(.client-glass-sidebar, .client-glass-header, .client-glass-panel, .client-glass-modal, .client-modal-glass-scope) :is(.text-amber-300, .text-amber-400) {
+        html.light :is(.client-glass-sidebar, .client-glass-header, .client-glass-panel, .client-glass-modal, .client-modal-glass-scope) :is(.text-amber-200, .text-amber-300, .text-amber-400) {
             color: #92400e !important;
         }
-        html.light :is(.client-glass-sidebar, .client-glass-header, .client-glass-panel, .client-glass-modal, .client-modal-glass-scope) :is(.text-rose-300, .text-rose-400, .text-red-400) {
+        html.light :is(.client-glass-sidebar, .client-glass-header, .client-glass-panel, .client-glass-modal, .client-modal-glass-scope) :is(.text-purple-200, .text-purple-300, .text-purple-400) {
+            color: #6b21a8 !important;
+        }
+        html.light :is(.client-glass-sidebar, .client-glass-header, .client-glass-panel, .client-glass-modal, .client-modal-glass-scope) :is(.text-rose-200, .text-rose-300, .text-rose-400, .text-red-400) {
             color: #9f1239 !important;
         }
         html.light :is(.client-glass-sidebar, .client-glass-header, .client-glass-panel, .client-glass-modal) .hover\:text-emerald-400:hover {

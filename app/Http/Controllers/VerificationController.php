@@ -31,6 +31,20 @@ class VerificationController extends Controller
      */
     public function store(Request $request)
     {
+        /** @var User $user */
+        $user = Auth::user();
+        $user->syncVerificationStatus();
+
+        if (($user->profil ?? 'client') === 'vendeur' || Verification::where('user_id', $user->id)->approved()->exists()) {
+            return redirect()->route('verification.create')
+                ->with('info', __('Votre compte possède déjà le statut Vendeur vérifié.'));
+        }
+
+        if (Verification::where('user_id', $user->id)->pending()->exists()) {
+            return redirect()->route('verification.create')
+                ->with('error', __('Vous avez déjà soumis une demande de vérification vendeur. Une seule demande peut être envoyée pendant l\'examen par l\'administration.'));
+        }
+
         $request->validate([
             'photo' => 'required|image|mimes:jpeg,png,jpg,webp|max:10240',
             'carte' => 'required|image|mimes:jpeg,png,jpg,webp|max:10240',
@@ -44,9 +58,6 @@ class VerificationController extends Controller
             'carte.mimes'    => 'Format de la carte d\'identité non autorisé (PDF strictement interdit). Utilisez uniquement JPG, JPEG, PNG ou WEBP.',
             'carte.max'      => 'La taille de la photo de la carte d\'identité ne doit pas dépasser 10 Mo.',
         ]);
-
-        /** @var User $user */
-        $user = Auth::user();
 
         try {
             // 1. Sauvegarde du selfie dans public/photo

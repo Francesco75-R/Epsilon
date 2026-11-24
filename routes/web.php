@@ -11,6 +11,10 @@ use App\Http\Controllers\AnnonceController;
 use App\Http\Controllers\FavoriController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\PanierController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\LivraisonController;
+use App\Http\Controllers\RemboursementController;
+use App\Http\Controllers\VendeurWalletController;
 use App\Http\Controllers\SignalementController;
 use App\Http\Controllers\VerificationController;
 use App\Http\Controllers\ForgotPasswordController;
@@ -140,6 +144,7 @@ Route::middleware('auth')->group(function () {
 
     // Gestion du Panier (Dashboard & Ajouts dynamiques)
     Route::get('/dashboard/panier', [PanierController::class, 'index'])->name('panier.index');
+    Route::get('/panier', [PanierController::class, 'index'])->name('panier.alias');
     Route::post('/panier/ajouter', [PanierController::class, 'store'])->middleware('throttle:listings-write')->name('panier.store');
     Route::patch('/panier/{id}', [PanierController::class, 'update'])->middleware('throttle:listings-write')->name('panier.update');
     Route::delete('/panier/{id}', [PanierController::class, 'destroy'])->middleware('throttle:listings-write')->name('panier.destroy');
@@ -164,7 +169,29 @@ Route::middleware('auth')->group(function () {
     // Vérification de compte (Mutation Client -> Vendeur)
     Route::get('/profile/verify', [VerificationController::class, 'create'])->name('verification.create');
     Route::post('/profile/verify', [VerificationController::class, 'store'])->middleware('throttle:listings-write')->name('verification.store');
+
+    // Paiement sous séquestre FedaPay Sandbox & Commandes
+    Route::post('/checkout/fedapay', [CheckoutController::class, 'checkout'])->middleware('throttle:listings-write')->name('checkout.fedapay');
+    Route::get('/checkout/sandbox/{commande}', [CheckoutController::class, 'simulateSandbox'])->whereNumber('commande')->name('checkout.sandbox.simulate');
+    Route::get('/dashboard/commandes', [CheckoutController::class, 'index'])->name('commandes.index');
+    Route::post('/dashboard/commandes/sous-commande/{id}/expedier', [LivraisonController::class, 'markInDelivery'])->whereNumber('id')->middleware('throttle:listings-write')->name('livraison.mark-shipping');
+
+    // Remboursements Client (Règle des 72h)
+    Route::get('/dashboard/remboursements', [RemboursementController::class, 'index'])->name('remboursements.index');
+    Route::post('/dashboard/remboursements', [RemboursementController::class, 'store'])->middleware('throttle:listings-write')->name('remboursements.store');
+
+    // Portefeuille Vendeur, Coordonnées Flooz/TMoney/Banque & Retraits FedaPay Payout
+    Route::get('/dashboard/portefeuille', [VendeurWalletController::class, 'index'])->name('portefeuille.index');
+    Route::post('/dashboard/portefeuille/methodes', [VendeurWalletController::class, 'storeMethod'])->middleware('throttle:listings-write')->name('portefeuille.methods.store');
+    Route::post('/dashboard/portefeuille/retirer', [VendeurWalletController::class, 'withdraw'])->middleware('throttle:listings-write')->name('portefeuille.withdraw');
 });
+
+// Callback & Webhook FedaPay + Validation publique de livraison par Code 6 chiffres / Scanner QR
+Route::match(['get', 'post'], '/checkout/fedapay/callback/{commande?}', [CheckoutController::class, 'callback'])->name('checkout.fedapay.callback');
+Route::match(['get', 'post'], '/checkout/callback/{commande?}', [CheckoutController::class, 'callback'])->name('checkout.callback');
+Route::post('/webhooks/fedapay', [CheckoutController::class, 'webhook'])->name('webhooks.fedapay');
+Route::get('/livraison/valider/{delivery_token}', [LivraisonController::class, 'show'])->name('livraison.show');
+Route::post('/livraison/valider/{delivery_token}', [LivraisonController::class, 'validateCode'])->middleware('throttle:delivery-code')->name('livraison.validate');
 
 // Fiche publique d'annonce & comptage des vues anti-spam
 Route::get('/annonces/{id}', [AnnonceController::class, 'show'])->whereNumber('id')->name('annonces.show');

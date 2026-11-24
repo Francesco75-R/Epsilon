@@ -85,7 +85,7 @@
         </div>
         @endif
 
-        @if($errors->any())
+        @if(isset($errors) && $errors->any())
         <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 shadow-sm">
             <div class="flex items-center gap-2 font-extrabold text-sm mb-1.5 text-red-900">
                 <span class="material-symbols-outlined text-[20px] text-red-600">error</span>
@@ -170,8 +170,46 @@
         </div>
         @endif
 
+        @php
+            $hasPendingOrApprovedKyc = ($user->profil ?? 'client') === 'vendeur'
+                || ($latestVerification && ($latestVerification->isPendingStatus() || $latestVerification->isVerifiedStatus()));
+        @endphp
+
+        @if($hasPendingOrApprovedKyc)
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8 text-center space-y-4" id="kyc-single-submission-lock">
+            @if(($user->profil ?? 'client') === 'vendeur' || ($latestVerification && $latestVerification->isVerifiedStatus()))
+                <div class="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+                    <span class="material-symbols-outlined text-[34px]">verified</span>
+                </div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">{{ __('Votre profil Vendeur est déjà actif') }}</h2>
+                <p class="text-xs sm:text-sm text-slate-600 max-w-lg mx-auto leading-relaxed">
+                    {{ __('Votre identité a été vérifiée et validée par l\'administration Epsilon. Vous pouvez publier vos annonces et configurer vos coordonnées de paiement.') }}
+                </p>
+                <div class="pt-2">
+                    <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md transition-all">
+                        <span class="material-symbols-outlined text-[18px]">dashboard</span>
+                        <span>{{ __('Accéder à mon espace Vendeur') }}</span>
+                    </a>
+                </div>
+            @else
+                <div class="w-16 h-16 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
+                    <span class="material-symbols-outlined text-[34px]">lock_clock</span>
+                </div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">{{ __('Demande déjà envoyée • Examen en cours') }}</h2>
+                <p class="text-xs sm:text-sm text-slate-600 max-w-lg mx-auto leading-relaxed">
+                    {{ __('Vous avez déjà transmis votre demande de vérification d\'identité. L\'envoi est limité à une seule fois pendant l\'étude de votre dossier par l\'administration.') }}
+                </p>
+                <div class="pt-2">
+                    <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md transition-all">
+                        <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                        <span>{{ __('Retourner au tableau de bord') }}</span>
+                    </a>
+                </div>
+            @endif
+        </div>
+        @else
         <!-- Formulaire de téléversement des justificatifs -->
-        <form action="{{ route('verification.store') }}" method="POST" enctype="multipart/form-data" class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8 space-y-8" id="verification-form">
+        <form action="{{ route('verification.store') }}" method="POST" enctype="multipart/form-data" class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8 space-y-8" id="verification-form" onsubmit="const btn = this.querySelector('button[type=submit]'); if(btn){ btn.disabled = true; }">
             @csrf
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -271,6 +309,7 @@
                 </div>
             </div>
         </form>
+        @endif
     </main>
 
     <script>

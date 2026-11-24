@@ -122,7 +122,7 @@
                 <span id="sidebar-unread-messages-count" class="{{ $unreadMsgCount > 0 ? 'bg-emerald-500 text-white shadow-[0_0_10px_rgba(16,185,129,0.5)]' : 'client-glass-subtle client-text-muted' }} text-[11px] font-bold px-2 py-0.5 rounded-full flex-shrink-0">{{ $unreadMsgCount }}</span>
             </a>
 
-            <!-- Liens permanents Mon panier, Mes favoris & Mes signalements -->
+            <!-- Liens permanents Mon panier, Commandes, Remboursements, Portefeuille Vendeur, Mes favoris & Mes signalements -->
             <a href="{{ route('panier.index') }}" id="nav-link-panier" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition-all min-w-0 {{ $activeSection === 'panier' ? 'client-nav-active font-semibold' : 'client-nav-link font-medium' }}">
                 <div class="flex items-center gap-3 min-w-0">
                     <span class="material-symbols-outlined text-[20px] flex-shrink-0">shopping_cart</span>
@@ -130,6 +130,29 @@
                 </div>
                 <span class="client-glass-subtle text-[11px] font-bold px-2 py-0.5 rounded-full flex-shrink-0" id="sidebar-cart-total-count">{{ $cartBadgeTotal }}</span>
             </a>
+
+            <a href="{{ route('commandes.index') }}" id="nav-link-commandes" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition-all min-w-0 {{ $activeSection === 'commandes' ? 'client-nav-active font-semibold' : 'client-nav-link font-medium' }}">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="material-symbols-outlined text-[20px] flex-shrink-0">receipt_long</span>
+                    <span class="truncate">{{ __('Mes commandes') }}</span>
+                </div>
+            </a>
+
+            <a href="{{ route('remboursements.index') }}" id="nav-link-remboursements" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition-all min-w-0 {{ $activeSection === 'remboursements' ? 'client-nav-active font-semibold' : 'client-nav-link font-medium' }}">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="material-symbols-outlined text-[20px] flex-shrink-0">currency_exchange</span>
+                    <span class="truncate">{{ __('Remboursements') }}</span>
+                </div>
+            </a>
+
+            @if(($user->profil ?? 'client') === 'vendeur')
+            <a href="{{ route('portefeuille.index') }}" id="nav-link-portefeuille" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition-all min-w-0 {{ $activeSection === 'portefeuille' ? 'client-nav-active font-semibold' : 'client-nav-link font-medium' }}">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="material-symbols-outlined text-[20px] flex-shrink-0">account_balance_wallet</span>
+                    <span class="truncate">{{ __('Portefeuille Vendeur') }}</span>
+                </div>
+            </a>
+            @endif
 
             <a href="{{ route('favoris.index') }}" id="nav-link-favoris" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition-all min-w-0 {{ $activeSection === 'favoris' ? 'client-nav-active font-semibold' : 'client-nav-link font-medium' }}">
                 <div class="flex items-center gap-3 min-w-0">

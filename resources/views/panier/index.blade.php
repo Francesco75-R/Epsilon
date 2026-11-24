@@ -175,8 +175,27 @@
             </div>
 
             <div class="space-y-2.5 pt-2">
-                <a href="{{ route('home') }}" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2">
-                    <span class="material-symbols-outlined text-[19px]">explore</span>
+                <form action="{{ route('checkout.fedapay') }}" method="POST" id="form-checkout-fedapay" onsubmit="const b = document.getElementById('btn-pay-fedapay'); if(b){ b.disabled = true; }">
+                    @csrf
+                    <input type="hidden" name="checkout_token" value="{{ bin2hex(random_bytes(12)) }}">
+                    <button type="submit" id="btn-pay-fedapay" class="btn-primary w-full py-3.5 px-4 rounded-xl bg-[#047857] hover:bg-[#059669] text-white font-semibold text-sm shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer" style="box-shadow: 0 4px 16px rgba(16, 185, 129, 0.30);">
+                        <span class="material-symbols-outlined text-[20px]">verified_user</span>
+                        <span>{{ __('Procéder au paiement sécurisé') }}</span>
+                    </button>
+                </form>
+
+                <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200/80 text-[11px] text-emerald-900 leading-relaxed flex items-start gap-2">
+                    <span class="material-symbols-outlined text-[16px] text-emerald-600 flex-shrink-0 mt-0.5">lock</span>
+                    <span>{{ __('Paiement protégé sous séquestre : le vendeur n\'est payé qu\'après validation de votre code ou QR Code à la livraison.') }}</span>
+                </div>
+
+                <a href="{{ route('commandes.index') }}" class="w-full py-2.5 px-4 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs transition-all flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-[17px]">receipt_long</span>
+                    <span>{{ __('Voir mes commandes & codes QR') }}</span>
+                </a>
+
+                <a href="{{ route('home') }}" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition-all flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]">explore</span>
                     <span>{{ __('Poursuivre mes achats') }}</span>
                 </a>
                 <button type="button" onclick="clearWholeCart()" class="w-full py-2.5 px-4 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer">

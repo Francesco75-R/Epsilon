@@ -75,6 +75,14 @@ class Annonce extends Model
     }
 
     /**
+     * Lignes de commandes associées à cette annonce.
+     */
+    public function commandeItems()
+    {
+        return $this->hasMany(CommandeItem::class, 'annonce_id');
+    }
+
+    /**
      * Formate la date de publication au format relatif personnalisé en français :
      * "Il y a 1 heure", "Il y a 2 j" (au lieu de 48h ou 369j), "Il y a 1 an", "Il y a 1 an 8 mois".
      */
