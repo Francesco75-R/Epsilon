@@ -1,255 +1,212 @@
 @extends('layouts.dashboard', ['activeSection' => 'portefeuille'])
 
-@section('title', __('Portefeuille Vendeur & Retraits FedaPay') . ' - Epsilon Marketplace')
+@section('title', __('Portefeuille Vendeur') . ' - Epsilon Marketplace')
 
 @section('content')
 <div class="space-y-6">
+    @if(session('warning'))
+    <div class="client-glass-panel rounded-2xl p-4 border-l-4 border-amber-500 flex items-start gap-3">
+        <span class="material-symbols-outlined text-amber-500 text-[22px] mt-0.5">warning</span>
+        <p class="text-xs sm:text-sm font-semibold client-text-main">{{ session('warning') }}</p>
+    </div>
+    @endif
+
     <!-- En-tête -->
-    <div class="client-glass-panel rounded-[22px] p-5 sm:p-6 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0">
-                <span class="material-symbols-outlined text-[24px]">account_balance_wallet</span>
-            </div>
-            <div>
-                <h1 class="text-xl sm:text-2xl font-extrabold client-text-main tracking-tight">
-                    {{ __('Portefeuille Vendeur & Retraits FedaPay') }}
-                </h1>
-                <p class="text-xs client-text-muted mt-0.5">
-                    {{ __('Suivez vos fonds sous séquestre, configurez vos comptes Flooz / TMoney / Banque et retirez votre solde disponible.') }}
-                </p>
-            </div>
+    <div class="client-glass-panel rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-extrabold client-text-main tracking-tight">{{ __('Portefeuille & Virements Bancaires') }}</h1>
+            <p class="text-xs sm:text-sm client-text-sub mt-1">
+                {{ __('Gérez vos soldes sous séquestre Stripe, enregistrez votre RIB bancaire chiffré et suivez vos demandes de virement.') }}
+            </p>
         </div>
-        <a href="{{ route('commandes.index') }}" class="px-4 py-2.5 rounded-xl client-glass-subtle client-text-main hover:text-emerald-400 text-xs font-bold inline-flex items-center gap-1.5 transition">
-            <span class="material-symbols-outlined text-[17px]">local_shipping</span>
-            <span>{{ __('Voir mes ventes à livrer') }}</span>
+        <a href="{{ route('portefeuille.journal') }}" class="px-4 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow transition">
+            <span class="material-symbols-outlined text-[18px]">menu_book</span>
+            <span>{{ __('Journal du portefeuille') }}</span>
         </a>
     </div>
 
-    <!-- 2 Cartes KPI Soldes Vendeur -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div class="client-glass-panel rounded-[22px] p-6 shadow-xl border border-amber-500/30 flex items-center justify-between">
-            <div class="space-y-1">
-                <span class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-[17px]">lock_clock</span>
-                    <span>{{ __('Solde en attente (Séquestre)') }}</span>
-                </span>
-                <div class="text-3xl font-black client-text-main" id="wallet-pending-balance">
-                    {{ number_format((float) $user->solde_en_attente, 0, ',', ' ') }} <span class="text-sm font-bold text-amber-400">FCFA</span>
-                </div>
-                <p class="text-[11px] client-text-muted">
-                    {{ __('Débloqué automatiquement dès validation du code à 6 chiffres ou scan du QR Code à la livraison.') }}
-                </p>
+    <!-- 3 Compartiments Portefeuille -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="client-glass-panel rounded-2xl p-5 shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wider client-text-muted">{{ __('Sous séquestre') }}</div>
+            <div id="wallet-sequestre" class="text-2xl font-black text-amber-700 dark:text-amber-300 mt-1">
+                {{ number_format((int) $wallet->solde_sequestre, 0, ',', ' ') }} FCFA
             </div>
-            <div class="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-300 flex items-center justify-center flex-shrink-0">
-                <span class="material-symbols-outlined text-[26px]">hourglass_top</span>
-            </div>
+            <p class="text-[11px] client-text-sub mt-1">{{ __('Libéré dès validation du code client à la livraison.') }}</p>
         </div>
 
-        <div class="client-glass-panel rounded-[22px] p-6 shadow-xl border border-emerald-500/35 flex items-center justify-between">
-            <div class="space-y-1">
-                <span class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-[17px]">verified</span>
-                    <span>{{ __('Solde disponible (Retirable)') }}</span>
-                </span>
-                <div class="text-3xl font-black text-emerald-400" id="wallet-available-balance">
-                    {{ number_format((float) $user->solde_disponible, 0, ',', ' ') }} <span class="text-sm font-bold">FCFA</span>
-                </div>
-                <p class="text-[11px] client-text-muted">
-                    {{ __('Disponible immédiatement pour un retrait vers Moov (Flooz), Mixx by Yas (TMoney) ou Banque.') }}
-                </p>
+        <div class="client-glass-panel rounded-2xl p-5 shadow-sm border-emerald-500/30">
+            <div class="text-xs font-bold uppercase tracking-wider client-text-muted">{{ __('Disponible au virement') }}</div>
+            <div id="wallet-disponible" class="text-2xl font-black text-emerald-700 dark:text-emerald-300 mt-1">
+                {{ number_format((int) $wallet->solde_disponible, 0, ',', ' ') }} FCFA
             </div>
-            <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0">
-                <span class="material-symbols-outlined text-[26px]">payments</span>
+            <p class="text-[11px] client-text-sub mt-1">{{ __('Seuil minimum de retrait : :min FCFA.', ['min' => number_format($retraitMinimum, 0, ',', ' ')]) }}</p>
+        </div>
+
+        <div class="client-glass-panel rounded-2xl p-5 shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wider client-text-muted">{{ __('Retrait en cours') }}</div>
+            <div id="wallet-retrait" class="text-2xl font-black text-sky-700 dark:text-sky-300 mt-1">
+                {{ number_format((int) $wallet->solde_retrait_en_cours, 0, ',', ' ') }} FCFA
             </div>
+            <p class="text-[11px] client-text-sub mt-1">{{ __('Virements en attente d\'approbation ou d\'exécution admin.') }}</p>
         </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Formulaire A : Coordonnées de paiement Vendeur -->
-        <div class="lg:col-span-6 client-glass-panel rounded-[22px] p-5 sm:p-6 shadow-xl space-y-5">
-            <h2 class="text-base font-extrabold client-text-main border-b client-border-divider pb-3 flex items-center gap-2">
-                <span class="material-symbols-outlined text-emerald-400 text-[20px]">contact_phone</span>
-                <span>{{ __('Coordonnées de réception Vendeur') }}</span>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Comptes Bancaires (RIB Chiffré, Masqué à l'écran) -->
+        <div class="lg:col-span-6 client-glass-panel rounded-2xl p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base font-extrabold client-text-main flex items-center gap-2">
+                    <span class="material-symbols-outlined text-emerald-500 text-[20px]">account_balance</span>
+                    <span>{{ __('Mes comptes bancaires (RIB)') }}</span>
+                </h2>
+                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30">
+                    {{ __('Chiffrement AES') }}
+                </span>
+            </div>
+
+            @if($hasPendingPayout)
+                <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-xs font-semibold text-amber-800 dark:text-amber-200">
+                    {{ __('Modification et suppression des RIB verrouillées pendant le traitement de votre demande de virement en cours.') }}
+                </div>
+            @endif
+
+            <div class="space-y-2.5">
+                @forelse($comptes as $compte)
+                    <div class="client-glass-subtle rounded-xl p-3.5 space-y-2.5" data-rib-id="{{ $compte->id }}">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <div class="text-xs font-extrabold client-text-main">{{ $compte->nom_banque }} • {{ $compte->pays }}</div>
+                                <div class="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-300 mt-0.5">{{ $compte->maskedRib() }}</div>
+                                <div class="text-[11px] client-text-muted">{{ __('Titulaire : :name', ['name' => $compte->titulaire]) }}</div>
+                            </div>
+
+                            @if(!$hasPendingPayout)
+                            <form action="{{ route('portefeuille.rib.destroy', $compte) }}" method="POST" onsubmit="return confirm('{{ __('Supprimer ce compte bancaire ?') }}')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="px-2.5 py-1 rounded-lg bg-rose-600/15 hover:bg-rose-600 hover:text-white text-rose-700 dark:text-rose-300 text-[11px] font-bold cursor-pointer transition">
+                                    {{ __('Supprimer') }}
+                                </button>
+                            </form>
+                            @endif
+                        </div>
+
+                        @if(!$hasPendingPayout)
+                        <details class="text-xs">
+                            <summary class="cursor-pointer font-bold text-sky-700 dark:text-sky-300 hover:underline select-none">
+                                {{ __('Modifier ce RIB') }}
+                            </summary>
+                            <form action="{{ route('portefeuille.rib.update', $compte) }}" method="POST" class="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                @csrf
+                                @method('PUT')
+                                <input type="text" name="titulaire" value="{{ $compte->titulaire }}" required placeholder="{{ __('Titulaire') }}" class="client-glass-input rounded-lg px-3 py-1.5 text-xs" />
+                                <input type="text" name="nom_banque" value="{{ $compte->nom_banque }}" required placeholder="{{ __('Banque') }}" class="client-glass-input rounded-lg px-3 py-1.5 text-xs" />
+                                <input type="text" name="rib" required placeholder="{{ __('Nouveau RIB / IBAN complet') }}" class="client-glass-input rounded-lg px-3 py-1.5 text-xs font-mono sm:col-span-2" />
+                                <input type="text" name="pays" value="{{ $compte->pays }}" required placeholder="{{ __('Pays') }}" class="client-glass-input rounded-lg px-3 py-1.5 text-xs" />
+                                <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#047857] hover:bg-[#065f46] text-white text-xs font-bold cursor-pointer">
+                                    {{ __('Enregistrer') }}
+                                </button>
+                            </form>
+                        </details>
+                        @endif
+                    </div>
+                @empty
+                    <p class="text-xs client-text-muted py-3">{{ __('Aucun compte bancaire enregistré.') }}</p>
+                @endforelse
+            </div>
+
+            <form action="{{ route('portefeuille.rib.store') }}" method="POST" id="form-add-rib" class="pt-3 border-t client-border-divider space-y-3">
+                @csrf
+                <h3 class="text-xs font-extrabold uppercase tracking-wider client-text-sub">{{ __('Ajouter un compte bancaire') }}</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input type="text" name="titulaire" required placeholder="{{ __('Nom du titulaire du compte') }}" class="client-glass-input rounded-xl px-3.5 py-2 text-xs outline-none focus:border-emerald-400" />
+                    <input type="text" name="nom_banque" required placeholder="{{ __('Nom de la banque (ex : Ecobank, Orabank...)') }}" class="client-glass-input rounded-xl px-3.5 py-2 text-xs outline-none focus:border-emerald-400" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <input type="text" name="rib" required minlength="8" placeholder="{{ __('RIB / IBAN complet') }}" class="sm:col-span-2 client-glass-input rounded-xl px-3.5 py-2 text-xs font-mono outline-none focus:border-emerald-400" />
+                    <input type="text" name="pays" value="Togo" required placeholder="{{ __('Pays') }}" class="client-glass-input rounded-xl px-3.5 py-2 text-xs outline-none focus:border-emerald-400" />
+                </div>
+                <button type="submit" id="btn-save-rib" class="w-full py-2.5 px-4 rounded-xl client-glass-subtle client-text-main hover:border-emerald-500/40 font-bold text-xs cursor-pointer transition">
+                    {{ __('Enregistrer le RIB bancaire') }}
+                </button>
+            </form>
+        </div>
+
+        <!-- Demande de Virement Bancaire -->
+        <div class="lg:col-span-6 client-glass-panel rounded-2xl p-5 shadow-sm space-y-4">
+            <h2 class="text-base font-extrabold client-text-main flex items-center gap-2">
+                <span class="material-symbols-outlined text-sky-500 text-[20px]">payments</span>
+                <span>{{ __('Demander un virement bancaire') }}</span>
             </h2>
 
-            <form action="{{ route('portefeuille.methods.store') }}" method="POST" class="space-y-4" id="payout-method-form">
+            <form action="{{ route('portefeuille.withdraw') }}" method="POST" id="form-withdraw-bank" class="space-y-4">
                 @csrf
-
                 <div>
-                    <label for="method-type-select" class="block text-xs font-bold uppercase tracking-wider client-text-muted mb-1.5">
-                        {{ __('Mode de réception') }} <span class="text-rose-400">*</span>
-                    </label>
-                    <select id="method-type-select" name="type" onchange="toggleMethodFields(this.value)" required class="client-glass-input w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm outline-none focus:border-emerald-400">
-                        <option value="tmoney" {{ old('type', 'tmoney') === 'tmoney' ? 'selected' : '' }}>{{ __('Togocel (Mixx by Yas / TMoney)') }}</option>
-                        <option value="flooz" {{ old('type') === 'flooz' ? 'selected' : '' }}>{{ __('Moov Money (Flooz)') }}</option>
-                        <option value="banque" {{ old('type') === 'banque' ? 'selected' : '' }}>{{ __('Virement Bancaire (RIB / IBAN)') }}</option>
+                    <label for="withdraw-rib-id" class="block text-xs font-bold client-text-sub mb-1.5">{{ __('Compte bancaire destinataire') }}</label>
+                    <select name="compte_bancaire_id" id="withdraw-rib-id" required class="client-glass-input w-full rounded-xl px-3.5 py-2.5 text-xs outline-none focus:border-emerald-400">
+                        <option value="">{{ __('-- Choisir un compte bancaire --') }}</option>
+                        @foreach($comptes as $compte)
+                            <option value="{{ $compte->id }}">{{ $compte->nom_banque }} ({{ $compte->maskedRib() }})</option>
+                        @endforeach
                     </select>
                 </div>
 
                 <div>
-                    <label for="method-holder-input" class="block text-xs font-bold uppercase tracking-wider client-text-muted mb-1.5">
-                        {{ __('Nom complet du titulaire') }} <span class="text-rose-400">*</span>
+                    <label for="withdraw-amount" class="block text-xs font-bold client-text-sub mb-1.5">
+                        {{ __('Montant à virer (FCFA • minimum :min)', ['min' => number_format($retraitMinimum, 0, ',', ' ')]) }}
                     </label>
-                    <input type="text"
-                           id="method-holder-input"
-                           name="nom_titulaire"
-                           value="{{ old('nom_titulaire', trim($user->prenom . ' ' . $user->nom)) }}"
-                           required
-                           class="client-glass-input w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm outline-none focus:border-emerald-400" />
+                    <input type="number" name="montant" id="withdraw-amount" min="{{ $retraitMinimum }}" step="1" required
+                           value="{{ max($retraitMinimum, (int) $wallet->solde_disponible) }}"
+                           class="client-glass-input w-full rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none focus:border-emerald-400" />
                 </div>
 
-                <div id="field-phone-wrapper">
-                    <label for="method-phone-input" class="block text-xs font-bold uppercase tracking-wider client-text-muted mb-1.5">
-                        {{ __('Numéro Mobile Money Togo (+228...)') }} <span class="text-rose-400">*</span>
-                    </label>
-                    <input type="text"
-                           id="method-phone-input"
-                           name="numero_telephone"
-                           value="{{ old('numero_telephone', $user->telephone && str_starts_with((string) $user->telephone, '+228') ? $user->telephone : '+228') }}"
-                           placeholder="+22890123456"
-                           class="client-glass-input w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm outline-none focus:border-emerald-400" />
-                </div>
-
-                <div id="field-iban-wrapper" class="hidden">
-                    <label for="method-iban-input" class="block text-xs font-bold uppercase tracking-wider client-text-muted mb-1.5">
-                        {{ __('RIB / IBAN Bancaire') }} <span class="text-rose-400">*</span>
-                    </label>
-                    <input type="text"
-                           id="method-iban-input"
-                           name="rib_iban"
-                           value="{{ old('rib_iban') }}"
-                           placeholder="TG53..."
-                           class="client-glass-input w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-mono outline-none focus:border-emerald-400" />
-                </div>
-
-                <button type="submit" id="btn-save-payout-method" class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs sm:text-sm shadow transition cursor-pointer">
-                    {{ __('Enregistrer mes coordonnées de paiement') }}
+                <button type="submit" id="btn-request-withdraw"
+                        class="w-full py-3 px-4 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white font-bold text-sm shadow transition cursor-pointer flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-[19px]">send</span>
+                    <span>{{ __('Soumettre la demande de virement') }}</span>
                 </button>
             </form>
 
-            @if($payoutMethods->isNotEmpty())
-                <div class="pt-3 border-t client-border-divider space-y-2">
-                    <span class="text-[11px] font-bold uppercase tracking-wider client-text-muted block">{{ __('Comptes enregistrés') }}</span>
-                    @foreach($payoutMethods as $pm)
-                        <div class="p-3 rounded-xl client-glass-subtle flex items-center justify-between text-xs">
-                            <div>
-                                <span class="font-extrabold client-text-main">{{ $pm->typeLabel() }}</span>
-                                <span class="client-text-muted">• {{ $pm->nom_titulaire }}</span>
-                                <div class="text-[11px] text-emerald-400 font-mono">
-                                    {{ $pm->numero_telephone ?? $pm->rib_iban }}
-                                </div>
-                            </div>
-                            @if($pm->is_default)
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                                    {{ __('Par défaut') }}
-                                </span>
-                            @endif
+            <!-- Historique Virements -->
+            <div class="pt-4 border-t client-border-divider space-y-2.5">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider client-text-sub">{{ __('Suivi de mes virements') }}</h3>
+                @forelse($payouts as $p)
+                    @php
+                        $pBadge = match($p->statut) {
+                            'paye' => 'text-emerald-800 dark:text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
+                            'approuve' => 'text-sky-800 dark:text-sky-300 bg-sky-500/15 border-sky-500/30',
+                            'rejete' => 'text-rose-800 dark:text-rose-300 bg-rose-500/15 border-rose-500/30',
+                            default => 'text-amber-800 dark:text-amber-300 bg-amber-500/15 border-amber-500/30',
+                        };
+                    @endphp
+                    <div class="client-glass-subtle rounded-xl p-3 space-y-1" data-payout-id="{{ $p->id }}">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold client-text-main">
+                                #{{ $p->id }} • {{ number_format((int) $p->montant, 0, ',', ' ') }} FCFA
+                            </span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $pBadge }}">{{ ucfirst($p->statut) }}</span>
                         </div>
-                    @endforeach
-                </div>
-            @endif
-        </div>
-
-        <!-- Formulaire B : Retirer mes fonds & Historique Payouts -->
-        <div class="lg:col-span-6 space-y-6">
-            <div class="client-glass-panel rounded-[22px] p-5 sm:p-6 shadow-xl space-y-5">
-                <h2 class="text-base font-extrabold client-text-main border-b client-border-divider pb-3 flex items-center gap-2">
-                    <span class="material-symbols-outlined text-emerald-400 text-[20px]">send_money</span>
-                    <span>{{ __('Retirer mes fonds (Payout FedaPay Sandbox)') }}</span>
-                </h2>
-
-                <form action="{{ route('portefeuille.withdraw') }}" method="POST" class="space-y-4" id="withdraw-funds-form">
-                    @csrf
-
-                    <div>
-                        <label for="withdraw-method-select" class="block text-xs font-bold uppercase tracking-wider client-text-muted mb-1.5">
-                            {{ __('Compte de réception') }} <span class="text-rose-400">*</span>
-                        </label>
-                        <select id="withdraw-method-select" name="payout_method_id" required class="client-glass-input w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm outline-none focus:border-emerald-400">
-                            @forelse($payoutMethods as $pm)
-                                <option value="{{ $pm->id }}">
-                                    {{ $pm->typeLabel() }} — {{ $pm->numero_telephone ?? $pm->rib_iban }} ({{ $pm->nom_titulaire }})
-                                </option>
-                            @empty
-                                <option value="" disabled selected>{{ __('Enregistrez d\'abord une coordonnée à gauche') }}</option>
-                            @endforelse
-                        </select>
-                    </div>
-
-                    <div>
-                        <label for="withdraw-amount-input" class="block text-xs font-bold uppercase tracking-wider client-text-muted mb-1.5">
-                            {{ __('Montant à retirer (FCFA)') }} <span class="text-rose-400">*</span>
-                        </label>
-                        <input type="number"
-                               id="withdraw-amount-input"
-                               name="montant"
-                               min="100"
-                               max="{{ max(100, (int) $user->solde_disponible) }}"
-                               step="1"
-                               value="{{ old('montant', (int) $user->solde_disponible > 0 ? (int) $user->solde_disponible : '') }}"
-                               required
-                               placeholder="ex: 25000"
-                               class="client-glass-input w-full rounded-xl px-3.5 py-2.5 text-sm font-extrabold outline-none focus:border-emerald-400" />
-                    </div>
-
-                    <button type="submit"
-                            id="btn-withdraw-funds"
-                            {{ $payoutMethods->isEmpty() || (float) $user->solde_disponible < 100 ? 'disabled' : '' }}
-                            class="w-full py-3.5 px-4 rounded-xl bg-[#047857] hover:bg-[#059669] disabled:opacity-50 text-white font-extrabold text-xs sm:text-sm shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
-                        <span class="material-symbols-outlined text-[19px]">account_balance_wallet</span>
-                        <span>{{ __('Retirer mes fonds') }}</span>
-                    </button>
-                </form>
-            </div>
-
-            <!-- Historique des retraits -->
-            <div class="client-glass-panel rounded-[22px] p-5 sm:p-6 shadow-xl space-y-4">
-                <h2 class="text-base font-extrabold client-text-main border-b client-border-divider pb-3">
-                    {{ __('Historique de mes retraits') }} ({{ $payouts->count() }})
-                </h2>
-
-                @if($payouts->isEmpty())
-                    <p class="text-xs client-text-muted py-4 text-center">{{ __('Aucun retrait effectué pour le moment.') }}</p>
-                @else
-                    <div class="space-y-2.5">
-                        @foreach($payouts as $po)
-                            <div class="p-3.5 rounded-xl client-glass-subtle flex items-center justify-between text-xs">
-                                <div>
-                                    <span class="font-extrabold client-text-main">{{ number_format((float) $po->montant, 0, ',', ' ') }} FCFA</span>
-                                    <span class="client-text-muted">• {{ $po->payoutMethod?->typeLabel() }}</span>
-                                    <div class="text-[11px] client-text-muted">
-                                        {{ $po->created_at?->format('d/m/Y H:i') }} • ID: {{ $po->fedapay_payout_id ?? $po->payout_reference }}
-                                    </div>
-                                </div>
-                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                                    {{ __($po->statut) }}
-                                </span>
+                        <div class="text-[11px] client-text-muted flex flex-wrap items-center justify-between gap-2">
+                            <span>RIB : {{ $p->maskedRibSnapshot() }}</span>
+                            <span>{{ $p->created_at?->format('d/m/Y H:i') }}</span>
+                        </div>
+                        @if($p->reference_virement)
+                            <div class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                                {{ __('Réf. virement : :ref', ['ref' => $p->reference_virement]) }}
                             </div>
-                        @endforeach
+                        @endif
+                        @if($p->motif_rejet)
+                            <div class="text-[11px] font-bold text-rose-700 dark:text-rose-300">
+                                {{ __('Motif rejet : :motif', ['motif' => $p->motif_rejet]) }}
+                            </div>
+                        @endif
                     </div>
-                @endif
+                @empty
+                    <p class="text-xs client-text-muted">{{ __('Aucune demande de virement enregistrée.') }}</p>
+                @endforelse
             </div>
         </div>
     </div>
 </div>
 @endsection
-
-@push('scripts')
-<script>
-    function toggleMethodFields(type) {
-        const phoneWrap = document.getElementById('field-phone-wrapper');
-        const ibanWrap = document.getElementById('field-iban-wrapper');
-        if (type === 'banque') {
-            phoneWrap?.classList.add('hidden');
-            ibanWrap?.classList.remove('hidden');
-        } else {
-            phoneWrap?.classList.remove('hidden');
-            ibanWrap?.classList.add('hidden');
-        }
-    }
-    document.addEventListener('DOMContentLoaded', () => {
-        const sel = document.getElementById('method-type-select');
-        if (sel) toggleMethodFields(sel.value);
-    });
-</script>
-@endpush

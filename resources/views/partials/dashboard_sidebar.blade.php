@@ -145,11 +145,25 @@
                 </div>
             </a>
 
+            <a href="{{ route('transactions.index') }}" id="nav-link-transactions" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition-all min-w-0 {{ $activeSection === 'transactions' ? 'client-nav-active font-semibold' : 'client-nav-link font-medium' }}">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="material-symbols-outlined text-[20px] flex-shrink-0">payments</span>
+                    <span class="truncate">{{ __('Mes transactions') }}</span>
+                </div>
+            </a>
+
             @if(($user->profil ?? 'client') === 'vendeur')
             <a href="{{ route('portefeuille.index') }}" id="nav-link-portefeuille" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition-all min-w-0 {{ $activeSection === 'portefeuille' ? 'client-nav-active font-semibold' : 'client-nav-link font-medium' }}">
                 <div class="flex items-center gap-3 min-w-0">
                     <span class="material-symbols-outlined text-[20px] flex-shrink-0">account_balance_wallet</span>
-                    <span class="truncate">{{ __('Portefeuille Vendeur') }}</span>
+                    <span class="truncate">{{ __('Portefeuille') }}</span>
+                </div>
+            </a>
+
+            <a href="{{ route('portefeuille.journal') }}" id="nav-link-portefeuille-journal" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition-all min-w-0 {{ $activeSection === 'portefeuille_journal' ? 'client-nav-active font-semibold' : 'client-nav-link font-medium' }}">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="material-symbols-outlined text-[20px] flex-shrink-0">menu_book</span>
+                    <span class="truncate">{{ __('Journal du portefeuille') }}</span>
                 </div>
             </a>
             @endif

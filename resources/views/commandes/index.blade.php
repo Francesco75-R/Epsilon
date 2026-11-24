@@ -1,243 +1,361 @@
 @extends('layouts.dashboard', ['activeSection' => 'commandes'])
 
-@section('title', __('Mes commandes & Codes QR') . ' - Epsilon Marketplace')
+@section('title', __('Mes commandes') . ' - Epsilon Marketplace')
 
 @section('content')
 <div class="space-y-6">
-    <!-- En-tête Glassmorphism -->
-    <div class="client-glass-panel rounded-[22px] p-5 sm:p-6 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    @if(session('warning'))
+    <div class="client-glass-panel rounded-2xl p-4 border-l-4 border-amber-500 flex items-start gap-3">
+        <span class="material-symbols-outlined text-amber-500 text-[22px] mt-0.5">warning</span>
+        <p class="text-xs sm:text-sm font-semibold client-text-main">{{ session('warning') }}</p>
+    </div>
+    @endif
+
+    <!-- En-tête -->
+    <div class="client-glass-panel rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0">
-                    <span class="material-symbols-outlined text-[22px]">receipt_long</span>
-                </div>
-                <div>
-                    <h1 class="text-xl sm:text-2xl font-extrabold client-text-main tracking-tight">{{ __('Mes commandes & Séquestre FedaPay') }}</h1>
-                    <p class="text-xs client-text-muted mt-0.5">
-                        {{ __('Consultez vos achats, vos QR Codes et codes à 6 chiffres à présenter uniquement à la réception du colis.') }}
-                    </p>
-                </div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+                <h1 class="text-2xl font-extrabold client-text-main tracking-tight">{{ __('Mes commandes & livraisons') }}</h1>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-500/15 border border-emerald-500/30">
+                    {{ __('Séquestre Stripe') }}
+                </span>
             </div>
+            <p class="text-xs sm:text-sm client-text-sub mt-1">
+                {{ __('Suivez vos paiements par carte bancaire, téléchargez vos reçus PDF et retrouvez vos codes de confirmation à 6 chiffres.') }}
+            </p>
         </div>
-        <div class="flex flex-wrap items-center gap-2.5">
-            <a href="{{ route('remboursements.index') }}" class="px-4 py-2.5 rounded-xl client-glass-subtle client-text-main hover:text-emerald-400 text-xs font-bold inline-flex items-center gap-1.5 transition">
+
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('remboursements.index') }}" class="px-3.5 py-2 rounded-xl client-glass-subtle client-text-main text-xs font-bold inline-flex items-center gap-1.5 transition">
                 <span class="material-symbols-outlined text-[17px]">currency_exchange</span>
-                <span>{{ __('Remboursements (72h)') }}</span>
+                <span>{{ __('Remboursements') }}</span>
             </a>
-            @if(($user->profil ?? 'client') === 'vendeur')
-                <a href="{{ route('portefeuille.index') }}" class="px-4 py-2.5 rounded-xl bg-[#047857] hover:bg-[#059669] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow transition">
-                    <span class="material-symbols-outlined text-[17px]">account_balance_wallet</span>
-                    <span>{{ __('Portefeuille Vendeur') }}</span>
-                </a>
-            @endif
+            <a href="{{ route('transactions.index') }}" class="px-3.5 py-2 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition">
+                <span class="material-symbols-outlined text-[17px]">payments</span>
+                <span>{{ __('Mes transactions') }}</span>
+            </a>
         </div>
     </div>
 
-    <!-- Section 1 : Achats du client (Commandes & Sous-commandes) -->
-    <div class="client-glass-panel rounded-[22px] p-5 sm:p-6 shadow-xl space-y-5">
-        <div class="flex items-center justify-between border-b client-border-divider pb-3">
-            <h2 class="text-base sm:text-lg font-extrabold client-text-main flex items-center gap-2">
-                <span class="material-symbols-outlined text-emerald-400 text-[20px]">shopping_bag</span>
-                <span>{{ __('Mes achats & Codes de livraison') }} ({{ $commandes->count() }})</span>
-            </h2>
-            <a href="{{ route('home') }}" class="text-xs font-bold text-emerald-400 hover:underline">
-                {{ __('Nouvel achat →') }}
-            </a>
-        </div>
+    @php
+        $isSeller = ($user->profil ?? 'client') === 'vendeur';
+        $activeTab = request('tab', $isSeller && $commandes->isEmpty() && $ventes->isNotEmpty() ? 'ventes' : 'achats');
+    @endphp
 
-        @if($commandes->isEmpty())
-            <div class="py-12 text-center space-y-3">
-                <span class="material-symbols-outlined text-4xl client-text-muted opacity-60">shopping_bag</span>
-                <p class="text-sm font-bold client-text-sub">{{ __('Vous n\'avez encore passé aucune commande.') }}</p>
-                <p class="text-xs client-text-muted max-w-md mx-auto">
-                    {{ __('Ajoutez des articles à votre panier et réglez en toute sécurité via le séquestre FedaPay.') }}
-                </p>
-            </div>
-        @else
-            <div class="space-y-5">
-                @foreach($commandes as $cmd)
-                    <div class="p-4 sm:p-5 rounded-2xl client-glass-subtle space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-3 border-b client-border-divider pb-3">
-                            <div class="space-y-0.5">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span class="text-sm font-extrabold client-text-main">{{ $cmd->reference }}</span>
-                                    @if($cmd->statut_paiement === 'payee')
-                                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                                            {{ __('Payée (Sous séquestre)') }}
-                                        </span>
-                                    @elseif($cmd->statut_paiement === 'echouee')
-                                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">
-                                            {{ __('Échouée') }}
-                                        </span>
-                                    @else
-                                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                                            {{ __('En attente de paiement') }}
-                                        </span>
-                                    @endif
+    <!-- Onglets Achats / Ventes -->
+    <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="btn-tab-achats" onclick="switchOrderTab('achats')"
+                class="order-tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition cursor-pointer inline-flex items-center gap-2 {{ $activeTab === 'achats' ? 'bg-[#047857] text-white shadow' : 'client-glass-subtle client-text-sub' }}">
+            <span class="material-symbols-outlined text-[18px]">shopping_bag</span>
+            <span>{{ __('Mes achats') }} ({{ $commandes->count() }})</span>
+        </button>
 
-                                    @if($cmd->email_envoye)
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">
-                                            {{ __('E-mail QR envoyé ✓') }}
-                                        </span>
-                                    @endif
-                                </div>
-                                <p class="text-[11px] client-text-muted">
-                                    {{ __('Créée le') }} {{ $cmd->created_at?->format('d/m/Y à H:i') }}
-                                    @if($cmd->paid_at)
-                                        • {{ __('Payée le') }} {{ $cmd->paid_at->format('d/m/Y à H:i') }}
-                                    @endif
-                                </p>
-                            </div>
-
-                            <div class="text-right">
-                                <span class="text-[11px] client-text-muted block">{{ __('Total commande') }}</span>
-                                <span class="text-lg font-black text-emerald-400">{{ number_format((float) $cmd->montant_total, 0, ',', ' ') }} FCFA</span>
-                            </div>
-                        </div>
-
-                        <!-- Sous-commandes par vendeur -->
-                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                            @foreach($cmd->sousCommandes as $sc)
-                                @php
-                                    $qrPayload = \App\Services\QrCodeService::makePayload($cmd->reference, (int) $sc->id, (string) $sc->delivery_code);
-                                    $qrSvg = \App\Services\QrCodeService::generateSvg($qrPayload, 132, 2);
-                                @endphp
-                                <div class="p-4 rounded-2xl client-glass-panel space-y-3 flex flex-col justify-between">
-                                    <div class="space-y-2.5">
-                                        <div class="flex flex-wrap items-center justify-between gap-2">
-                                            <span class="text-xs font-bold client-text-main">
-                                                {{ __('Vendeur :') }} {{ $sc->vendeur ? "{$sc->vendeur->prenom} {$sc->vendeur->nom}" : '#' . $sc->vendeur_id }}
-                                            </span>
-                                            @if($sc->statut === 'livree')
-                                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/25 text-emerald-300 border border-emerald-500/40">
-                                                    {{ __('Livraison confirmée ✅') }}
-                                                </span>
-                                            @elseif($sc->statut === 'remboursee')
-                                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">
-                                                    {{ __('Remboursée') }}
-                                                </span>
-                                            @elseif($sc->statut === 'en_livraison')
-                                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">
-                                                    {{ __('En cours de livraison') }}
-                                                </span>
-                                            @elseif($sc->statut === 'litige')
-                                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">
-                                                    {{ __('Verrouillée (5 tentatives)') }}
-                                                </span>
-                                            @else
-                                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                                                    {{ __('Payée • En préparation') }}
-                                                </span>
-                                            @endif
-                                        </div>
-
-                                        <ul class="text-xs client-text-sub space-y-1">
-                                            @foreach($sc->items as $item)
-                                                <li class="flex items-center justify-between gap-2">
-                                                    <span class="truncate">{{ $item->annonce?->titre ?? ('Article #' . $item->annonce_id) }} (x{{ $item->quantite }})</span>
-                                                    <span class="font-bold whitespace-nowrap">{{ number_format((float) $item->prix_unitaire * (int) $item->quantite, 0, ',', ' ') }} FCFA</span>
-                                                </li>
-                                            @endforeach
-                                        </ul>
-                                    </div>
-
-                                    @if($cmd->statut_paiement === 'payee')
-                                        <!-- Bloc QR Code en haut & Code 6 chiffres en bas -->
-                                        <div class="pt-3 border-t client-border-divider flex flex-col items-center text-center space-y-2.5">
-                                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">
-                                                {{ __('1. QR Code de réception (en haut)') }}
-                                            </span>
-                                            <div class="p-2 bg-white rounded-xl shadow border border-emerald-400/50 inline-block">
-                                                {!! $qrSvg !!}
-                                            </div>
-                                            <div class="w-full p-3 rounded-xl client-glass-subtle border border-emerald-500/35">
-                                                <span class="text-[10px] uppercase tracking-wider text-emerald-400 font-extrabold block">
-                                                    {{ __('2. Code de confirmation à 6 chiffres (en bas)') }}
-                                                </span>
-                                                <span class="text-xl font-black tracking-[0.35em] font-mono client-text-main block mt-0.5" data-delivery-code="{{ $sc->delivery_code }}">
-                                                    {{ $sc->delivery_code }}
-                                                </span>
-                                            </div>
-                                            <p class="text-[11px] client-text-muted">
-                                                {{ __('Ne communiquez ce code au livreur qu\'à la remise effective du colis.') }}
-                                            </p>
-                                        </div>
-                                    @endif
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
-                @endforeach
-            </div>
+        @if($isSeller)
+        <button type="button" id="btn-tab-ventes" onclick="switchOrderTab('ventes')"
+                class="order-tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition cursor-pointer inline-flex items-center gap-2 {{ $activeTab === 'ventes' ? 'bg-[#047857] text-white shadow' : 'client-glass-subtle client-text-sub' }}">
+            <span class="material-symbols-outlined text-[18px]">local_shipping</span>
+            <span>{{ __('Mes ventes à expédier') }} ({{ $ventes->count() }})</span>
+        </button>
         @endif
     </div>
 
-    <!-- Section 2 : Commandes clients reçues (Espace Vendeur) -->
-    @if(($user->profil ?? 'client') === 'vendeur')
-        <div class="client-glass-panel rounded-[22px] p-5 sm:p-6 shadow-xl space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b client-border-divider pb-3">
-                <h2 class="text-base sm:text-lg font-extrabold client-text-main flex items-center gap-2">
-                    <span class="material-symbols-outlined text-emerald-400 text-[20px]">local_shipping</span>
-                    <span>{{ __('Ventes à expédier & Liens Livreurs') }} ({{ $ventesVendeur->count() }})</span>
-                </h2>
-                <a href="{{ route('portefeuille.index') }}" class="text-xs font-bold text-emerald-400 hover:underline">
-                    {{ __('Gérer mon portefeuille →') }}
-                </a>
-            </div>
+    <!-- PANNEAU 1 : ACHATS DU CLIENT -->
+    <div id="panel-achats" class="{{ $activeTab === 'achats' ? '' : 'hidden' }} space-y-4">
+        @forelse($commandes as $commande)
+            @php
+                $cmdBadge = match($commande->statut) {
+                    'payee' => 'text-emerald-800 dark:text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
+                    'remboursee' => 'text-sky-800 dark:text-sky-300 bg-sky-500/15 border-sky-500/30',
+                    'annulee' => 'text-slate-700 dark:text-slate-300 bg-slate-500/15 border-slate-500/30',
+                    default => 'text-amber-800 dark:text-amber-300 bg-amber-500/15 border-amber-500/30',
+                };
+                $cmdLabel = match($commande->statut) {
+                    'payee' => __('Payée sous séquestre'),
+                    'remboursee' => __('Remboursée'),
+                    'annulee' => __('Annulée / expirée'),
+                    default => __('En attente de paiement'),
+                };
+            @endphp
+            <div class="client-glass-panel rounded-2xl p-5 shadow-sm space-y-4" data-commande-ref="{{ $commande->reference }}">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b client-border-divider">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-sm sm:text-base font-extrabold client-text-main">{{ $commande->reference }}</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ $cmdBadge }}">{{ $cmdLabel }}</span>
+                        </div>
+                        <p class="text-xs client-text-muted">
+                            {{ $commande->created_at?->format('d/m/Y à H:i') }} • {{ $commande->maskedCardLabel() }}
+                        </p>
+                    </div>
 
-            @if($ventesVendeur->isEmpty())
-                <p class="text-xs client-text-muted py-6 text-center">{{ __('Aucune sous-commande vendeur enregistrée pour le moment.') }}</p>
-            @else
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="text-right">
+                            <div class="text-[11px] uppercase font-bold client-text-muted">{{ __('Total commande') }}</div>
+                            <div class="text-lg font-extrabold text-emerald-700 dark:text-emerald-300">
+                                {{ number_format((int) $commande->montant_total, 0, ',', ' ') }} FCFA
+                            </div>
+                        </div>
+
+                        @if(in_array($commande->statut, ['payee', 'remboursee'], true))
+                        <a href="{{ route('commandes.receipt', $commande) }}"
+                           class="px-3.5 py-2 rounded-xl client-glass-subtle client-text-main text-xs font-bold inline-flex items-center gap-1.5 transition">
+                            <span class="material-symbols-outlined text-[17px]">picture_as_pdf</span>
+                            <span>{{ __('Reçu PDF') }}</span>
+                        </a>
+                        @endif
+                    </div>
+                </div>
+
+                <!-- Sous-commandes (un colis par vendeur) -->
                 <div class="space-y-3">
-                    @foreach($ventesVendeur as $vSc)
+                    @foreach($commande->sousCommandes as $sc)
                         @php
-                            $courierUrl = route('livraison.show', ['delivery_token' => $vSc->delivery_token]);
+                            $scBadge = match($sc->statut) {
+                                'livree' => 'text-emerald-800 dark:text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
+                                'en_livraison' => 'text-sky-800 dark:text-sky-300 bg-sky-500/15 border-sky-500/30',
+                                'litige' => 'text-rose-800 dark:text-rose-300 bg-rose-500/15 border-rose-500/30',
+                                'remboursee' => 'text-slate-700 dark:text-slate-300 bg-slate-500/15 border-slate-500/30',
+                                default => 'text-amber-800 dark:text-amber-300 bg-amber-500/15 border-amber-500/30',
+                            };
+                            $scLabel = match($sc->statut) {
+                                'en_preparation' => __('En préparation'),
+                                'en_livraison' => __('En cours de livraison'),
+                                'livree' => __('Livrée — Fonds libérés'),
+                                'litige' => __('Litige ouvert — Fonds gelés'),
+                                'remboursee' => __('Remboursée sur carte'),
+                                'annulee' => __('Annulée'),
+                                default => __('En attente'),
+                            };
                         @endphp
-                        <div class="p-4 rounded-2xl client-glass-subtle flex flex-col md:flex-row md:items-center justify-between gap-4">
-                            <div class="space-y-1">
-                                <div class="flex flex-wrap items-center gap-2">
+                        <div class="client-glass-subtle rounded-xl p-4 space-y-3" data-sc-id="{{ $sc->id }}">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 flex-wrap">
                                     <span class="text-xs font-extrabold client-text-main">
-                                        {{ __('Sous-commande') }} #{{ $vSc->id }} ({{ $vSc->commande?->reference }})
+                                        {{ __('Colis #:id', ['id' => $sc->id]) }} • {{ $sc->vendeur ? trim("{$sc->vendeur->prenom} {$sc->vendeur->nom}") : 'Vendeur Epsilon' }}
                                     </span>
-                                    <span class="text-xs font-bold text-emerald-400">
-                                        {{ number_format((float) $vSc->montant_vendeur, 0, ',', ' ') }} FCFA
-                                    </span>
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">
-                                        {{ __($vSc->statut) }}
-                                    </span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ $scBadge }}">{{ $scLabel }}</span>
                                 </div>
-                                <p class="text-xs client-text-sub">
-                                    {{ __('Client :') }} {{ $vSc->commande?->client?->prenom }} {{ $vSc->commande?->client?->nom }}
-                                    ({{ $vSc->commande?->client?->telephone ?? $vSc->commande?->client?->email }})
-                                </p>
+                                <span class="text-sm font-extrabold client-text-main">
+                                    {{ number_format((int) $sc->montant, 0, ',', ' ') }} FCFA
+                                </span>
                             </div>
 
-                            <div class="flex flex-wrap items-center gap-2">
-                                @if($vSc->statut === 'payee')
-                                    <form action="{{ route('livraison.mark-shipping', $vSc->id) }}" method="POST" class="inline-flex m-0">
+                            <ul class="divide-y client-border-divider text-xs">
+                                @foreach($sc->items as $item)
+                                    <li class="py-1.5 flex items-center justify-between gap-2">
+                                        <span class="client-text-sub font-medium">
+                                            {{ $item->annonce?->titre ?? __('Article #:id', ['id' => $item->annonce_id]) }}
+                                            <strong class="client-text-main">(x{{ $item->quantite }})</strong>
+                                        </span>
+                                        <span class="client-text-main font-bold">
+                                            {{ number_format((int) $item->prix_unitaire * (int) $item->quantite, 0, ',', ' ') }} FCFA
+                                        </span>
+                                    </li>
+                                @endforeach
+                            </ul>
+
+                            @if(in_array($sc->statut, ['en_preparation', 'en_livraison'], true) && !empty($sc->delivery_code))
+                            <div class="rounded-xl bg-[#0A1128] text-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-emerald-500/40">
+                                <div>
+                                    <div class="text-[11px] uppercase tracking-wider font-extrabold text-emerald-400">
+                                        {{ __('Votre code secret de remise en main propre') }}
+                                    </div>
+                                    <p class="text-[11px] text-slate-300 mt-0.5">
+                                        {{ __('Ne le communiquez au livreur qu\'après inspection de votre colis.') }}
+                                    </p>
+                                </div>
+                                <div class="px-4 py-2 rounded-lg bg-white/10 border border-white/20 text-2xl font-black tracking-[0.25em] font-mono text-white text-center select-all"
+                                     data-testid="buyer-delivery-code-{{ $sc->id }}">
+                                    {{ $sc->delivery_code }}
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                <details class="text-xs">
+                                    <summary class="cursor-pointer font-bold text-rose-700 dark:text-rose-300 hover:underline select-none">
+                                        {{ __('Signaler un problème / Ouvrir un litige') }}
+                                    </summary>
+                                    <form action="{{ route('sous_commandes.litige', $sc->id) }}" method="POST" class="mt-2.5 space-y-2 max-w-md">
                                         @csrf
-                                        <button type="submit" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer">
-                                            {{ __('Marquer en livraison') }}
+                                        <textarea name="motif" rows="2" required minlength="10"
+                                                  placeholder="{{ __('Décrivez précisément le litige (colis endommagé, article manquant, retard...)') }}"
+                                                  class="client-glass-input w-full rounded-xl px-3 py-2 text-xs outline-none focus:border-rose-400"></textarea>
+                                        <button type="submit" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer transition">
+                                            {{ __('Ouvrir un litige & geler le séquestre') }}
                                         </button>
                                     </form>
-                                @endif
+                                </details>
 
-                                <a href="{{ $courierUrl }}" target="_blank" class="px-3 py-2 rounded-xl bg-[#047857] hover:bg-[#059669] text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
-                                    <span class="material-symbols-outlined text-[16px]">qr_code_scanner</span>
-                                    <span>{{ __('Terminal Livreur (Code / QR)') }}</span>
-                                </a>
-
-                                <a href="https://wa.me/?text={{ urlencode(__('Voici le lien sécurisé Epsilon pour faire valider la livraison par le client (Code 6 chiffres ou Scan QR) : ') . $courierUrl) }}"
-                                   target="_blank" rel="noopener noreferrer"
-                                   class="px-3 py-2 rounded-xl bg-[#25D366] text-slate-950 text-xs font-extrabold inline-flex items-center gap-1 transition">
-                                    <span>{{ __('WhatsApp Livreur') }}</span>
+                                <a href="{{ route('remboursements.index') }}" class="text-xs font-bold text-sky-700 dark:text-sky-300 hover:underline inline-flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-[15px]">currency_exchange</span>
+                                    <span>{{ __('Demander un remboursement') }}</span>
                                 </a>
                             </div>
+                            @elseif($sc->statut === 'livree')
+                                <p class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-[16px]">verified</span>
+                                    <span>{{ __('Livraison validée le :date • Fonds libérés au vendeur.', ['date' => $sc->livree_at?->format('d/m/Y à H:i') ?? '-']) }}</span>
+                                </p>
+                            @endif
                         </div>
                     @endforeach
                 </div>
-            @endif
-        </div>
+            </div>
+        @empty
+            <div class="client-glass-panel rounded-2xl p-12 text-center space-y-3">
+                <div class="w-14 h-14 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center mx-auto">
+                    <span class="material-symbols-outlined text-[28px]">receipt_long</span>
+                </div>
+                <h2 class="text-base font-bold client-text-main">{{ __('Aucune commande enregistrée') }}</h2>
+                <p class="text-xs client-text-sub max-w-md mx-auto">
+                    {{ __('Vos paiements par carte Stripe apparaîtront ici avec leur reçu PDF et vos codes de livraison sous séquestre.') }}
+                </p>
+                <a href="{{ route('home') }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white text-xs font-bold transition">
+                    {{ __('Découvrir les annonces') }}
+                </a>
+            </div>
+        @endforelse
+    </div>
+
+    <!-- PANNEAU 2 : VENTES DU VENDEUR (AUCUN CODE DE LIVRAISON EXPOSÉ) -->
+    @if($isSeller)
+    <div id="panel-ventes" class="{{ $activeTab === 'ventes' ? '' : 'hidden' }} space-y-4">
+        @forelse($ventes as $sc)
+            @php
+                $scBadge = match($sc->statut) {
+                    'livree' => 'text-emerald-800 dark:text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
+                    'en_livraison' => 'text-sky-800 dark:text-sky-300 bg-sky-500/15 border-sky-500/30',
+                    'litige' => 'text-rose-800 dark:text-rose-300 bg-rose-500/15 border-rose-500/30',
+                    'remboursee' => 'text-slate-700 dark:text-slate-300 bg-slate-500/15 border-slate-500/30',
+                    default => 'text-amber-800 dark:text-amber-300 bg-amber-500/15 border-amber-500/30',
+                };
+            @endphp
+            <div class="client-glass-panel rounded-2xl p-5 shadow-sm space-y-4" data-seller-sc-id="{{ $sc->id }}">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b client-border-divider">
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-sm font-extrabold client-text-main">
+                                {{ __('Vente #:id', ['id' => $sc->id]) }} • {{ $sc->commande?->reference }}
+                            </span>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ $scBadge }}">
+                                {{ ucfirst(str_replace('_', ' ', $sc->statut)) }}
+                            </span>
+                        </div>
+                        <p class="text-xs client-text-muted mt-0.5">
+                            {{ __('Client :') }} {{ $sc->commande?->client ? trim("{$sc->commande->client->prenom} {$sc->commande->client->nom}") : '-' }}
+                            • {{ $sc->created_at?->format('d/m/Y à H:i') }}
+                        </p>
+                    </div>
+
+                    <div class="text-right">
+                        <div class="text-[11px] uppercase font-bold client-text-muted">{{ __('Part nette vendeur') }}</div>
+                        <div class="text-lg font-extrabold text-emerald-700 dark:text-emerald-300">
+                            {{ number_format((int) $sc->montant_vendeur, 0, ',', ' ') }} FCFA
+                        </div>
+                    </div>
+                </div>
+
+                <ul class="divide-y client-border-divider text-xs">
+                    @foreach($sc->items as $item)
+                        <li class="py-1.5 flex items-center justify-between gap-2">
+                            <span class="client-text-sub font-medium">
+                                {{ $item->annonce?->titre ?? __('Article #:id', ['id' => $item->annonce_id]) }} <strong>(x{{ $item->quantite }})</strong>
+                            </span>
+                            <span class="client-text-main font-bold">
+                                {{ number_format((int) $item->prix_unitaire * (int) $item->quantite, 0, ',', ' ') }} FCFA
+                            </span>
+                        </li>
+                    @endforeach
+                </ul>
+
+                @if(in_array($sc->statut, ['en_preparation', 'en_livraison'], true))
+                    @php
+                        $courierUrl = !empty($sc->delivery_token) ? route('livraison.show', $sc->delivery_token) : null;
+                    @endphp
+                    <div class="flex flex-wrap items-center gap-2.5 pt-2">
+                        @if($sc->statut === 'en_preparation')
+                        <form action="{{ route('livraison.mark-shipping', $sc->id) }}" method="POST">
+                            @csrf
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer transition shadow-sm">
+                                <span class="material-symbols-outlined text-[17px]">local_shipping</span>
+                                <span>{{ __('Marquer en cours de livraison') }}</span>
+                            </button>
+                        </form>
+                        @endif
+
+                        @if($courierUrl)
+                        <button type="button" onclick="copyCourierLink('{{ $courierUrl }}', this)"
+                                class="px-4 py-2 rounded-xl client-glass-subtle client-text-main font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer transition">
+                            <span class="material-symbols-outlined text-[17px]">content_copy</span>
+                            <span>{{ __('Copier le lien livreur') }}</span>
+                        </button>
+
+                        <a href="{{ $courierUrl }}" target="_blank" rel="noopener"
+                           class="px-4 py-2 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white font-bold text-xs inline-flex items-center gap-1.5 transition shadow-sm">
+                            <span class="material-symbols-outlined text-[17px]">qr_code_scanner</span>
+                            <span>{{ __('Ouvrir validation livreur') }}</span>
+                        </a>
+                        @endif
+                    </div>
+
+                    <details class="text-xs pt-1">
+                        <summary class="cursor-pointer font-bold text-rose-700 dark:text-rose-300 hover:underline select-none">
+                            {{ __('Ouvrir un litige sur cette vente') }}
+                        </summary>
+                        <form action="{{ route('sous_commandes.litige', $sc->id) }}" method="POST" class="mt-2.5 space-y-2 max-w-md">
+                            @csrf
+                            <textarea name="motif" rows="2" required minlength="10"
+                                      placeholder="{{ __('Ex : client injoignable ou refus abusif à la livraison...') }}"
+                                      class="client-glass-input w-full rounded-xl px-3 py-2 text-xs outline-none focus:border-rose-400"></textarea>
+                            <button type="submit" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer transition">
+                                {{ __('Ouvrir un litige') }}
+                            </button>
+                        </form>
+                    </details>
+                @endif
+            </div>
+        @empty
+            <div class="client-glass-panel rounded-2xl p-10 text-center space-y-2">
+                <p class="text-sm font-bold client-text-main">{{ __('Aucune vente payée à préparer pour le moment') }}</p>
+                <p class="text-xs client-text-sub">{{ __('Dès qu\'un acheteur paie votre article par carte Stripe, sa commande apparaît ici.') }}</p>
+            </div>
+        @endforelse
+    </div>
     @endif
 </div>
+
+<script>
+    function switchOrderTab(tab) {
+        const achatsPanel = document.getElementById('panel-achats');
+        const ventesPanel = document.getElementById('panel-ventes');
+        const btnAchats = document.getElementById('btn-tab-achats');
+        const btnVentes = document.getElementById('btn-tab-ventes');
+
+        if (tab === 'ventes' && ventesPanel) {
+            achatsPanel?.classList.add('hidden');
+            ventesPanel.classList.remove('hidden');
+            btnVentes?.classList.add('bg-[#047857]', 'text-white', 'shadow');
+            btnVentes?.classList.remove('client-glass-subtle', 'client-text-sub');
+            btnAchats?.classList.remove('bg-[#047857]', 'text-white', 'shadow');
+            btnAchats?.classList.add('client-glass-subtle', 'client-text-sub');
+        } else {
+            ventesPanel?.classList.add('hidden');
+            achatsPanel?.classList.remove('hidden');
+            btnAchats?.classList.add('bg-[#047857]', 'text-white', 'shadow');
+            btnAchats?.classList.remove('client-glass-subtle', 'client-text-sub');
+            btnVentes?.classList.remove('bg-[#047857]', 'text-white', 'shadow');
+            btnVentes?.classList.add('client-glass-subtle', 'client-text-sub');
+        }
+    }
+
+    function copyCourierLink(url, btn) {
+        navigator.clipboard?.writeText(url).then(() => {
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<span class="material-symbols-outlined text-[17px]">check</span><span>{{ __("Lien copié !") }}</span>';
+            setTimeout(() => { btn.innerHTML = orig; }, 2200);
+        }).catch(() => {
+            prompt('{{ __("Copiez ce lien livreur :") }}', url);
+        });
+    }
+</script>
 @endsection

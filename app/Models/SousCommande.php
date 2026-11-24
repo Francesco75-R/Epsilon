@@ -141,8 +141,8 @@ class SousCommande extends Model
         }
 
         if ($this->statut === 'en_livraison') {
-            $payeeAt = $commande->payee_at ?? $commande->created_at ?? $this->created_at;
-            $unlockAt = $payeeAt->copy()->addHours($delaiHeures);
+            $startedAt = $this->en_livraison_at ?? $commande->payee_at ?? $commande->created_at ?? $this->created_at;
+            $unlockAt = $startedAt->copy()->addHours($delaiHeures);
 
             if (now()->lessThan($unlockAt)) {
                 $remainingSeconds = max(1, (int) now()->diffInSeconds($unlockAt, false));

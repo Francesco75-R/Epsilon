@@ -2,186 +2,222 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Litige;
 use App\Models\SousCommande;
-use App\Models\User;
+use App\Services\LedgerService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class LivraisonController extends Controller
 {
-    public const MAX_ATTEMPTS = 5;
-
     /**
-     * Affiche la page publique sécurisée par token pour valider la livraison (Code 6 chiffres + Scanner QR).
+     * Affiche l'interface mobile dédiée au livreur (saisie du code à 6 chiffres + scanner QR).
      */
-    public function show(string $deliveryToken)
+    public function show(Request $request, string $delivery_token)
     {
-        $sousCommande = SousCommande::with([
-            'commande.client',
-            'vendeur',
-            'items.annonce',
-        ])
-            ->where('delivery_token', $deliveryToken)
-            ->firstOrFail();
+        $justConfirmed = session('livraison_just_confirmed');
 
-        return view('livraison.valider', compact('sousCommande'));
+        $sousCommande = SousCommande::with(['commande.client', 'vendeur', 'items.annonce', 'litiges'])
+            ->where('delivery_token', $delivery_token)
+            ->nonLegacy()
+            ->first();
+
+        return view('livraison.valider', [
+            'sousCommande' => $sousCommande,
+            'deliveryToken' => $delivery_token,
+            'justConfirmed' => $justConfirmed,
+        ]);
     }
 
     /**
-     * Valide le code à 6 chiffres (saisi manuellement ou scanné via QR Code).
-     * Limite stricte à 5 tentatives maximum.
+     * Valide le code de livraison à 6 chiffres (comparaison constant-time) :
+     * - Libère les fonds du séquestre vers le solde disponible vendeur via LedgerService
+     * - Invalide immédiatement delivery_token pour empêcher toute soumission ultérieure
+     * - Verrouille automatiquement la sous-commande en litige après 5 tentatives erronées
      */
-    public function validateCode(Request $request, string $deliveryToken)
+    public function validateCode(Request $request, string $delivery_token)
     {
-        $request->validate([
-            'delivery_code' => 'required|string|max:120',
+        $validated = $request->validate([
+            'code' => ['required', 'string', 'regex:/^\d{6}$/'],
         ], [
-            'delivery_code.required' => __('Veuillez saisir ou scanner le code de livraison à 6 chiffres.'),
+            'code.required' => __('Veuillez saisir les 6 chiffres du code de livraison.'),
+            'code.regex' => __('Le code de livraison doit contenir exactement 6 chiffres.'),
         ]);
 
-        // Extraction intelligente des 6 chiffres (accepte "123456" ou le payload QR "EPS:...|CODE:123456")
-        $rawInput = trim((string) $request->input('delivery_code'));
-        $extractedCode = '';
-        if (preg_match('/CODE:(\d{6})\b/i', $rawInput, $matches)) {
-            $extractedCode = $matches[1];
-        } elseif (preg_match('/\b(\d{6})\b/', $rawInput, $matches)) {
-            $extractedCode = $matches[1];
-        } else {
-            $digitsOnly = preg_replace('/[^0-9]/', '', $rawInput);
-            if (strlen($digitsOnly) === 6) {
-                $extractedCode = $digitsOnly;
-            }
-        }
+        $submittedCode = trim((string) $validated['code']);
+        $maxAttempts = max(1, (int) config('epsilon.max_tentatives_code', 5));
 
-        if (strlen($extractedCode) !== 6) {
-            return $this->respond($request, false, 422, __('Le code de confirmation doit comporter exactement 6 chiffres.'));
-        }
-
-        $outcome = DB::transaction(function () use ($deliveryToken, $extractedCode) {
-            /** @var SousCommande $sc */
-            $sc = SousCommande::with('commande')
-                ->where('delivery_token', $deliveryToken)
+        $outcome = DB::transaction(function () use ($delivery_token, $submittedCode, $maxAttempts) {
+            /** @var SousCommande|null $sc */
+            $sc = SousCommande::with(['commande.client', 'vendeur'])
+                ->where('delivery_token', $delivery_token)
+                ->nonLegacy()
                 ->lockForUpdate()
-                ->firstOrFail();
+                ->first();
 
-            if (!$sc->commande || $sc->commande->statut_paiement !== 'payee') {
+            if (!$sc || empty($sc->delivery_code)) {
                 return [
-                    'ok' => false,
-                    'status' => 422,
-                    'message' => __('Cette commande n\'a pas encore été payée.'),
+                    'status' => 'invalid_token',
+                    'message' => __('Ce lien de livraison est invalide, expiré ou a déjà été utilisé.'),
                 ];
             }
 
-            if ($sc->statut === 'livree') {
+            if (!in_array($sc->statut, ['en_preparation', 'en_livraison'], true)) {
                 return [
-                    'ok' => true,
-                    'already_delivered' => true,
-                    'status' => 200,
-                    'message' => __('Livraison confirmée ✅ (cette commande avait déjà été validée).'),
+                    'status' => 'not_validatable',
+                    'message' => __('Cette livraison ne peut plus être validée (statut actuel : :statut).', ['statut' => $sc->statut]),
                 ];
             }
 
-            if ($sc->statut === 'remboursee') {
-                return [
-                    'ok' => false,
-                    'status' => 422,
-                    'message' => __('Livraison refusée : cette sous-commande a déjà été remboursée au client.'),
-                ];
-            }
-
-            if ((int) $sc->code_attempts >= self::MAX_ATTEMPTS) {
-                if ($sc->statut !== 'litige') {
-                    $sc->statut = 'litige';
-                    $sc->save();
-                }
-
-                return [
-                    'ok' => false,
-                    'status' => 429,
-                    'message' => __('Nombre maximal de 5 tentatives atteint. La validation de cette livraison est bloquée par sécurité.'),
-                ];
-            }
-
-            if (!hash_equals((string) $sc->delivery_code, $extractedCode)) {
-                $sc->code_attempts = (int) $sc->code_attempts + 1;
-                $remaining = max(0, self::MAX_ATTEMPTS - (int) $sc->code_attempts);
-
-                if ($sc->code_attempts >= self::MAX_ATTEMPTS) {
-                    $sc->statut = 'litige';
-                    $sc->save();
-
-                    return [
-                        'ok' => false,
-                        'status' => 429,
-                        'message' => __('Code incorrect. Nombre maximal de 5 tentatives atteint : la sous-commande est verrouillée.'),
-                    ];
-                }
-
+            if (hash_equals((string) $sc->delivery_code, $submittedCode)) {
+                $sc->statut = 'livree';
+                $sc->livree_at = now();
+                $sc->delivery_token = null;
                 $sc->save();
 
+                LedgerService::enregistrerLivraisonConfirmee($sc);
+
                 return [
-                    'ok' => false,
-                    'status' => 422,
-                    'message' => __('Code de livraison incorrect. Il vous reste :count tentative(s) sur 5.', ['count' => $remaining]),
+                    'status' => 'confirmed',
+                    'payload' => [
+                        'sous_commande_id' => $sc->id,
+                        'reference' => $sc->commande?->reference,
+                        'montant_vendeur' => (int) $sc->montant_vendeur,
+                        'vendeur_nom' => $sc->vendeur ? trim("{$sc->vendeur->prenom} {$sc->vendeur->nom}") : 'Vendeur Epsilon',
+                    ],
                 ];
             }
 
-            // Code valide -> Passage à 'livree' et transfert de solde_en_attente vers solde_disponible
-            $sc->statut = 'livree';
-            $sc->delivered_at = now();
-            $sc->save();
+            // Code erroné : incrémentation et mise en litige automatique au bout de 5 échecs
+            $sc->tentatives_code = (int) $sc->tentatives_code + 1;
 
-            /** @var User|null $vendeur */
-            $vendeur = User::where('id', $sc->vendeur_id)->lockForUpdate()->first();
-            if ($vendeur) {
-                $montant = (float) $sc->montant_vendeur;
-                $vendeur->solde_en_attente = max(0, (float) ($vendeur->solde_en_attente ?? 0) - $montant);
-                $vendeur->solde_disponible = (float) ($vendeur->solde_disponible ?? 0) + $montant;
-                $vendeur->saveQuietly();
+            if ($sc->tentatives_code >= $maxAttempts) {
+                $sc->statut = 'litige';
+                $sc->delivery_token = null;
+                $sc->save();
+
+                $litige = Litige::create([
+                    'sous_commande_id' => $sc->id,
+                    'ouvert_par_user_id' => $sc->commande?->client_id,
+                    'ouvert_par' => 'systeme',
+                    'motif' => __("Blocage automatique : :max tentatives de code erronées par le livreur.", ['max' => $maxAttempts]),
+                    'statut' => 'ouvert',
+                ]);
+
+                LedgerService::enregistrerLitigeOuvert($sc, $litige);
+
+                return [
+                    'status' => 'locked_dispute',
+                    'message' => __('Code incorrect. Nombre maximal de :max tentatives atteint : la sous-commande a été verrouillée en litige et ce lien est désormais désactivé.', ['max' => $maxAttempts]),
+                ];
             }
 
+            $sc->save();
+            $remaining = $maxAttempts - (int) $sc->tentatives_code;
+
             return [
-                'ok' => true,
-                'status' => 200,
-                'message' => __('Livraison confirmée ✅ Les fonds (:amount FCFA) ont été libérés dans le solde disponible du vendeur.', [
-                    'amount' => number_format((float) $sc->montant_vendeur, 0, ',', ' '),
-                ]),
+                'status' => 'wrong_code',
+                'message' => __('Code à 6 chiffres incorrect. Il reste :rem tentative(s) avant mise en litige automatique.', ['rem' => $remaining]),
             ];
         });
 
-        return $this->respond($request, $outcome['ok'], $outcome['status'], $outcome['message']);
+        if ($outcome['status'] === 'confirmed') {
+            if ($request->expectsJson()) {
+                return response()->json(['ok' => true, 'confirmed' => $outcome['payload']], 200);
+            }
+
+            return redirect()->route('livraison.show', $delivery_token)
+                ->with('livraison_just_confirmed', $outcome['payload'])
+                ->with('success', __('Livraison confirmée avec succès ! Les fonds ont été libérés vers le solde disponible du vendeur.'));
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => false, 'message' => $outcome['message']], 422);
+        }
+
+        return redirect()->route('livraison.show', $delivery_token)
+            ->with('error', $outcome['message']);
     }
 
     /**
-     * Permet au vendeur de marquer une sous-commande comme étant "en_livraison".
+     * Permet au vendeur de marquer sa sous-commande « En cours de livraison ».
      */
-    public function markInDelivery(Request $request, int $id)
+    public function markInDelivery(int $id)
     {
-        $sc = SousCommande::where('id', $id)
-            ->where('vendeur_id', Auth::id())
-            ->firstOrFail();
+        $sousCommande = SousCommande::nonLegacy()->findOrFail($id);
+        Gate::authorize('markInDelivery', $sousCommande);
 
-        if ($sc->statut !== 'payee') {
-            return back()->with('error', __('Seule une sous-commande au statut « Payée » peut être passée en livraison.'));
+        $updated = DB::transaction(function () use ($sousCommande) {
+            $locked = SousCommande::where('id', $sousCommande->id)->lockForUpdate()->firstOrFail();
+            if ($locked->statut !== 'en_preparation') {
+                return false;
+            }
+
+            $locked->statut = 'en_livraison';
+            $locked->en_livraison_at = now();
+            $locked->save();
+
+            return true;
+        });
+
+        if (!$updated) {
+            return redirect()->route('commandes.index')
+                ->with('warning', __('Ce colis ne peut pas passer en cours de livraison depuis son statut actuel.'));
         }
 
-        $sc->statut = 'en_livraison';
-        $sc->save();
-
-        return back()->with('success', __('La sous-commande #:id est maintenant marquée « En livraison ».', ['id' => $sc->id]));
+        return redirect()->route('commandes.index')
+            ->with('success', __('La sous-commande #:id est maintenant marquée comme « En cours de livraison ».', ['id' => $sousCommande->id]));
     }
 
-    private function respond(Request $request, bool $ok, int $httpStatus, string $message)
+    /**
+     * Permet à l'acheteur ou au vendeur d'ouvrir manuellement un litige sur une sous-commande active.
+     */
+    public function openDispute(Request $request, int $id)
     {
-        if ($request->expectsJson()) {
-            return response()->json([
-                'status' => $ok ? 'success' : 'error',
-                'code' => $httpStatus,
-                'message' => $message,
-            ], $httpStatus);
+        $sousCommande = SousCommande::with('commande')->nonLegacy()->findOrFail($id);
+        Gate::authorize('openDispute', $sousCommande);
+
+        $validated = $request->validate([
+            'motif' => ['required', 'string', 'min:10', 'max:1000'],
+        ], [
+            'motif.required' => __('Veuillez décrire le motif du litige.'),
+            'motif.min' => __('Veuillez détailler votre motif (au moins 10 caractères).'),
+        ]);
+
+        $user = Auth::user();
+        $role = ((int) $sousCommande->vendeur_id === (int) $user->id) ? 'vendeur' : 'client';
+
+        $created = DB::transaction(function () use ($sousCommande, $user, $role, $validated) {
+            $locked = SousCommande::where('id', $sousCommande->id)->lockForUpdate()->firstOrFail();
+            if (!in_array($locked->statut, ['en_preparation', 'en_livraison'], true)) {
+                return null;
+            }
+
+            $locked->statut = 'litige';
+            $locked->delivery_token = null;
+            $locked->save();
+
+            $litige = Litige::create([
+                'sous_commande_id' => $locked->id,
+                'ouvert_par_user_id' => $user->id,
+                'ouvert_par' => $role,
+                'motif' => trim($validated['motif']),
+                'statut' => 'ouvert',
+            ]);
+
+            LedgerService::enregistrerLitigeOuvert($locked, $litige);
+
+            return $litige;
+        });
+
+        if (!$created) {
+            return redirect()->route('commandes.index')
+                ->with('warning', __('Un litige ne peut être ouvert que sur un colis en préparation ou en cours de livraison.'));
         }
 
-        return back()->with($ok ? 'success' : 'error', $message);
+        return redirect()->route('commandes.index')
+            ->with('success', __('Litige #:id ouvert. Les fonds restent gelés sous séquestre Epsilon jusqu\'à décision de l\'administration.', ['id' => $created->id]));
     }
 }

@@ -228,7 +228,7 @@
                     </div>
                     <h3 class="font-bold text-lg text-primary mb-2">{{ __('Paiements sécurisés') }}</h3>
                     <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
-                        {{ __('Compatible T-Money, Flooz et cartes bancaires. Les fonds sont protégés jusqu\'à validation de la remise en main propre.') }}
+                        {{ __('Paiement sécurisé par carte bancaire via Stripe. Les fonds sont protégés sous séquestre jusqu\'à validation de la remise en main propre.') }}
                     </p>
                 </div>
 

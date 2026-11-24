@@ -396,6 +396,43 @@
                         </a>
                     </div>
 
+                    <!-- Section FINANCES (Séquestre Stripe, Retraits Vendeurs & Litiges) -->
+                    <div class="space-y-1">
+                        <p class="px-3 text-[10px] font-bold uppercase tracking-wider admin-text-muted mb-1">{{ __('Finances') }}</p>
+
+                        <a href="{{ route('admin.portefeuille') }}" id="admin-nav-portefeuille"
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl transition min-w-0 {{ $activeSection === 'portefeuille' ? 'admin-nav-active font-semibold' : 'admin-nav-link font-medium' }}">
+                            <span class="material-symbols-outlined text-[19px] flex-shrink-0 {{ $activeSection === 'portefeuille' ? 'text-white' : 'text-emerald-400' }}">account_balance</span>
+                            <span class="flex-1 truncate">{{ __('Portefeuille Epsilon') }}</span>
+                        </a>
+
+                        <a href="{{ route('admin.transactions') }}" id="admin-nav-transactions"
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl transition min-w-0 {{ $activeSection === 'transactions' ? 'admin-nav-active font-semibold' : 'admin-nav-link font-medium' }}">
+                            <span class="material-symbols-outlined text-[19px] flex-shrink-0 {{ $activeSection === 'transactions' ? 'text-white' : 'text-sky-400' }}">receipt_long</span>
+                            <span class="flex-1 truncate">{{ __('Journal des transactions') }}</span>
+                        </a>
+
+                        <a href="{{ route('admin.retraits') }}" id="admin-nav-retraits"
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl transition min-w-0 {{ $activeSection === 'retraits' ? 'admin-nav-active font-semibold' : 'admin-nav-link font-medium' }}">
+                            <span class="material-symbols-outlined text-[19px] flex-shrink-0 {{ $activeSection === 'retraits' ? 'text-white' : 'text-amber-400' }}">account_balance_wallet</span>
+                            <span class="flex-1 truncate">{{ __('Retraits vendeurs') }}</span>
+                            @php $retraitsBadge = (int) ($adminPendingPayoutsCount ?? 0); @endphp
+                            <span id="sidebar-retraits-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold flex-shrink-0 {{ $retraitsBadge > 0 ? 'bg-amber-500/25 text-amber-300 border border-amber-500/40' : 'admin-glass-subtle admin-text-muted' }}">
+                                {{ $retraitsBadge }}
+                            </span>
+                        </a>
+
+                        <a href="{{ route('admin.litiges') }}" id="admin-nav-litiges"
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl transition min-w-0 {{ $activeSection === 'litiges' ? 'admin-nav-active font-semibold' : 'admin-nav-link font-medium' }}">
+                            <span class="material-symbols-outlined text-[19px] flex-shrink-0 {{ $activeSection === 'litiges' ? 'text-white' : 'text-rose-400' }}">gavel</span>
+                            <span class="flex-1 truncate">{{ __('Litiges') }}</span>
+                            @php $litigesBadge = (int) ($adminOpenLitigesCount ?? 0); @endphp
+                            <span id="sidebar-litiges-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold flex-shrink-0 {{ $litigesBadge > 0 ? 'bg-rose-500/25 text-rose-300 border border-rose-500/40' : 'admin-glass-subtle admin-text-muted' }}">
+                                {{ $litigesBadge }}
+                            </span>
+                        </a>
+                    </div>
+
                     <!-- Section CATALOGUE (Annonces avec filtre déroulant par catégorie) -->
                     <div class="space-y-1.5 min-w-0">
                         <span class="px-2.5 text-[10px] font-bold admin-text-muted uppercase tracking-widest block truncate">{{ __('Catalogue') }}</span>

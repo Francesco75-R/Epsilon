@@ -3,190 +3,234 @@
 namespace App\Http\Controllers;
 
 use App\Models\Annonce;
+use App\Models\Commande;
+use App\Models\Litige;
 use App\Models\Remboursement;
 use App\Models\SousCommande;
-use App\Models\User;
-use App\Services\FedaPayService;
+use App\Services\LedgerService;
+use App\Services\StripeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class RemboursementController extends Controller
 {
     /**
-     * Affiche l'onglet "Remboursements" dans le dashboard client (Règle des 72h).
+     * Espace Remboursements & Litiges du client.
+     * Remboursement exclusif sur la carte bancaire utilisée lors du paiement Stripe.
      */
     public function index()
     {
-        /** @var User $user */
         $user = Auth::user();
 
-        $sousCommandes = SousCommande::with([
-            'commande',
-            'vendeur',
-            'items.annonce',
-            'remboursements',
-        ])
+        $sousCommandes = SousCommande::with(['commande', 'vendeur', 'items.annonce', 'remboursements', 'litiges'])
+            ->nonLegacy()
             ->whereHas('commande', function ($q) use ($user) {
                 $q->where('client_id', $user->id)
-                    ->where('statut_paiement', 'payee');
+                    ->where('legacy', false)
+                    ->whereIn('statut', ['payee', 'remboursee']);
             })
             ->latest()
             ->get();
 
-        $remboursements = Remboursement::with(['sousCommande.commande', 'sousCommande.vendeur'])
-            ->where('client_id', $user->id)
+        $remboursements = Remboursement::with(['sousCommande.commande', 'sousCommande.vendeur', 'sousCommande.items.annonce'])
+            ->where('user_id', $user->id)
+            ->nonLegacy()
             ->latest()
             ->get();
 
-        return view('remboursements.index', compact('user', 'sousCommandes', 'remboursements'));
+        $litiges = Litige::with(['sousCommande.commande', 'sousCommande.vendeur', 'sousCommande.items.annonce'])
+            ->whereHas('sousCommande.commande', fn ($q) => $q->where('client_id', $user->id)->where('legacy', false))
+            ->latest()
+            ->get();
+
+        return view('remboursements.index', compact('sousCommandes', 'remboursements', 'litiges', 'user'));
     }
 
     /**
-     * Traite une demande de remboursement client selon les règles métier strictes :
-     * - Refus immédiat si statut === 'livree' ou 'remboursee'
-     * - Si statut === 'payee' : remboursement autorisé immédiatement
-     * - Si statut === 'en_livraison' : bloqué tant que 72h ne se sont pas écoulées depuis paid_at
+     * Traite une demande de remboursement client via saisie du code à 6 chiffres :
+     * - livree → refusé ("Ce code a déjà été validé lors de la livraison. Aucun remboursement possible.")
+     * - en_preparation ou en_livraison >= 72h → remboursement carte Stripe + stock réincrémenté + Ledger
+     * - en_livraison < 72h → ouverture automatique d'un Litige Admin + gel sous séquestre
      */
     public function store(Request $request)
     {
-        $request->validate([
-            'sous_commande_id' => 'nullable|integer|exists:sous_commandes,id',
-            'delivery_code' => 'nullable|string|max:20',
-            'operateur' => 'required|in:flooz,tmoney',
-            'numero_reception' => ['required', 'string', 'regex:/^\+228\s?[0-9]{2}\s?[0-9]{2}\s?[0-9]{2}\s?[0-9]{2}$/'],
+        $validated = $request->validate([
+            'sous_commande_id' => ['required', 'integer'],
+            'code' => ['required', 'string', 'regex:/^\d{6}$/'],
+            'motif' => ['nullable', 'string', 'max:500'],
         ], [
-            'operateur.required' => __('Veuillez choisir votre opérateur Mobile Money (Flooz ou TMoney).'),
-            'operateur.in' => __('L\'opérateur sélectionné est invalide.'),
-            'numero_reception.required' => __('Veuillez saisir votre numéro de réception Mobile Money.'),
-            'numero_reception.regex' => __('Le numéro de réception doit être au format togolais valide (+228XXXXXXXX).'),
+            'sous_commande_id.required' => __('Veuillez sélectionner le colis concerné.'),
+            'code.required' => __('Veuillez saisir votre code secret à 6 chiffres.'),
+            'code.regex' => __('Le code doit comporter exactement 6 chiffres.'),
         ]);
 
-        /** @var User $user */
         $user = Auth::user();
-        $cleanCode = preg_replace('/[^0-9]/', '', (string) $request->input('delivery_code', ''));
-        $sousCommandeId = $request->filled('sous_commande_id') ? (int) $request->input('sous_commande_id') : null;
+        $submittedCode = trim((string) $validated['code']);
+        $motifInput = trim((string) ($validated['motif'] ?? ''));
+        $maxAttempts = max(1, (int) config('epsilon.max_tentatives_code', 5));
 
-        if (!$sousCommandeId && strlen($cleanCode) !== 6) {
-            return back()->withInput()->with('error', __('Veuillez sélectionner une sous-commande ou saisir votre code de livraison à 6 chiffres.'));
-        }
+        try {
+            $outcome = DB::transaction(function () use ($validated, $user, $submittedCode, $motifInput, $maxAttempts) {
+                /** @var SousCommande|null $sc */
+                $sc = SousCommande::with(['commande', 'items', 'vendeur'])
+                    ->where('id', (int) $validated['sous_commande_id'])
+                    ->nonLegacy()
+                    ->lockForUpdate()
+                    ->first();
 
-        $cleanPhone = FedaPayService::normalizeTogoPhone($request->input('numero_reception'));
-        $operateur = $request->input('operateur');
+                if (!$sc || !$sc->commande || (int) $sc->commande->client_id !== (int) $user->id) {
+                    return ['type' => 'forbidden', 'message' => __('Sous-commande introuvable ou accès refusé.')];
+                }
 
-        $result = DB::transaction(function () use ($user, $sousCommandeId, $cleanCode, $operateur, $cleanPhone) {
-            $query = SousCommande::with(['commande', 'items'])
-                ->whereHas('commande', fn ($q) => $q->where('client_id', $user->id))
-                ->lockForUpdate();
+                if ($sc->statut === 'livree') {
+                    return [
+                        'type' => 'error',
+                        'message' => __('Ce code a déjà été validé lors de la livraison. Aucun remboursement possible.'),
+                    ];
+                }
 
-            if ($sousCommandeId) {
-                $query->where('id', $sousCommandeId);
-            } else {
-                $query->where('delivery_code', $cleanCode);
-            }
+                if ($sc->statut === 'remboursee') {
+                    return [
+                        'type' => 'error',
+                        'message' => __('Ce colis a déjà fait l\'objet d\'un remboursement sur votre carte bancaire.'),
+                    ];
+                }
 
-            /** @var SousCommande|null $sc */
-            $sc = $query->first();
+                if ($sc->statut === 'litige') {
+                    return [
+                        'type' => 'warning',
+                        'message' => __('Un litige est déjà ouvert sur ce colis. Les fonds sont gelés sous séquestre en attente de décision.'),
+                    ];
+                }
 
-            if (!$sc) {
-                return [
-                    'ok' => false,
-                    'message' => __('Aucune sous-commande correspondante n\'a été trouvée pour votre compte.'),
-                ];
-            }
+                if (empty($sc->delivery_code) || !hash_equals((string) $sc->delivery_code, $submittedCode)) {
+                    $sc->tentatives_code = (int) $sc->tentatives_code + 1;
+                    if ($sc->tentatives_code >= $maxAttempts) {
+                        $sc->statut = 'litige';
+                        $sc->delivery_token = null;
+                        $sc->save();
 
-            // Si l'utilisateur a à la fois sélectionné la sous-commande et saisi un code, vérifier la correspondance
-            if ($sousCommandeId && $cleanCode !== '' && !hash_equals((string) $sc->delivery_code, $cleanCode)) {
-                return [
-                    'ok' => false,
-                    'message' => __('Le code de livraison saisi ne correspond pas à la sous-commande sélectionnée.'),
-                ];
-            }
+                        $litige = Litige::create([
+                            'sous_commande_id' => $sc->id,
+                            'ouvert_par_user_id' => $user->id,
+                            'ouvert_par' => 'systeme',
+                            'motif' => __("Blocage automatique : :max codes erronés saisis lors d'une demande de remboursement.", ['max' => $maxAttempts]),
+                            'statut' => 'ouvert',
+                        ]);
 
-            // Règle 1 : Refus immédiat si déjà livrée ou déjà remboursée
-            if ($sc->statut === 'livree') {
-                return [
-                    'ok' => false,
-                    'message' => __('Remboursement refusé : le code de livraison a déjà été validé et la commande est marquée comme livrée.'),
-                ];
-            }
+                        LedgerService::enregistrerLitigeOuvert($sc, $litige);
 
-            if ($sc->statut === 'remboursee') {
-                return [
-                    'ok' => false,
-                    'message' => __('Remboursement refusé : cette sous-commande a déjà été remboursée.'),
-                ];
-            }
+                        return [
+                            'type' => 'error',
+                            'message' => __('Code incorrect (:max échecs). Un litige a été ouvert et les fonds sont gelés sous séquestre.', ['max' => $maxAttempts]),
+                        ];
+                    }
 
-            $eligibility = $sc->refundEligibility();
-            if (!$eligibility['eligible']) {
-                return [
-                    'ok' => false,
-                    'message' => $eligibility['reason'],
-                ];
-            }
+                    $sc->save();
 
-            // Remboursement autorisé (statut === 'payee' ou 'en_livraison' >= 72h)
-            // 1. Restauration du stock des annonces
-            foreach ($sc->items as $item) {
-                if ($item->annonce_id) {
-                    /** @var Annonce|null $annonce */
-                    $annonce = Annonce::where('id', $item->annonce_id)->lockForUpdate()->first();
-                    if ($annonce) {
-                        $annonce->stock = (int) $annonce->stock + (int) $item->quantite;
-                        $annonce->save();
+                    return [
+                        'type' => 'error',
+                        'message' => __('Le code de livraison saisi est incorrect.'),
+                    ];
+                }
+
+                $eligibility = $sc->refundEligibility();
+
+                // Cas < 72h en cours de livraison : ouverture automatique d'un Litige Admin (aucun remboursement immédiat)
+                if (!empty($eligibility['opens_dispute'])) {
+                    $sc->statut = 'litige';
+                    $sc->delivery_token = null;
+                    $sc->save();
+
+                    $litige = Litige::create([
+                        'sous_commande_id' => $sc->id,
+                        'ouvert_par_user_id' => $user->id,
+                        'ouvert_par' => 'client',
+                        'motif' => $motifInput !== ''
+                            ? $motifInput
+                            : __('Demande de remboursement avant expiration du délai de 72h en cours de livraison.'),
+                        'statut' => 'ouvert',
+                    ]);
+
+                    LedgerService::enregistrerLitigeOuvert($sc, $litige);
+
+                    return [
+                        'type' => 'dispute',
+                        'message' => __('Ce colis étant en cours de livraison depuis moins de 72h, un Litige Admin (# :id) a été ouvert et les fonds sont gelés sous séquestre pour examen.', ['id' => $litige->id]),
+                    ];
+                }
+
+                if (empty($eligibility['eligible'])) {
+                    return [
+                        'type' => 'error',
+                        'message' => $eligibility['reason'] ?? __('Cette sous-commande n\'est pas éligible au remboursement.'),
+                    ];
+                }
+
+                // Remboursement Stripe vers la carte d'origine (zero-decimal XOF)
+                $stripeRefund = StripeService::refund(
+                    $sc->commande,
+                    (int) $sc->montant,
+                    "refund_sc_{$sc->id}_cmd_{$sc->commande_id}",
+                    'requested_by_customer'
+                );
+
+                $remb = Remboursement::create([
+                    'sous_commande_id' => $sc->id,
+                    'user_id' => $user->id,
+                    'montant' => (int) $sc->montant,
+                    'stripe_refund_id' => $stripeRefund['refund_id'],
+                    'motif' => $motifInput !== '' ? $motifInput : __('Remboursement demandé par le client avec code de sécurité.'),
+                    'statut' => 'traite',
+                    'legacy' => false,
+                ]);
+
+                $sc->statut = 'remboursee';
+                $sc->delivery_token = null;
+                $sc->save();
+
+                foreach ($sc->items as $item) {
+                    if ($item->annonce_id) {
+                        Annonce::where('id', $item->annonce_id)->increment('stock', max(1, (int) $item->quantite));
                     }
                 }
-            }
 
-            // 2. Déduction du solde_en_attente du vendeur
-            /** @var User|null $vendeur */
-            $vendeur = User::where('id', $sc->vendeur_id)->lockForUpdate()->first();
-            if ($vendeur) {
-                $vendeur->solde_en_attente = max(0, (float) ($vendeur->solde_en_attente ?? 0) - (float) $sc->montant_vendeur);
-                $vendeur->saveQuietly();
-            }
+                LedgerService::enregistrerRemboursement($sc, $remb, false);
 
-            // 3. Passage de la sous-commande à 'remboursee'
-            $sc->statut = 'remboursee';
-            $sc->save();
+                $remainingActive = SousCommande::where('commande_id', $sc->commande_id)
+                    ->whereNotIn('statut', ['remboursee', 'annulee'])
+                    ->exists();
+                if (!$remainingActive) {
+                    Commande::where('id', $sc->commande_id)->update(['statut' => 'remboursee']);
+                }
 
-            // 4. Déclenchement du Payout FedaPay Sandbox
-            $payoutRes = FedaPayService::createAndSendPayout(
-                $user,
-                (float) $sc->montant_vendeur,
-                $operateur,
-                $cleanPhone,
-                "Remboursement Sous-commande #{$sc->id}"
-            );
+                return [
+                    'type' => 'refunded',
+                    'message' => __('Remboursement de :amount FCFA effectué sur votre carte bancaire (Réf. Stripe : :ref). Le stock a été restauré.', [
+                        'amount' => number_format((int) $sc->montant, 0, ',', ' '),
+                        'ref' => $stripeRefund['refund_id'],
+                    ]),
+                ];
+            });
+        } catch (\Throwable $e) {
+            Log::error('Erreur remboursement Stripe : ' . $e->getMessage());
 
-            $remboursement = Remboursement::create([
-                'sous_commande_id' => $sc->id,
-                'client_id' => $user->id,
-                'montant' => $sc->montant_vendeur,
-                'operateur' => $operateur,
-                'numero_reception' => $cleanPhone,
-                'statut' => 'traite',
-                'fedapay_payout_id' => $payoutRes['payout_id'],
-                'payout_reference' => $payoutRes['payout_id'],
-            ]);
-
-            return [
-                'ok' => true,
-                'remboursement' => $remboursement,
-                'message' => __('Remboursement de :amount FCFA validé et envoyé vers votre compte :op (:phone) ! Le stock a été restauré.', [
-                    'amount' => number_format((float) $sc->montant_vendeur, 0, ',', ' '),
-                    'op' => strtoupper($operateur),
-                    'phone' => $cleanPhone,
-                ]),
-            ];
-        });
-
-        if (!$result['ok']) {
-            return back()->withInput()->with('error', $result['message']);
+            return redirect()->route('remboursements.index')
+                ->with('error', __('Le remboursement Stripe n\'a pas pu être finalisé : :err', ['err' => $e->getMessage()]));
         }
 
-        return redirect()->route('remboursements.index')
-            ->with('success', $result['message']);
+        if ($outcome['type'] === 'forbidden') {
+            abort(403);
+        }
+
+        $flashKey = match ($outcome['type']) {
+            'refunded' => 'success',
+            'dispute', 'warning' => 'warning',
+            default => 'error',
+        };
+
+        return redirect()->route('remboursements.index')->with($flashKey, $outcome['message']);
     }
 }

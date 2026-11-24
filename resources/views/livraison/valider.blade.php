@@ -1,465 +1,269 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark min-h-full">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ __('Validation de Livraison • Code & Scanner QR') }} | Epsilon</title>
-
+    <title>{{ __('Validation Livreur | Epsilon Marketplace') }}</title>
     <script>
         (function () {
             try {
-                var saved = localStorage.getItem('epsilon_client_theme') || 'dark';
-                document.documentElement.classList.remove('light', 'dark');
-                document.documentElement.classList.add(saved === 'light' ? 'light' : 'dark');
+                var saved = localStorage.getItem('epsilon_client_theme');
+                if (saved === 'light') {
+                    document.documentElement.classList.remove('dark');
+                    document.documentElement.classList.add('light');
+                }
             } catch (e) {}
         })();
     </script>
-
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
-    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { darkMode: 'class' };</script>
     <style>
         :root {
-            --bg-canvas: linear-gradient(135deg, #061124 0%, #0F172A 50%, #0F2952 100%);
-            --panel-bg: rgba(15, 23, 42, 0.84);
+            --bg-canvas: linear-gradient(135deg, #061124 0%, #0A1128 52%, #0F2952 100%);
+            --panel-bg: rgba(10, 25, 50, 0.84);
             --panel-border: rgba(255, 255, 255, 0.16);
-            --subtle-bg: rgba(255, 255, 255, 0.06);
-            --input-bg: rgba(6, 17, 36, 0.78);
             --text-main: #ffffff;
             --text-sub: #cbd5e1;
-            --text-muted: #94a3b8;
-            --accent-emerald: #34d399;
+            --input-bg: rgba(6, 17, 36, 0.72);
         }
         html.light {
-            --bg-canvas: linear-gradient(135deg, #f0f5fb 0%, #e4edf8 52%, #e8f7f0 100%);
-            --panel-bg: rgba(255, 255, 255, 0.94);
-            --panel-border: rgba(15, 23, 42, 0.15);
-            --subtle-bg: rgba(15, 23, 42, 0.05);
-            --input-bg: rgba(255, 255, 255, 0.98);
-            --text-main: #0F172A;
+            --bg-canvas: linear-gradient(135deg, #eff4fb 0%, #e4edf8 52%, #e8f7f0 100%);
+            --panel-bg: rgba(255, 255, 255, 0.92);
+            --panel-border: rgba(10, 17, 40, 0.12);
+            --text-main: #0A1128;
             --text-sub: #334155;
-            --text-muted: #475569;
-            --accent-emerald: #047857;
+            --input-bg: #ffffff;
         }
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background: var(--bg-canvas);
-            color: var(--text-main);
-        }
-        ::view-transition-old(root),
-        ::view-transition-new(root) {
-            animation: none;
-            mix-blend-mode: normal;
-        }
-        ::view-transition-new(root) {
-            z-index: 9999;
-        }
-        .glass-card {
-            background: var(--panel-bg);
-            border: 1px solid var(--panel-border);
-            backdrop-filter: blur(22px) saturate(165%);
-            -webkit-backdrop-filter: blur(22px) saturate(165%);
-        }
-        .glass-subtle {
-            background: var(--subtle-bg);
-            border: 1px solid var(--panel-border);
-        }
-        .glass-divider {
-            border-color: var(--panel-border);
-        }
-        .otp-digit-box {
-            background: var(--input-bg);
-            color: var(--text-main);
-            border: 2px solid rgba(16, 185, 129, 0.45);
-            min-height: 54px;
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
-        }
-        .otp-digit-box:focus {
-            border-color: #10B981;
-            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
-            outline: none;
-        }
-        html.light :is(.text-emerald-200, .text-emerald-300, .text-emerald-400) {
-            color: #065f46 !important;
-        }
-        html.light :is(.text-rose-200, .text-rose-300, .text-rose-400) {
-            color: #9f1239 !important;
-        }
-        html.light .bg-emerald-500\/20 {
-            background-color: rgba(4, 120, 87, 0.12) !important;
-            border-color: rgba(4, 120, 87, 0.32) !important;
-        }
-        html.light .bg-rose-500\/20 {
-            background-color: rgba(190, 18, 60, 0.10) !important;
-            border-color: rgba(190, 18, 60, 0.30) !important;
-        }
-        #qr-reader {
-            max-width: 320px;
-            margin: 0 auto;
-        }
-        #qr-reader video {
-            width: 100% !important;
-            height: auto !important;
-            max-height: 280px !important;
-            object-fit: cover !important;
-            border-radius: 14px;
-        }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-canvas); color: var(--text-main); min-height: 100vh; }
+        .glass-panel { background: var(--panel-bg); border: 1px solid var(--panel-border); backdrop-filter: blur(20px); }
+        .otp-digit { background: var(--input-bg); border: 2px solid var(--panel-border); color: var(--text-main); }
+        .otp-digit:focus { border-color: #10B981; outline: none; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25); }
+        ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+        ::view-transition-new(root) { z-index: 9999; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between p-4 sm:p-6">
-    @php
-        $commande = $sousCommande->commande;
-        $client = $commande?->client;
-        $vendeur = $sousCommande->vendeur;
-        $remainingAttempts = max(0, 5 - (int) $sousCommande->code_attempts);
-    @endphp
-
-    <!-- Topbar -->
-    <header class="max-w-lg w-full mx-auto flex items-center justify-between py-2">
-        <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-[#0A1128] border border-emerald-400/40 flex items-center justify-center text-emerald-400 font-black">
-                E
-            </div>
-            <div>
-                <span class="font-extrabold text-base tracking-tight block leading-none">Epsilon</span>
-                <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">{{ __('Terminal Livraison') }}</span>
-            </div>
-        </a>
-
-        <div class="flex items-center gap-2">
-            <button type="button"
-                    id="btn-courier-theme-toggle"
-                    onclick="toggleCourierTheme(event)"
-                    aria-label="{{ __('Basculer le mode Clair / Sombre (Plein soleil)') }}"
-                    class="w-10 h-10 rounded-xl glass-subtle flex items-center justify-center cursor-pointer hover:border-emerald-400/60 transition">
-                <span class="material-symbols-outlined text-[20px] text-emerald-400" id="courier-theme-icon">light_mode</span>
-            </button>
-            @include('partials.lang_switcher', ['variant' => 'glass', 'glassPrefix' => 'client'])
-        </div>
-    </header>
-
-    <!-- Carte principale Glassmorphism -->
-    <main class="max-w-lg w-full mx-auto my-auto py-4">
-        <div class="glass-card rounded-[26px] p-5 sm:p-7 shadow-2xl space-y-5">
-            <div class="flex items-start justify-between gap-3 border-b glass-divider pb-4">
+<body class="p-4 sm:p-6 flex items-center justify-center">
+    <div class="w-full max-w-lg space-y-5">
+        <!-- Top Bar -->
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-[#047857] text-white flex items-center justify-center shadow-lg">
+                    <span class="material-symbols-outlined text-[22px]">verified_user</span>
+                </div>
                 <div>
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400 block">
-                        {{ $commande?->reference }} • {{ __('Sous-commande') }} #{{ $sousCommande->id }}
+                    <div class="text-base font-extrabold tracking-tight">Epsilon Livraison</div>
+                    <div class="text-[11px] font-semibold" style="color: var(--text-sub);">{{ __('Validation sécurisée sous séquestre') }}</div>
+                </div>
+            </div>
+            <button type="button" onclick="toggleCourierTheme(event)"
+                    class="w-10 h-10 rounded-xl glass-panel flex items-center justify-center cursor-pointer"
+                    aria-label="{{ __('Changer le thème') }}">
+                <span class="material-symbols-outlined text-[20px]">contrast</span>
+            </button>
+        </div>
+
+        @if(session('error'))
+        <div class="glass-panel rounded-2xl p-4 border-l-4 border-rose-500 flex items-start gap-3">
+            <span class="material-symbols-outlined text-rose-500 text-[22px] mt-0.5">error</span>
+            <p class="text-xs sm:text-sm font-bold text-rose-600 dark:text-rose-300">{{ session('error') }}</p>
+        </div>
+        @endif
+
+        @if($justConfirmed)
+        <div class="glass-panel rounded-3xl p-7 text-center space-y-4 shadow-2xl border-emerald-500/40" id="courier-confirmed-card">
+            <div class="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-500 flex items-center justify-center mx-auto">
+                <span class="material-symbols-outlined text-[38px]">check_circle</span>
+            </div>
+            <h1 class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-300">{{ __('Livraison confirmée !') }}</h1>
+            <p class="text-sm leading-relaxed" style="color: var(--text-sub);">
+                {{ __('Le code à 6 chiffres a été validé avec succès pour le colis #:id (:ref).', [
+                    'id' => $justConfirmed['sous_commande_id'] ?? '-',
+                    'ref' => $justConfirmed['reference'] ?? '-',
+                ]) }}
+            </p>
+            <div class="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30">
+                <div class="text-xs font-bold uppercase text-emerald-700 dark:text-emerald-300">{{ __('Montant libéré au vendeur') }}</div>
+                <div class="text-2xl font-black text-emerald-700 dark:text-emerald-300 mt-1">
+                    {{ number_format((int) ($justConfirmed['montant_vendeur'] ?? 0), 0, ',', ' ') }} FCFA
+                </div>
+            </div>
+            <p class="text-xs" style="color: var(--text-sub);">
+                {{ __('Ce lien de validation est désormais verrouillé et invalidé par sécurité.') }}
+            </p>
+        </div>
+        @elseif(!$sousCommande)
+        <div class="glass-panel rounded-3xl p-7 text-center space-y-3 shadow-2xl" id="courier-invalid-card">
+            <div class="w-14 h-14 rounded-full bg-amber-500/15 text-amber-500 flex items-center justify-center mx-auto">
+                <span class="material-symbols-outlined text-[32px]">link_off</span>
+            </div>
+            <h1 class="text-xl font-extrabold">{{ __('Lien de livraison expiré ou invalide') }}</h1>
+            <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-sub);">
+                {{ __('Ce lien a déjà été validé lors d\'une remise en main propre, annulé suite à un litige ou n\'existe plus.') }}
+            </p>
+        </div>
+        @else
+        <div class="glass-panel rounded-3xl p-6 shadow-2xl space-y-5">
+            <!-- Résumé colis -->
+            <div class="pb-4 border-b" style="border-color: var(--panel-border);">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                        {{ __('Colis #:id', ['id' => $sousCommande->id]) }}
                     </span>
-                    <h1 class="text-lg sm:text-xl font-extrabold mt-0.5">
-                        {{ __('Confirmation de réception Client') }}
-                    </h1>
-                    <p class="text-xs opacity-75 mt-0.5">
-                        {{ __('Vendeur :') }} {{ $vendeur ? "{$vendeur->prenom} {$vendeur->nom}" : '#' . $sousCommande->vendeur_id }}
-                        @if($client)
-                            • {{ __('Destinataire :') }} {{ $client->prenom }} {{ $client->nom }}
-                        @endif
-                    </p>
+                    <span class="text-xs font-semibold" style="color: var(--text-sub);">{{ $sousCommande->commande?->reference }}</span>
                 </div>
-                <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 whitespace-nowrap">
-                    {{ number_format((float) $sousCommande->montant_vendeur, 0, ',', ' ') }} FCFA
-                </span>
+                <h1 class="text-xl font-extrabold mt-2">{{ __('Confirmer la remise au client') }}</h1>
+                <div class="grid grid-cols-2 gap-3 mt-3 text-xs">
+                    <div class="p-3 rounded-xl border" style="border-color: var(--panel-border);">
+                        <div class="opacity-70">{{ __('Client acheteur') }}</div>
+                        <div class="font-bold mt-0.5">{{ $sousCommande->commande?->client ? trim("{$sousCommande->commande->client->prenom} {$sousCommande->commande->client->nom}") : '-' }}</div>
+                    </div>
+                    <div class="p-3 rounded-xl border" style="border-color: var(--panel-border);">
+                        <div class="opacity-70">{{ __('Montant sous séquestre') }}</div>
+                        <div class="font-extrabold text-emerald-600 dark:text-emerald-300 mt-0.5">{{ number_format((int) $sousCommande->montant, 0, ',', ' ') }} FCFA</div>
+                    </div>
+                </div>
             </div>
 
-            <!-- Messages Flash -->
-            @if(session('success'))
-                <div class="p-4 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs sm:text-sm font-bold flex items-center gap-2.5">
-                    <span class="material-symbols-outlined text-emerald-400 text-[22px]">verified</span>
-                    <span>{{ session('success') }}</span>
-                </div>
-            @endif
-
-            @if(session('error') || (isset($errors) && $errors->any()))
-                <div class="p-4 rounded-2xl bg-rose-500/20 border border-rose-400/50 text-rose-200 text-xs sm:text-sm font-bold flex items-center gap-2.5">
-                    <span class="material-symbols-outlined text-rose-400 text-[22px]">error</span>
-                    <span>{{ session('error') ?? $errors->first() }}</span>
-                </div>
-            @endif
-
-            <!-- Récapitulatif des articles du colis -->
-            <div class="p-3.5 rounded-2xl glass-subtle space-y-2 text-xs">
-                <span class="text-[10px] font-extrabold uppercase tracking-wider opacity-70 block">{{ __('Contenu du colis') }}</span>
-                @foreach($sousCommande->items as $item)
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="font-semibold truncate">{{ $item->annonce?->titre ?? ('Article #' . $item->annonce_id) }} (x{{ $item->quantite }})</span>
-                        <span class="font-bold text-emerald-400">{{ number_format((float) $item->prix_unitaire * (int) $item->quantite, 0, ',', ' ') }} FCFA</span>
-                    </div>
-                @endforeach
-            </div>
-
-            @if($sousCommande->statut === 'livree')
-                <!-- État livré confirmé -->
-                <div class="p-6 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400/60 text-center space-y-2">
-                    <div class="w-14 h-14 rounded-2xl bg-emerald-500 text-white flex items-center justify-center mx-auto shadow-lg">
-                        <span class="material-symbols-outlined text-[32px]">task_alt</span>
-                    </div>
-                    <h2 class="text-xl font-black text-emerald-300">{{ __('Livraison confirmée ✅') }}</h2>
-                    <p class="text-xs opacity-85">
-                        {{ __('Validée le') }} {{ $sousCommande->delivered_at?->format('d/m/Y à H:i') }}.
-                        {{ __('Les fonds sous séquestre ont été transférés sur le solde disponible du vendeur.') }}
-                    </p>
-                </div>
-            @elseif($sousCommande->statut === 'remboursee')
-                <div class="p-5 rounded-2xl bg-rose-500/20 border border-rose-400/40 text-center text-xs font-bold text-rose-200">
-                    {{ __('Cette sous-commande a été annulée et remboursée au client.') }}
-                </div>
-            @elseif($remainingAttempts <= 0 || $sousCommande->statut === 'litige')
-                <div class="p-5 rounded-2xl bg-rose-500/20 border border-rose-400/40 text-center space-y-1">
-                    <span class="material-symbols-outlined text-rose-400 text-3xl">lock</span>
-                    <p class="text-sm font-extrabold text-rose-200">{{ __('Validation verrouillée (5/5 tentatives utilisées)') }}</p>
-                    <p class="text-xs opacity-80">{{ __('Contactez le support Epsilon pour débloquer ce colis.') }}</p>
+            @if(!in_array($sousCommande->statut, ['en_preparation', 'en_livraison'], true))
+                <div class="p-4 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-xs font-bold text-amber-800 dark:text-amber-200">
+                    {{ __('Ce colis est actuellement au statut « :statut » et ne peut pas être validé.', ['statut' => $sousCommande->statut]) }}
                 </div>
             @else
-                <!-- 1. Formulaire de saisie du code à 6 chiffres (Signature Client : 6 cases tactiles + champ maître synchronisé) -->
-                <form id="delivery-validation-form" action="{{ route('livraison.validate', ['delivery_token' => $sousCommande->delivery_token]) }}" method="POST" class="space-y-4">
-                    @csrf
-                    <div class="space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <label for="delivery-code-input" class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
-                                {{ __('Code de confirmation client (6 chiffres)') }}
-                            </label>
-                            <span class="text-[11px] font-bold opacity-80">
-                                {{ __('Tentatives restantes :') }} {{ $remainingAttempts }}/5
-                            </span>
-                        </div>
+                <!-- Scanner QR Caméra -->
+                <div class="space-y-2.5">
+                    <button type="button" id="btn-start-qr" onclick="toggleQrScanner()"
+                            class="w-full py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition shadow">
+                        <span class="material-symbols-outlined text-[20px]">qr_code_scanner</span>
+                        <span>{{ __('Scanner le QR Code du client') }}</span>
+                    </button>
+                    <div id="qr-reader" class="hidden rounded-2xl overflow-hidden border border-sky-500/30"></div>
+                </div>
 
-                        <!-- 6 cases tactiles larges et lisibles au soleil -->
-                        <div class="grid grid-cols-6 gap-2 sm:gap-2.5" id="otp-boxes-container" role="group" aria-label="{{ __('6 chiffres du code de livraison') }}">
+                <!-- Saisie Manuelle Code à 6 chiffres -->
+                <form action="{{ route('livraison.validate', $deliveryToken) }}" method="POST" id="form-validate-delivery" class="space-y-4">
+                    @csrf
+                    <div class="space-y-2 text-center">
+                        <label for="otp-0" class="block text-xs font-bold uppercase tracking-wider" style="color: var(--text-sub);">
+                            {{ __('Ou saisir les 6 chiffres donnés par le client') }}
+                        </label>
+                        <div class="flex items-center justify-center gap-2 sm:gap-2.5" id="otp-boxes-container">
                             @for($i = 0; $i < 6; $i++)
-                                <input type="text"
-                                       inputmode="numeric"
-                                       pattern="[0-9]*"
-                                       maxlength="1"
-                                       data-otp-index="{{ $i }}"
-                                       aria-label="{{ __('Chiffre') }} {{ $i + 1 }}"
-                                       class="otp-digit-box w-full h-14 rounded-xl text-center text-2xl font-black font-mono" />
+                                <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1"
+                                       id="otp-{{ $i }}" data-otp-index="{{ $i }}"
+                                       autocomplete="{{ $i === 0 ? 'one-time-code' : 'off' }}"
+                                       aria-label="{{ __('Chiffre :n du code', ['n' => $i + 1]) }}"
+                                       class="otp-digit w-11 h-14 sm:w-12 sm:h-16 rounded-xl text-center text-2xl font-black font-mono transition" />
                             @endfor
                         </div>
-
-                        <!-- Champ maître synchronisé (compatible saisie directe, collage et scan QR) -->
-                        <input type="text"
-                               id="delivery-code-input"
-                               name="delivery_code"
-                               inputmode="numeric"
-                               maxlength="60"
-                               required
-                               autocomplete="one-time-code"
-                               placeholder="••••••"
-                               aria-label="{{ __('Saisie complète du code à 6 chiffres') }}"
-                               class="w-full text-center text-lg font-black tracking-[0.35em] font-mono py-2.5 px-4 rounded-xl glass-subtle focus:outline-none focus:ring-2 focus:ring-emerald-400" />
-                    </div>
-
-                    <button type="submit" id="btn-submit-delivery-code" class="w-full min-h-[48px] py-3.5 px-5 rounded-2xl bg-[#047857] hover:bg-[#059669] text-white font-extrabold text-sm shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
-                        <span class="material-symbols-outlined text-[20px]">draw</span>
-                        <span>{{ __('Valider le code & Confirmer la livraison') }}</span>
-                    </button>
-                </form>
-
-                <!-- 2. Juste en dessous du formulaire de code : Bouton "Scanner le code QR" -->
-                <div class="pt-3 border-t glass-divider space-y-3">
-                    <button type="button"
-                            id="btn-start-qr-scanner"
-                            onclick="toggleQrScanner()"
-                            class="w-full min-h-[46px] py-3 px-4 rounded-2xl glass-subtle hover:border-emerald-400/60 font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer">
-                        <span class="material-symbols-outlined text-emerald-400 text-[21px]">qr_code_scanner</span>
-                        <span id="qr-btn-label">{{ __('Scanner le code QR') }}</span>
-                    </button>
-
-                    <div id="qr-reader-wrapper" class="hidden space-y-2">
-                        <div id="qr-reader" class="w-full rounded-2xl overflow-hidden border-2 border-emerald-400/60 bg-black/80"></div>
-                        <p id="qr-scanner-status" class="text-[11px] text-center opacity-80">
-                            {{ __('Pointez la caméra vers le QR Code présent en haut de l\'e-mail du client.') }}
+                        <input type="hidden" name="code" id="hidden-delivery-code" value="">
+                        <p class="text-[11px]" style="color: var(--text-sub);">
+                            {{ __('Tentatives restantes avant litige automatique : :rem / 5', ['rem' => max(0, 5 - (int) $sousCommande->tentatives_code)]) }}
                         </p>
                     </div>
-                </div>
+
+                    <button type="submit" id="btn-submit-delivery-code"
+                            class="w-full py-3.5 px-4 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white font-extrabold text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer transition">
+                        <span class="material-symbols-outlined text-[20px]">check_circle</span>
+                        <span>{{ __('Valider la livraison et libérer les fonds') }}</span>
+                    </button>
+                </form>
             @endif
         </div>
-    </main>
+        @endif
+    </div>
 
-    <footer class="max-w-lg w-full mx-auto text-center text-[11px] opacity-60 py-2">
-        Epsilon Marketplace • {{ __('Protection Séquestre FedaPay') }}
-    </footer>
-
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
     <script>
-        let html5QrScanner = null;
-        let qrScannerActive = false;
-
-        function syncCourierThemeIcon() {
-            const icon = document.getElementById('courier-theme-icon');
-            if (!icon) return;
-            const isLight = document.documentElement.classList.contains('light');
-            icon.textContent = isLight ? 'dark_mode' : 'light_mode';
-        }
-
-        function toggleCourierTheme(evt) {
-            const html = document.documentElement;
-            const nextMode = html.classList.contains('light') ? 'dark' : 'light';
-
-            const applyTheme = () => {
-                html.classList.remove('light', 'dark');
-                html.classList.add(nextMode);
-                try {
-                    localStorage.setItem('epsilon_client_theme', nextMode);
-                } catch (e) {}
-                syncCourierThemeIcon();
+        function toggleCourierTheme(event) {
+            const apply = () => {
+                const isLight = document.documentElement.classList.contains('light');
+                document.documentElement.classList.toggle('light', !isLight);
+                document.documentElement.classList.toggle('dark', isLight);
+                try { localStorage.setItem('epsilon_client_theme', isLight ? 'dark' : 'light'); } catch (e) {}
             };
-
-            const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (prefersReducedMotion || typeof document.startViewTransition !== 'function') {
-                applyTheme();
-                return;
+            if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                return apply();
             }
-
-            const e = evt || window.event;
-            const x = (e && typeof e.clientX === 'number') ? e.clientX : (window.innerWidth / 2);
-            const y = (e && typeof e.clientY === 'number') ? e.clientY : (window.innerHeight / 2);
-            const endRadius = Math.hypot(
-                Math.max(x, window.innerWidth - x),
-                Math.max(y, window.innerHeight - y)
-            );
-
-            const transition = document.startViewTransition(() => {
-                applyTheme();
-            });
-
-            transition.ready.then(() => {
+            const t = document.startViewTransition(apply);
+            t.ready.then(() => {
+                const x = event.clientX || window.innerWidth / 2;
+                const y = event.clientY || 30;
+                const maxR = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
                 document.documentElement.animate(
-                    {
-                        clipPath: [
-                            `circle(0px at ${x}px ${y}px)`,
-                            `circle(${endRadius}px at ${x}px ${y}px)`
-                        ]
-                    },
-                    {
-                        duration: 2800,
-                        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-                        pseudoElement: '::view-transition-new(root)'
-                    }
+                    { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${maxR}px at ${x}px ${y}px)`] },
+                    { duration: 2800, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' }
                 );
             });
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
-            syncCourierThemeIcon();
+        const otpInputs = Array.from(document.querySelectorAll('.otp-digit'));
+        const hiddenCode = document.getElementById('hidden-delivery-code');
 
-            const masterInput = document.getElementById('delivery-code-input');
-            const otpBoxes = Array.from(document.querySelectorAll('.otp-digit-box'));
-            if (!masterInput || otpBoxes.length !== 6) return;
+        function syncHiddenCode() {
+            if (hiddenCode) {
+                hiddenCode.value = otpInputs.map(el => el.value.replace(/\D/g, '').slice(0, 1)).join('');
+            }
+        }
 
-            const syncBoxesToMaster = () => {
-                masterInput.value = otpBoxes.map((b) => (b.value || '').replace(/[^0-9]/g, '')).join('');
-            };
-
-            const syncMasterToBoxes = (val) => {
-                const digits = String(val || '').replace(/[^0-9]/g, '').slice(0, 6);
-                otpBoxes.forEach((box, idx) => {
-                    box.value = digits[idx] || '';
-                });
-            };
-
-            otpBoxes.forEach((box, idx) => {
-                box.addEventListener('input', (e) => {
-                    const digit = (e.target.value || '').replace(/[^0-9]/g, '').slice(-1);
-                    e.target.value = digit;
-                    syncBoxesToMaster();
-                    if (digit && idx < 5) {
-                        otpBoxes[idx + 1].focus();
-                    }
-                });
-
-                box.addEventListener('keydown', (e) => {
-                    if (e.key === 'Backspace' && !box.value && idx > 0) {
-                        otpBoxes[idx - 1].focus();
-                        otpBoxes[idx - 1].value = '';
-                        syncBoxesToMaster();
-                    }
-                });
-
-                box.addEventListener('paste', (e) => {
-                    const pasted = (e.clipboardData || window.clipboardData)?.getData('text') || '';
-                    const digits = pasted.replace(/[^0-9]/g, '').slice(0, 6);
-                    if (digits.length > 0) {
-                        e.preventDefault();
-                        syncMasterToBoxes(digits);
-                        masterInput.value = digits;
-                        otpBoxes[Math.min(5, digits.length - 1)].focus();
-                    }
-                });
+        otpInputs.forEach((input, idx) => {
+            input.addEventListener('input', (e) => {
+                const digits = e.target.value.replace(/\D/g, '');
+                if (digits.length > 1) {
+                    digits.slice(0, 6).split('').forEach((d, k) => {
+                        if (otpInputs[k]) otpInputs[k].value = d;
+                    });
+                    syncHiddenCode();
+                    otpInputs[Math.min(5, digits.length - 1)]?.focus();
+                    return;
+                }
+                e.target.value = digits;
+                syncHiddenCode();
+                if (digits && idx < 5) otpInputs[idx + 1]?.focus();
             });
 
-            masterInput.addEventListener('input', () => {
-                syncMasterToBoxes(masterInput.value);
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && !input.value && idx > 0) {
+                    otpInputs[idx - 1]?.focus();
+                }
             });
         });
 
-        function extractSixDigitCode(decodedText) {
-            if (!decodedText) return '';
-            const codeMatch = String(decodedText).match(/CODE:(\d{6})\b/i) || String(decodedText).match(/\b(\d{6})\b/);
-            return codeMatch ? codeMatch[1] : '';
-        }
-
-        function onQrCodeDecoded(decodedText) {
-            const sixDigits = extractSixDigitCode(decodedText);
-            const input = document.getElementById('delivery-code-input');
-            const form = document.getElementById('delivery-validation-form');
-
-            if (input) {
-                input.value = sixDigits || decodedText;
-            }
-
-            if (html5QrScanner && qrScannerActive) {
-                html5QrScanner.stop().catch(() => {});
-                qrScannerActive = false;
-            }
-
-            if (form && (sixDigits.length === 6 || decodedText)) {
-                form.submit();
-            }
-        }
-
-        async function toggleQrScanner() {
-            const wrapper = document.getElementById('qr-reader-wrapper');
-            const statusEl = document.getElementById('qr-scanner-status');
-            const labelEl = document.getElementById('qr-btn-label');
-
-            if (!wrapper) return;
-
-            if (qrScannerActive && html5QrScanner) {
-                try {
-                    await html5QrScanner.stop();
-                } catch (e) {}
-                qrScannerActive = false;
-                wrapper.classList.add('hidden');
-                if (labelEl) labelEl.textContent = @js(__('Scanner le code QR'));
+        let qrScannerInstance = null;
+        function toggleQrScanner() {
+            const box = document.getElementById('qr-reader');
+            if (!box) return;
+            if (!box.classList.contains('hidden')) {
+                box.classList.add('hidden');
+                qrScannerInstance?.stop().catch(() => {});
                 return;
             }
-
-            wrapper.classList.remove('hidden');
-            if (labelEl) labelEl.textContent = @js(__('Fermer la caméra QR'));
-
+            box.classList.remove('hidden');
             if (typeof Html5Qrcode === 'undefined') {
-                if (statusEl) statusEl.textContent = @js(__('Module caméra QR indisponible sur cet appareil.'));
+                box.innerHTML = '<div class="p-4 text-xs text-center">{{ __("Scanner caméra indisponible sur cet appareil : saisissez les 6 chiffres ci-dessous.") }}</div>';
                 return;
             }
-
-            try {
-                html5QrScanner = new Html5Qrcode('qr-reader');
-                qrScannerActive = true;
-                await html5QrScanner.start(
-                    { facingMode: 'environment' },
-                    { fps: 10, qrbox: { width: 220, height: 220 } },
-                    (decodedText) => onQrCodeDecoded(decodedText),
-                    () => {}
-                );
-            } catch (err) {
-                qrScannerActive = false;
-                if (statusEl) {
-                    statusEl.textContent = @js(__('Impossible d\'accéder à la caméra. Autorisez l\'accès caméra ou saisissez le code à 6 chiffres ci-dessus.'));
-                }
-            }
+            qrScannerInstance = new Html5Qrcode('qr-reader');
+            qrScannerInstance.start(
+                { facingMode: 'environment' },
+                { fps: 10, qrbox: 220 },
+                (decodedText) => {
+                    const match = String(decodedText).match(/(\d{6})/);
+                    if (match) {
+                        const code = match[1];
+                        code.split('').forEach((d, k) => { if (otpInputs[k]) otpInputs[k].value = d; });
+                        syncHiddenCode();
+                        qrScannerInstance.stop().catch(() => {});
+                        document.getElementById('form-validate-delivery')?.submit();
+                    }
+                },
+                () => {}
+            ).catch(() => {
+                box.innerHTML = '<div class="p-4 text-xs text-center">{{ __("Caméra non autorisée : saisissez le code manuellement ci-dessous.") }}</div>';
+            });
         }
     </script>
 </body>

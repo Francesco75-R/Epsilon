@@ -175,18 +175,24 @@
             </div>
 
             <div class="space-y-2.5 pt-2">
-                <form action="{{ route('checkout.fedapay') }}" method="POST" id="form-checkout-fedapay" onsubmit="const b = document.getElementById('btn-pay-fedapay'); if(b){ b.disabled = true; }">
+                <form action="{{ route('checkout.stripe') }}" method="POST" id="form-checkout-stripe" onsubmit="const b = document.getElementById('btn-pay-stripe'); if(b){ b.disabled = true; }">
                     @csrf
                     <input type="hidden" name="checkout_token" value="{{ bin2hex(random_bytes(12)) }}">
-                    <button type="submit" id="btn-pay-fedapay" class="btn-primary w-full py-3.5 px-4 rounded-xl bg-[#047857] hover:bg-[#059669] text-white font-semibold text-sm shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer" style="box-shadow: 0 4px 16px rgba(16, 185, 129, 0.30);">
-                        <span class="material-symbols-outlined text-[20px]">verified_user</span>
-                        <span>{{ __('Procéder au paiement sécurisé') }}</span>
+                    <button type="submit" id="btn-pay-stripe" class="btn-primary w-full py-3.5 px-4 rounded-xl bg-[#047857] hover:bg-[#059669] text-white font-semibold text-sm shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer" style="box-shadow: 0 4px 16px rgba(16, 185, 129, 0.30);">
+                        <span class="material-symbols-outlined text-[20px]">credit_card</span>
+                        <span>{{ __('Payer par carte (Stripe)') }}</span>
                     </button>
                 </form>
 
-                <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200/80 text-[11px] text-emerald-900 leading-relaxed flex items-start gap-2">
-                    <span class="material-symbols-outlined text-[16px] text-emerald-600 flex-shrink-0 mt-0.5">lock</span>
-                    <span>{{ __('Paiement protégé sous séquestre : le vendeur n\'est payé qu\'après validation de votre code ou QR Code à la livraison.') }}</span>
+                <div class="flex items-center justify-center gap-2 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                    <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-white/10">VISA</span>
+                    <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-white/10">Mastercard</span>
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">Stripe Escrow</span>
+                </div>
+
+                <div class="p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/25 text-[11px] text-emerald-900 dark:text-emerald-200 leading-relaxed flex items-start gap-2">
+                    <span class="material-symbols-outlined text-[16px] text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5">lock</span>
+                    <span>{{ __('Paiement par carte bancaire protégé sous séquestre : le vendeur n\'est payé qu\'après validation de votre code ou QR Code à la livraison.') }}</span>
                 </div>
 
                 <a href="{{ route('commandes.index') }}" class="w-full py-2.5 px-4 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs transition-all flex items-center justify-center gap-1.5">

@@ -72,6 +72,10 @@ class AppServiceProvider extends ServiceProvider
             'signalements.*',
             'messages.*',
             'annonces.*',
+            'commandes.*',
+            'remboursements.*',
+            'portefeuille.*',
+            'transactions.*',
         ], function ($view) {
             $headerCartUnreadCount = 0;
             $headerFavUnreadCount = 0;
@@ -239,7 +243,10 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('delivery-code', function (Request $request) {
-            return Limit::perMinute(8)->by($request->ip());
+            return [
+                Limit::perMinute(8)->by((string) $request->ip()),
+                Limit::perMinute(8)->by($request->ip() . '|' . (string) $request->route('delivery_token')),
+            ];
         });
     }
 }

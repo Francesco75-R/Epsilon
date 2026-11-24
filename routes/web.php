@@ -12,9 +12,11 @@ use App\Http\Controllers\FavoriController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\PanierController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ClientTransactionController;
 use App\Http\Controllers\LivraisonController;
 use App\Http\Controllers\RemboursementController;
 use App\Http\Controllers\VendeurWalletController;
+use App\Http\Controllers\AdminFinanceController;
 use App\Http\Controllers\SignalementController;
 use App\Http\Controllers\VerificationController;
 use App\Http\Controllers\ForgotPasswordController;
@@ -114,6 +116,17 @@ Route::prefix('admin')->group(function () {
         // Rapports & Journal d'activité
         Route::get('/rapports', [AdminDashboardController::class, 'rapports'])->name('admin.rapports');
         Route::get('/journal', [AdminDashboardController::class, 'journal'])->name('admin.journal');
+
+        // Finances, Séquestre Stripe, Retraits Vendeurs (RIB) & Litiges
+        Route::get('/portefeuille', [AdminFinanceController::class, 'portefeuille'])->name('admin.portefeuille');
+        Route::get('/transactions', [AdminFinanceController::class, 'transactions'])->name('admin.transactions');
+        Route::get('/transactions/commande/{commande}', [AdminFinanceController::class, 'commandeDetail'])->whereNumber('commande')->name('admin.transactions.commande');
+        Route::get('/retraits', [AdminFinanceController::class, 'retraits'])->name('admin.retraits');
+        Route::post('/retraits/{payout}/approuver', [AdminFinanceController::class, 'approveRetrait'])->whereNumber('payout')->name('admin.retraits.approuver');
+        Route::post('/retraits/{payout}/payer', [AdminFinanceController::class, 'payRetrait'])->whereNumber('payout')->name('admin.retraits.payer');
+        Route::post('/retraits/{payout}/rejeter', [AdminFinanceController::class, 'rejectRetrait'])->whereNumber('payout')->name('admin.retraits.rejeter');
+        Route::get('/litiges', [AdminFinanceController::class, 'litiges'])->name('admin.litiges');
+        Route::post('/litiges/{litige}/resoudre', [AdminFinanceController::class, 'resolveLitige'])->whereNumber('litige')->name('admin.litiges.resoudre');
     });
 });
 
@@ -170,26 +183,34 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile/verify', [VerificationController::class, 'create'])->name('verification.create');
     Route::post('/profile/verify', [VerificationController::class, 'store'])->middleware('throttle:listings-write')->name('verification.store');
 
-    // Paiement sous séquestre FedaPay Sandbox & Commandes
-    Route::post('/checkout/fedapay', [CheckoutController::class, 'checkout'])->middleware('throttle:listings-write')->name('checkout.fedapay');
-    Route::get('/checkout/sandbox/{commande}', [CheckoutController::class, 'simulateSandbox'])->whereNumber('commande')->name('checkout.sandbox.simulate');
+    // Paiement par carte bancaire Stripe Checkout (Séquestre) & Commandes
+    Route::post('/checkout/stripe', [CheckoutController::class, 'checkout'])->middleware('throttle:listings-write')->name('checkout.stripe');
+    Route::get('/checkout/stripe/success', [CheckoutController::class, 'stripeSuccess'])->name('checkout.stripe.success');
+    Route::get('/checkout/stripe/cancel/{commande?}', [CheckoutController::class, 'stripeCancel'])->whereNumber('commande')->name('checkout.stripe.cancel');
     Route::get('/dashboard/commandes', [CheckoutController::class, 'index'])->name('commandes.index');
+    Route::get('/dashboard/commandes/{commande}/recu', [CheckoutController::class, 'downloadReceipt'])->whereNumber('commande')->name('commandes.receipt');
     Route::post('/dashboard/commandes/sous-commande/{id}/expedier', [LivraisonController::class, 'markInDelivery'])->whereNumber('id')->middleware('throttle:listings-write')->name('livraison.mark-shipping');
+    Route::post('/dashboard/commandes/sous-commande/{id}/litige', [LivraisonController::class, 'openDispute'])->whereNumber('id')->middleware('throttle:listings-write')->name('sous_commandes.litige');
 
-    // Remboursements Client (Règle des 72h)
+    // Remboursements & Litiges Client (carte bancaire Stripe, règle des 72h)
     Route::get('/dashboard/remboursements', [RemboursementController::class, 'index'])->name('remboursements.index');
     Route::post('/dashboard/remboursements', [RemboursementController::class, 'store'])->middleware('throttle:listings-write')->name('remboursements.store');
 
-    // Portefeuille Vendeur, Coordonnées Flooz/TMoney/Banque & Retraits FedaPay Payout
+    // Journal financier acheteur (tous membres)
+    Route::get('/dashboard/transactions', [ClientTransactionController::class, 'index'])->name('transactions.index');
+    Route::get('/dashboard/transactions/{transaction}', [ClientTransactionController::class, 'show'])->whereNumber('transaction')->name('transactions.show');
+
+    // Portefeuille Vendeur, RIB bancaire chiffré, Journal & Retraits manuels
     Route::get('/dashboard/portefeuille', [VendeurWalletController::class, 'index'])->name('portefeuille.index');
-    Route::post('/dashboard/portefeuille/methodes', [VendeurWalletController::class, 'storeMethod'])->middleware('throttle:listings-write')->name('portefeuille.methods.store');
+    Route::get('/dashboard/portefeuille/journal', [VendeurWalletController::class, 'journal'])->name('portefeuille.journal');
+    Route::post('/dashboard/portefeuille/comptes-bancaires', [VendeurWalletController::class, 'storeBankAccount'])->middleware('throttle:listings-write')->name('portefeuille.rib.store');
+    Route::put('/dashboard/portefeuille/comptes-bancaires/{compte}', [VendeurWalletController::class, 'updateBankAccount'])->whereNumber('compte')->middleware('throttle:listings-write')->name('portefeuille.rib.update');
+    Route::delete('/dashboard/portefeuille/comptes-bancaires/{compte}', [VendeurWalletController::class, 'destroyBankAccount'])->whereNumber('compte')->middleware('throttle:listings-write')->name('portefeuille.rib.destroy');
     Route::post('/dashboard/portefeuille/retirer', [VendeurWalletController::class, 'withdraw'])->middleware('throttle:listings-write')->name('portefeuille.withdraw');
 });
 
-// Callback & Webhook FedaPay + Validation publique de livraison par Code 6 chiffres / Scanner QR
-Route::match(['get', 'post'], '/checkout/fedapay/callback/{commande?}', [CheckoutController::class, 'callback'])->name('checkout.fedapay.callback');
-Route::match(['get', 'post'], '/checkout/callback/{commande?}', [CheckoutController::class, 'callback'])->name('checkout.callback');
-Route::post('/webhooks/fedapay', [CheckoutController::class, 'webhook'])->name('webhooks.fedapay');
+// Webhook Stripe officiel (vérification de signature cryptographique obligatoire) & Validation livreur mobile
+Route::post('/stripe/webhook', [CheckoutController::class, 'stripeWebhook'])->name('stripe.webhook');
 Route::get('/livraison/valider/{delivery_token}', [LivraisonController::class, 'show'])->name('livraison.show');
 Route::post('/livraison/valider/{delivery_token}', [LivraisonController::class, 'validateCode'])->middleware('throttle:delivery-code')->name('livraison.validate');
 
