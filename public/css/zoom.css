@@ -1,0 +1,105 @@
+/* Epsilon - Animation de zoom au survol (style icônes dock macOS / iPhone) */
+
+.zoom-sm,
+.zoom-md,
+.zoom-lg,
+.zoom-icon {
+    transform-origin: center center;
+    will-change: transform;
+}
+
+.zoom-sm,
+.zoom-icon {
+    --zoom: 1.18;
+}
+
+.zoom-md {
+    --zoom: 1.06;
+}
+
+.zoom-lg {
+    --zoom: 1.025;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .zoom-sm,
+    .zoom-md,
+    .zoom-lg,
+    .zoom-icon {
+        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                    box-shadow 0.3s ease;
+    }
+
+    .zoom-sm:hover,
+    .zoom-md:hover,
+    .zoom-lg:hover,
+    .zoom-icon:hover,
+    .nav-zoom:hover .zoom-icon {
+        transform: scale(var(--zoom)) translateZ(0);
+        position: relative;
+        z-index: 20;
+    }
+
+    .zoom-md:hover,
+    .zoom-lg:hover {
+        box-shadow: 0 18px 36px -14px rgba(10, 17, 40, 0.38);
+    }
+
+    html.light .zoom-md:hover,
+    html.light .zoom-lg:hover {
+        box-shadow: 0 18px 36px -14px rgba(10, 17, 40, 0.16);
+    }
+
+    .zoom-sm:hover,
+    .zoom-icon:hover {
+        box-shadow: 0 8px 18px -6px rgba(10, 17, 40, 0.28);
+    }
+}
+
+/* Tactile : retour d'appui */
+.zoom-sm:active,
+.zoom-md:active,
+.zoom-lg:active,
+.zoom-icon:active {
+    transform: scale(0.97);
+    transition: transform 0.12s ease-out;
+}
+
+/* Ne jamais zoomer le shell, les tableaux, les champs ou les cases OTP */
+#epsilon-glass-shell,
+table,
+table tr,
+input,
+select,
+textarea,
+.otp-digit {
+    --zoom: 1;
+}
+
+/* Laisser de l'air aux éléments agrandis */
+#sidebar-nav,
+[role="tablist"],
+.zoom-parent {
+    overflow: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .zoom-sm,
+    .zoom-md,
+    .zoom-lg,
+    .zoom-icon {
+        transition: none !important;
+        will-change: auto;
+    }
+
+    .zoom-sm:hover,
+    .zoom-md:hover,
+    .zoom-lg:hover,
+    .zoom-icon:hover,
+    .zoom-sm:active,
+    .zoom-md:active,
+    .zoom-lg:active,
+    .zoom-icon:active {
+        transform: none !important;
+    }
+}

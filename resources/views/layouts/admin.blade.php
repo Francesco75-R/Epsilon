@@ -306,6 +306,7 @@
 
     @stack('styles')
     <x-dashboard.theme-styles />
+    <link rel="stylesheet" href="{{ asset('css/zoom.css') }}?v={{ @filemtime(public_path('css/zoom.css')) }}">
 </head>
 
 <body class="admin-canvas min-h-screen antialiased selection:bg-emerald-500 selection:text-white relative overflow-x-hidden">

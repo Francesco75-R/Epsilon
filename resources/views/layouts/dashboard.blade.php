@@ -469,6 +469,7 @@
     </style>
 
     <x-dashboard.theme-styles />
+    <link rel="stylesheet" href="{{ asset('css/zoom.css') }}?v={{ @filemtime(public_path('css/zoom.css')) }}">
 
     @stack('styles')
 </head>

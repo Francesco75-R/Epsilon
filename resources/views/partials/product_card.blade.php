@@ -33,7 +33,7 @@ $stockDispo = max(0, (int) ($ad->stock ?? 1));
 $isFav = in_array((int) $ad->id, $userFavoriIds ?? [], true);
 @endphp
 
-<div class="listing-item product-card group bg-white rounded-2xl border border-slate-200/80 hover:border-secondary/40 shadow-[0_2px_12px_rgba(15,23,42,0.04)] hover:shadow-[0_16px_32px_rgba(15,23,42,0.09)] transition-all duration-300 hover:-translate-y-1.5 flex flex-col overflow-hidden cursor-pointer"
+<div class="listing-item product-card zoom-lg group bg-white rounded-2xl border border-slate-200/80 hover:border-secondary/40 shadow-[0_2px_12px_rgba(15,23,42,0.04)] flex flex-col overflow-hidden cursor-pointer"
     data-cat="{{ $catSlug }}"
     data-ad-id="{{ $ad->id }}"
     data-ad-user-id="{{ $ad->user_id }}"
@@ -65,7 +65,7 @@ $isFav = in_array((int) $ad->id, $userFavoriIds ?? [], true);
         <!-- Bouton Favoris -->
         <button type="button"
             data-ad-id="{{ $ad->id }}"
-            class="fav-btn {{ $isFav ? 'active text-red-500' : 'text-slate-500 hover:text-red-500' }} absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur-md hover:bg-white flex items-center justify-center transition-all shadow-sm hover:scale-110 cursor-pointer z-10"
+            class="fav-btn zoom-sm {{ $isFav ? 'active text-red-500' : 'text-slate-500 hover:text-red-500' }} absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur-md hover:bg-white flex items-center justify-center shadow-sm cursor-pointer z-10"
             onclick="event.stopPropagation(); toggleFav(this);"
             title="{{ $isFav ? __('Retirer des favoris') : __('Ajouter aux favoris') }}">
             <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' {{ $isFav ? '1' : '0' }};">favorite</span>
@@ -76,7 +76,7 @@ $isFav = in_array((int) $ad->id, $userFavoriIds ?? [], true);
             data-photos="{{ json_encode($photoUrls) }}"
             data-titre="{{ $ad->titre }}"
             onclick="event.stopPropagation(); openGalleryFromElement(this);"
-            class="absolute bottom-3 right-3 bg-slate-900/85 hover:bg-secondary text-white text-xs font-bold px-3 py-1.5 rounded-xl backdrop-blur-md shadow-md inline-flex items-center gap-1.5 transition-all cursor-pointer hover:scale-105 z-10">
+            class="zoom-sm absolute bottom-3 right-3 bg-slate-900/85 hover:bg-secondary text-white text-xs font-bold px-3 py-1.5 rounded-xl backdrop-blur-md shadow-md inline-flex items-center gap-1.5 cursor-pointer z-10">
             <span class="material-symbols-outlined text-[16px] text-secondary-fixed">photo_library</span>
             <span>{{ __('Photos') }} ({{ $photoCount }})</span>
         </button>

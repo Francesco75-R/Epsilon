@@ -13,7 +13,7 @@
     };
 @endphp
 
-<span {{ $attributes->merge(['class' => "px-2.5 py-0.5 rounded-full text-[11px] font-bold border inline-flex items-center gap-1 whitespace-nowrap {$cls}"]) }}>
+<span {{ $attributes->merge(['class' => "zoom-sm px-2.5 py-0.5 rounded-full text-[11px] font-bold border inline-flex items-center gap-1 whitespace-nowrap {$cls}"]) }}>
     @if($icon)
         <span class="material-symbols-outlined text-[13px]">{{ $icon }}</span>
     @endif

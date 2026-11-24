@@ -2,7 +2,7 @@
     'tabs' => [],
 ])
 
-<div {{ $attributes->merge(['class' => 'flex flex-wrap items-center gap-2']) }} role="tablist">
+<div {{ $attributes->merge(['class' => 'flex flex-wrap items-center gap-2.5 p-1 zoom-parent']) }} role="tablist">
     @foreach($tabs as $tab)
         @php $active = !empty($tab['active']); @endphp
         @if(!empty($tab['href']))
@@ -10,7 +10,7 @@
                @if(!empty($tab['id'])) id="{{ $tab['id'] }}" @endif
                role="tab"
                aria-selected="{{ $active ? 'true' : 'false' }}"
-               class="px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold transition inline-flex items-center gap-2 min-h-[44px] {{ $active ? 'bg-[#047857] text-white shadow' : 'shell-chip client-text-sub hover:client-text-main' }}">
+               class="zoom-sm px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold inline-flex items-center gap-2 min-h-[44px] {{ $active ? 'bg-[#047857] text-white shadow' : 'shell-chip client-text-sub hover:client-text-main' }}">
                 @if(!empty($tab['icon']))
                     <span class="material-symbols-outlined text-[18px]">{{ $tab['icon'] }}</span>
                 @endif
@@ -22,7 +22,7 @@
                     @if(!empty($tab['onclick'])) onclick="{{ $tab['onclick'] }}" @endif
                     role="tab"
                     aria-selected="{{ $active ? 'true' : 'false' }}"
-                    class="px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold transition cursor-pointer inline-flex items-center gap-2 min-h-[44px] {{ $active ? 'bg-[#047857] text-white shadow' : 'shell-chip client-text-sub hover:client-text-main' }}">
+                    class="zoom-sm px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold cursor-pointer inline-flex items-center gap-2 min-h-[44px] {{ $active ? 'bg-[#047857] text-white shadow' : 'shell-chip client-text-sub hover:client-text-main' }}">
                 @if(!empty($tab['icon']))
                     <span class="material-symbols-outlined text-[18px]">{{ $tab['icon'] }}</span>
                 @endif
