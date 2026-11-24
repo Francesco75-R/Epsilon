@@ -154,7 +154,7 @@ class LedgerService
                 'commande_id' => $commande->id,
                 'sous_commande_id' => $sc->id,
                 'stripe_ref' => $commande->stripe_payment_intent,
-                'libelle' => "Crédit sous séquestre • Sous-commande #{$sc->id} ({$commande->reference})",
+                'libelle' => "Crédit sous séquestre • {$commande->reference}",
                 'meta' => [
                     'montant_brut' => (int) $sc->montant,
                     'commission_epsilon' => (int) $sc->commission_epsilon,
@@ -192,7 +192,7 @@ class LedgerService
             'solde_apres' => $sellerWallet->solde_sequestre,
             'commande_id' => $sc->commande_id,
             'sous_commande_id' => $sc->id,
-            'libelle' => "Sortie du séquestre après livraison • Sous-commande #{$sc->id} ({$ref})",
+            'libelle' => "Sortie du séquestre après livraison • {$ref}",
         ]);
 
         self::append([
@@ -206,7 +206,7 @@ class LedgerService
             'solde_apres' => $sellerWallet->solde_disponible,
             'commande_id' => $sc->commande_id,
             'sous_commande_id' => $sc->id,
-            'libelle' => "Libération vers solde disponible • Sous-commande #{$sc->id} ({$ref})",
+            'libelle' => "Libération vers solde disponible • {$ref}",
         ]);
 
         // 2. Plateforme : fonds_sequestre - montant, commissions + commission_epsilon
@@ -226,7 +226,7 @@ class LedgerService
             'solde_apres' => $platformWallet->fonds_sequestre,
             'commande_id' => $sc->commande_id,
             'sous_commande_id' => $sc->id,
-            'libelle' => "Sortie séquestre Epsilon suite à livraison • Sous-commande #{$sc->id}",
+            'libelle' => "Sortie séquestre Epsilon suite à livraison • {$ref}",
         ]);
 
         self::append([
@@ -240,7 +240,7 @@ class LedgerService
             'solde_apres' => $platformWallet->commissions,
             'commande_id' => $sc->commande_id,
             'sous_commande_id' => $sc->id,
-            'libelle' => "Commission Epsilon acquise • Sous-commande #{$sc->id}",
+            'libelle' => "Commission Epsilon acquise • {$ref}",
         ]);
     }
 
@@ -271,7 +271,7 @@ class LedgerService
             'sous_commande_id' => $sc->id,
             'remboursement_id' => $remb->id,
             'stripe_ref' => $remb->stripe_refund_id,
-            'libelle' => "Remboursement carte Stripe • Sous-commande #{$sc->id} ({$ref})",
+            'libelle' => "Remboursement carte Stripe • {$ref}",
         ]);
 
         if ($isOutOfStockAfterSkip) {
@@ -297,7 +297,7 @@ class LedgerService
             'sous_commande_id' => $sc->id,
             'remboursement_id' => $remb->id,
             'stripe_ref' => $remb->stripe_refund_id,
-            'libelle' => "Annulation séquestre suite à remboursement • Sous-commande #{$sc->id}",
+            'libelle' => "Annulation séquestre suite à remboursement • {$ref}",
         ]);
 
         // 3. Plateforme : fonds_sequestre - montant
@@ -318,7 +318,7 @@ class LedgerService
             'sous_commande_id' => $sc->id,
             'remboursement_id' => $remb->id,
             'stripe_ref' => $remb->stripe_refund_id,
-            'libelle' => "Sortie séquestre Epsilon (remboursement carte) • Sous-commande #{$sc->id}",
+            'libelle' => "Sortie séquestre Epsilon (remboursement carte) • {$ref}",
         ]);
     }
 
@@ -329,6 +329,7 @@ class LedgerService
     {
         $sc->loadMissing('commande');
         $clientId = $sc->commande?->client_id;
+        $ref = $sc->commande?->reference ?? ('EPS-' . $sc->commande_id);
         $sellerWallet = self::getOrCreateSellerWalletLocked((int) $sc->vendeur_id);
         $platformWallet = self::getOrCreatePlatformWalletLocked();
 
@@ -344,7 +345,7 @@ class LedgerService
                 'solde_apres' => null,
                 'commande_id' => $sc->commande_id,
                 'sous_commande_id' => $sc->id,
-                'libelle' => "Litige ouvert (#{$litige->id}) : fonds gelés • Sous-commande #{$sc->id}",
+                'libelle' => "Litige ouvert • Fonds gelés ({$ref})",
                 'meta' => ['litige_id' => $litige->id, 'motif' => $litige->motif],
             ]);
         }
@@ -360,7 +361,7 @@ class LedgerService
             'solde_apres' => $sellerWallet->solde_sequestre,
             'commande_id' => $sc->commande_id,
             'sous_commande_id' => $sc->id,
-            'libelle' => "Litige ouvert (#{$litige->id}) : séquestre gelé • Sous-commande #{$sc->id}",
+            'libelle' => "Litige ouvert • Séquestre gelé ({$ref})",
             'meta' => ['litige_id' => $litige->id, 'motif' => $litige->motif],
         ]);
 
@@ -375,7 +376,7 @@ class LedgerService
             'solde_apres' => $platformWallet->fonds_sequestre,
             'commande_id' => $sc->commande_id,
             'sous_commande_id' => $sc->id,
-            'libelle' => "Litige ouvert (#{$litige->id}) : fonds maintenus en séquestre • Sous-commande #{$sc->id}",
+            'libelle' => "Litige ouvert • Fonds maintenus en séquestre ({$ref})",
             'meta' => ['litige_id' => $litige->id, 'motif' => $litige->motif],
         ]);
     }

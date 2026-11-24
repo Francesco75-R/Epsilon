@@ -131,7 +131,7 @@
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <span class="text-xs font-extrabold client-text-main">
-                                        {{ __('Colis #:id', ['id' => $sc->id]) }} • {{ $sc->vendeur ? trim("{$sc->vendeur->prenom} {$sc->vendeur->nom}") : 'Vendeur Epsilon' }}
+                                        {{ $sc->vendeur ? trim("{$sc->vendeur->prenom} {$sc->vendeur->nom}") : __('Vendeur Epsilon') }} • {{ $commande->reference }}
                                     </span>
                                     <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ $scBadge }}">{{ $scLabel }}</span>
                                 </div>
@@ -235,7 +235,7 @@
                     <div>
                         <div class="flex items-center gap-2 flex-wrap">
                             <span class="text-sm font-extrabold client-text-main">
-                                {{ __('Vente #:id', ['id' => $sc->id]) }} • {{ $sc->commande?->reference }}
+                                {{ $sc->fullBuyerName() }} • {{ $sc->commande?->reference }}
                             </span>
                             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ $scBadge }}">
                                 {{ ucfirst(str_replace('_', ' ', $sc->statut)) }}
@@ -269,33 +269,22 @@
                 </ul>
 
                 @if(in_array($sc->statut, ['en_preparation', 'en_livraison'], true))
-                    @php
-                        $courierUrl = !empty($sc->delivery_token) ? route('livraison.show', $sc->delivery_token) : null;
-                    @endphp
                     <div class="flex flex-wrap items-center gap-2.5 pt-2">
                         @if($sc->statut === 'en_preparation')
                         <form action="{{ route('livraison.mark-shipping', $sc->id) }}" method="POST">
                             @csrf
-                            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer transition shadow-sm">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer transition shadow-sm min-h-[44px]">
                                 <span class="material-symbols-outlined text-[17px]">local_shipping</span>
                                 <span>{{ __('Marquer en cours de livraison') }}</span>
                             </button>
                         </form>
                         @endif
 
-                        @if($courierUrl)
-                        <button type="button" onclick="copyCourierLink('{{ $courierUrl }}', this)"
-                                class="px-4 py-2 rounded-xl client-glass-subtle client-text-main font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer transition">
-                            <span class="material-symbols-outlined text-[17px]">content_copy</span>
-                            <span>{{ __('Copier le lien livreur') }}</span>
-                        </button>
-
-                        <a href="{{ $courierUrl }}" target="_blank" rel="noopener"
-                           class="px-4 py-2 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white font-bold text-xs inline-flex items-center gap-1.5 transition shadow-sm">
+                        <a href="{{ route('validation.index') }}"
+                           class="px-4 py-2 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white font-bold text-xs inline-flex items-center gap-1.5 transition shadow-sm min-h-[44px]">
                             <span class="material-symbols-outlined text-[17px]">qr_code_scanner</span>
-                            <span>{{ __('Ouvrir validation livreur') }}</span>
+                            <span>{{ __('Gérer dans Validation') }}</span>
                         </a>
-                        @endif
                     </div>
 
                     <details class="text-xs pt-1">

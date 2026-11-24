@@ -24,7 +24,7 @@
     <style>
         :root {
             --bg-canvas: linear-gradient(135deg, #061124 0%, #0A1128 52%, #0F2952 100%);
-            --panel-bg: rgba(10, 25, 50, 0.84);
+            --panel-bg: rgba(10, 25, 50, 0.86);
             --panel-border: rgba(255, 255, 255, 0.16);
             --text-main: #ffffff;
             --text-sub: #cbd5e1;
@@ -32,14 +32,14 @@
         }
         html.light {
             --bg-canvas: linear-gradient(135deg, #eff4fb 0%, #e4edf8 52%, #e8f7f0 100%);
-            --panel-bg: rgba(255, 255, 255, 0.92);
+            --panel-bg: rgba(255, 255, 255, 0.94);
             --panel-border: rgba(10, 17, 40, 0.12);
             --text-main: #0A1128;
             --text-sub: #334155;
             --input-bg: #ffffff;
         }
         body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-canvas); color: var(--text-main); min-height: 100vh; }
-        .glass-panel { background: var(--panel-bg); border: 1px solid var(--panel-border); backdrop-filter: blur(20px); }
+        .glass-panel { background: var(--panel-bg); border: 1px solid var(--panel-border); backdrop-filter: blur(18px); }
         .otp-digit { background: var(--input-bg); border: 2px solid var(--panel-border); color: var(--text-main); }
         .otp-digit:focus { border-color: #10B981; outline: none; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25); }
         ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
@@ -48,7 +48,6 @@
 </head>
 <body class="p-4 sm:p-6 flex items-center justify-center">
     <div class="w-full max-w-lg space-y-5">
-        <!-- Top Bar -->
         <div class="flex items-center justify-between">
             <div class="flex items-center gap-2.5">
                 <div class="w-10 h-10 rounded-xl bg-[#047857] text-white flex items-center justify-center shadow-lg">
@@ -60,7 +59,7 @@
                 </div>
             </div>
             <button type="button" onclick="toggleCourierTheme(event)"
-                    class="w-10 h-10 rounded-xl glass-panel flex items-center justify-center cursor-pointer"
+                    class="w-11 h-11 rounded-xl glass-panel flex items-center justify-center cursor-pointer"
                     aria-label="{{ __('Changer le thème') }}">
                 <span class="material-symbols-outlined text-[20px]">contrast</span>
             </button>
@@ -78,16 +77,16 @@
             <div class="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-500 flex items-center justify-center mx-auto">
                 <span class="material-symbols-outlined text-[38px]">check_circle</span>
             </div>
-            <h1 class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-300">{{ __('Livraison confirmée !') }}</h1>
+            <h1 class="text-2xl font-extrabold text-emerald-700 dark:text-emerald-300">{{ __('Livraison confirmée ✅') }}</h1>
             <p class="text-sm leading-relaxed" style="color: var(--text-sub);">
-                {{ __('Le code à 6 chiffres a été validé avec succès pour le colis #:id (:ref).', [
-                    'id' => $justConfirmed['sous_commande_id'] ?? '-',
+                {{ __('Remise à : :buyer • :ref', [
+                    'buyer' => $justConfirmed['buyer_masked'] ?? __('Client'),
                     'ref' => $justConfirmed['reference'] ?? '-',
                 ]) }}
             </p>
             <div class="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30">
-                <div class="text-xs font-bold uppercase text-emerald-700 dark:text-emerald-300">{{ __('Montant libéré au vendeur') }}</div>
-                <div class="text-2xl font-black text-emerald-700 dark:text-emerald-300 mt-1">
+                <div class="text-xs font-bold uppercase text-emerald-800 dark:text-emerald-300">{{ __('Montant libéré au vendeur') }}</div>
+                <div class="text-2xl font-black text-emerald-800 dark:text-emerald-300 mt-1">
                     {{ number_format((int) ($justConfirmed['montant_vendeur'] ?? 0), 0, ',', ' ') }} FCFA
                 </div>
             </div>
@@ -102,48 +101,55 @@
             </div>
             <h1 class="text-xl font-extrabold">{{ __('Lien de livraison expiré ou invalide') }}</h1>
             <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-sub);">
-                {{ __('Ce lien a déjà été validé lors d\'une remise en main propre, annulé suite à un litige ou n\'existe plus.') }}
+                {{ __('Ce lien a déjà été utilisé, régénéré ou n\'est plus actif.') }}
             </p>
         </div>
         @else
         <div class="glass-panel rounded-3xl p-6 shadow-2xl space-y-5">
-            <!-- Résumé colis -->
-            <div class="pb-4 border-b" style="border-color: var(--panel-border);">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                        {{ __('Colis #:id', ['id' => $sousCommande->id]) }}
+            <!-- En-tête : Remise à : Prénom N., référence et articles -->
+            <div class="pb-4 border-b space-y-3" style="border-color: var(--panel-border);">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30">
+                        {{ __('Remise à :') }} {{ $sousCommande->maskedBuyerName() }}
                     </span>
-                    <span class="text-xs font-semibold" style="color: var(--text-sub);">{{ $sousCommande->commande?->reference }}</span>
+                    <span class="text-xs font-mono font-bold" style="color: var(--text-sub);">{{ $sousCommande->commande?->reference }}</span>
                 </div>
-                <h1 class="text-xl font-extrabold mt-2">{{ __('Confirmer la remise au client') }}</h1>
-                <div class="grid grid-cols-2 gap-3 mt-3 text-xs">
-                    <div class="p-3 rounded-xl border" style="border-color: var(--panel-border);">
-                        <div class="opacity-70">{{ __('Client acheteur') }}</div>
-                        <div class="font-bold mt-0.5">{{ $sousCommande->commande?->client ? trim("{$sousCommande->commande->client->prenom} {$sousCommande->commande->client->nom}") : '-' }}</div>
+
+                <h1 class="text-xl font-extrabold">{{ __('Scanner ou saisir le code client') }}</h1>
+
+                <div class="rounded-2xl p-3.5 border space-y-2 text-xs" style="border-color: var(--panel-border);">
+                    <div class="font-bold uppercase tracking-wider text-[10px]" style="color: var(--text-sub);">
+                        {{ __('Articles à remettre') }}
                     </div>
-                    <div class="p-3 rounded-xl border" style="border-color: var(--panel-border);">
-                        <div class="opacity-70">{{ __('Montant sous séquestre') }}</div>
-                        <div class="font-extrabold text-emerald-600 dark:text-emerald-300 mt-0.5">{{ number_format((int) $sousCommande->montant, 0, ',', ' ') }} FCFA</div>
+                    <ul class="space-y-1">
+                        @foreach($sousCommande->items as $item)
+                            <li class="flex items-center justify-between gap-2">
+                                <span class="font-medium">{{ $item->annonce?->titre ?? __('Article') }}</span>
+                                <span class="font-extrabold">x{{ $item->quantite }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <div class="pt-2 border-t flex items-center justify-between font-bold" style="border-color: var(--panel-border);">
+                        <span style="color: var(--text-sub);">{{ __('Montant sous séquestre') }}</span>
+                        <span class="text-emerald-700 dark:text-emerald-300 font-extrabold">{{ number_format((int) $sousCommande->montant, 0, ',', ' ') }} FCFA</span>
                     </div>
                 </div>
             </div>
 
             @if(!in_array($sousCommande->statut, ['en_preparation', 'en_livraison'], true))
                 <div class="p-4 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-xs font-bold text-amber-800 dark:text-amber-200">
-                    {{ __('Ce colis est actuellement au statut « :statut » et ne peut pas être validé.', ['statut' => $sousCommande->statut]) }}
+                    {{ __('Cette livraison ne peut plus être validée.') }}
                 </div>
             @else
-                <!-- Scanner QR Caméra -->
                 <div class="space-y-2.5">
                     <button type="button" id="btn-start-qr" onclick="toggleQrScanner()"
-                            class="w-full py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition shadow">
+                            class="w-full py-3 px-4 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition shadow min-h-[48px]">
                         <span class="material-symbols-outlined text-[20px]">qr_code_scanner</span>
                         <span>{{ __('Scanner le QR Code du client') }}</span>
                     </button>
                     <div id="qr-reader" class="hidden rounded-2xl overflow-hidden border border-sky-500/30"></div>
                 </div>
 
-                <!-- Saisie Manuelle Code à 6 chiffres -->
                 <form action="{{ route('livraison.validate', $deliveryToken) }}" method="POST" id="form-validate-delivery" class="space-y-4">
                     @csrf
                     <div class="space-y-2 text-center">
@@ -166,7 +172,7 @@
                     </div>
 
                     <button type="submit" id="btn-submit-delivery-code"
-                            class="w-full py-3.5 px-4 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white font-extrabold text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer transition">
+                            class="w-full py-3.5 px-4 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white font-extrabold text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer transition min-h-[48px]">
                         <span class="material-symbols-outlined text-[20px]">check_circle</span>
                         <span>{{ __('Valider la livraison et libérer les fonds') }}</span>
                     </button>

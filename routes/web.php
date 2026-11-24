@@ -16,6 +16,7 @@ use App\Http\Controllers\ClientTransactionController;
 use App\Http\Controllers\LivraisonController;
 use App\Http\Controllers\RemboursementController;
 use App\Http\Controllers\VendeurWalletController;
+use App\Http\Controllers\VendeurValidationController;
 use App\Http\Controllers\AdminFinanceController;
 use App\Http\Controllers\SignalementController;
 use App\Http\Controllers\VerificationController;
@@ -199,6 +200,10 @@ Route::middleware('auth')->group(function () {
     // Journal financier acheteur (tous membres)
     Route::get('/dashboard/transactions', [ClientTransactionController::class, 'index'])->name('transactions.index');
     Route::get('/dashboard/transactions/{transaction}', [ClientTransactionController::class, 'show'])->whereNumber('transaction')->name('transactions.show');
+
+    // Validation de livraison Vendeur (« Nouveau » / « Déjà validé », régénération de lien)
+    Route::get('/dashboard/validation', [VendeurValidationController::class, 'index'])->name('validation.index');
+    Route::post('/dashboard/validation/{sousCommande}/regenerer-lien', [VendeurValidationController::class, 'regenerateToken'])->whereNumber('sousCommande')->middleware('throttle:listings-write')->name('validation.regenerate');
 
     // Portefeuille Vendeur, RIB bancaire chiffré, Journal & Retraits manuels
     Route::get('/dashboard/portefeuille', [VendeurWalletController::class, 'index'])->name('portefeuille.index');

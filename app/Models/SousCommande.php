@@ -24,6 +24,7 @@ class SousCommande extends Model
         'tentatives_code',
         'en_livraison_at',
         'livree_at',
+        'vendeur_notifie_at',
         'legacy',
     ];
 
@@ -35,6 +36,7 @@ class SousCommande extends Model
         'tentatives_code' => 'integer',
         'en_livraison_at' => 'datetime',
         'livree_at' => 'datetime',
+        'vendeur_notifie_at' => 'datetime',
         'legacy' => 'boolean',
     ];
 
@@ -80,6 +82,32 @@ class SousCommande extends Model
         } while (self::where('delivery_token', $token)->exists());
 
         return $token;
+    }
+
+    public function fullBuyerName(): string
+    {
+        $this->loadMissing('commande.client');
+        $client = $this->commande?->client;
+        if (!$client) {
+            return __('Client Epsilon');
+        }
+
+        return trim(($client->prenom ?? '') . ' ' . ($client->nom ?? '')) ?: __('Client Epsilon');
+    }
+
+    public function maskedBuyerName(): string
+    {
+        $this->loadMissing('commande.client');
+        $client = $this->commande?->client;
+        if (!$client) {
+            return __('Client Epsilon');
+        }
+
+        $prenom = trim((string) ($client->prenom ?? ''));
+        $nom = trim((string) ($client->nom ?? ''));
+        $initial = $nom !== '' ? mb_strtoupper(mb_substr($nom, 0, 1)) . '.' : '';
+
+        return trim("{$prenom} {$initial}") ?: __('Client Epsilon');
     }
 
     /**

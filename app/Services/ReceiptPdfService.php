@@ -39,7 +39,7 @@ class ReceiptPdfService
                 <tr>
                     <td style=\"padding:8px 10px;border-bottom:1px solid #e2e8f0;font-size:11px;\">
                         <strong>{$titre}</strong><br/>
-                        <span style=\"color:#64748b;font-size:10px;\">Vendeur : {$vendeurName} • Sous-commande #{$sc->id}</span>
+                        <span style=\"color:#64748b;font-size:10px;\">Vendeur : {$vendeurName} • {$commande->reference}</span>
                     </td>
                     <td style=\"padding:8px 10px;border-bottom:1px solid #e2e8f0;text-align:center;font-size:11px;\">{$qty}</td>
                     <td style=\"padding:8px 10px;border-bottom:1px solid #e2e8f0;text-align:right;font-size:11px;\">{$unit} FCFA</td>
@@ -50,7 +50,7 @@ class ReceiptPdfService
             $rowsHtml .= "
             <tr style=\"background:#f8fafc;\">
                 <td colspan=\"3\" style=\"padding:6px 10px;border-bottom:1px solid #cbd5e1;font-size:10px;color:#475569;text-align:right;\">
-                    Sous-total colis {$vendeurName} (#{$sc->id}) :
+                    Sous-total vendeur {$vendeurName} ({$commande->reference}) :
                 </td>
                 <td style=\"padding:6px 10px;border-bottom:1px solid #cbd5e1;font-size:10.5px;font-weight:bold;color:#065f46;text-align:right;\">
                     {$scTotal} FCFA

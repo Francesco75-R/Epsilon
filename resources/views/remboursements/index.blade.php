@@ -52,7 +52,7 @@
                                     $elig = $sc->refundEligibility();
                                 @endphp
                                 <option value="{{ $sc->id }}" data-reason="{{ $elig['reason'] }}">
-                                    {{ __('Colis #:id', ['id' => $sc->id]) }} • {{ $sc->commande?->reference }} ({{ number_format((int) $sc->montant, 0, ',', ' ') }} FCFA — {{ $sc->statut }})
+                                    {{ $sc->commande?->reference }} — {{ $sc->vendeur ? trim("{$sc->vendeur->prenom} {$sc->vendeur->nom}") : __('Vendeur Epsilon') }} ({{ number_format((int) $sc->montant, 0, ',', ' ') }} FCFA — {{ $sc->statut }})
                                 </option>
                             @endforeach
                         </select>
@@ -99,7 +99,7 @@
                         <div class="space-y-0.5">
                             <div class="flex items-center gap-2 flex-wrap">
                                 <span class="text-xs font-extrabold client-text-main">
-                                    {{ __('Colis #:id', ['id' => $remb->sous_commande_id]) }} • {{ $remb->sousCommande?->commande?->reference }}
+                                    {{ $remb->sousCommande?->commande?->reference }} — {{ $remb->sousCommande?->vendeur ? trim("{$remb->sousCommande->vendeur->prenom} {$remb->sousCommande->vendeur->nom}") : __('Vendeur Epsilon') }}
                                 </span>
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30">
                                     {{ __('Remboursé sur carte') }}
@@ -134,7 +134,7 @@
                     @endphp
                     <div class="client-glass-subtle rounded-xl p-3.5 space-y-1.5">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-extrabold client-text-main">{{ __('Litige #:id', ['id' => $litige->id]) }} • Colis #{{ $litige->sous_commande_id }}</span>
+                            <span class="text-xs font-extrabold client-text-main">{{ $litige->sousCommande?->commande?->reference ?? '-' }} • {{ $litige->sousCommande?->vendeur ? trim("{$litige->sousCommande->vendeur->prenom} {$litige->sousCommande->vendeur->nom}") : __('Vendeur Epsilon') }}</span>
                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $lBadge }}">{{ $litige->statut }}</span>
                         </div>
                         <p class="text-xs client-text-sub">{{ $litige->motif }}</p>

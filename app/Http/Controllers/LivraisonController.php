@@ -82,8 +82,8 @@ class LivraisonController extends Controller
                 return [
                     'status' => 'confirmed',
                     'payload' => [
-                        'sous_commande_id' => $sc->id,
                         'reference' => $sc->commande?->reference,
+                        'buyer_masked' => $sc->maskedBuyerName(),
                         'montant_vendeur' => (int) $sc->montant_vendeur,
                         'vendeur_nom' => $sc->vendeur ? trim("{$sc->vendeur->prenom} {$sc->vendeur->nom}") : 'Vendeur Epsilon',
                     ],
@@ -146,7 +146,7 @@ class LivraisonController extends Controller
      */
     public function markInDelivery(int $id)
     {
-        $sousCommande = SousCommande::nonLegacy()->findOrFail($id);
+        $sousCommande = SousCommande::with('commande.client')->nonLegacy()->findOrFail($id);
         Gate::authorize('markInDelivery', $sousCommande);
 
         $updated = DB::transaction(function () use ($sousCommande) {
@@ -163,12 +163,15 @@ class LivraisonController extends Controller
         });
 
         if (!$updated) {
-            return redirect()->route('commandes.index')
-                ->with('warning', __('Ce colis ne peut pas passer en cours de livraison depuis son statut actuel.'));
+            return redirect()->back(fallback: route('validation.index'))
+                ->with('warning', __('Cette commande ne peut pas passer en cours de livraison depuis son statut actuel.'));
         }
 
-        return redirect()->route('commandes.index')
-            ->with('success', __('La sous-commande #:id est maintenant marquée comme « En cours de livraison ».', ['id' => $sousCommande->id]));
+        return redirect()->back(fallback: route('validation.index'))
+            ->with('success', __('La livraison pour :buyer (:ref) est maintenant marquée « En cours de livraison ».', [
+                'buyer' => $sousCommande->fullBuyerName(),
+                'ref' => $sousCommande->commande?->reference ?? '-',
+            ]));
     }
 
     /**
@@ -176,7 +179,7 @@ class LivraisonController extends Controller
      */
     public function openDispute(Request $request, int $id)
     {
-        $sousCommande = SousCommande::with('commande')->nonLegacy()->findOrFail($id);
+        $sousCommande = SousCommande::with('commande.client')->nonLegacy()->findOrFail($id);
         Gate::authorize('openDispute', $sousCommande);
 
         $validated = $request->validate([
@@ -213,11 +216,13 @@ class LivraisonController extends Controller
         });
 
         if (!$created) {
-            return redirect()->route('commandes.index')
-                ->with('warning', __('Un litige ne peut être ouvert que sur un colis en préparation ou en cours de livraison.'));
+            return redirect()->back(fallback: route('commandes.index'))
+                ->with('warning', __('Un litige ne peut être ouvert que sur une commande en préparation ou en cours de livraison.'));
         }
 
-        return redirect()->route('commandes.index')
-            ->with('success', __('Litige #:id ouvert. Les fonds restent gelés sous séquestre Epsilon jusqu\'à décision de l\'administration.', ['id' => $created->id]));
+        return redirect()->back(fallback: route('commandes.index'))
+            ->with('success', __('Litige ouvert pour :ref. Les fonds restent gelés sous séquestre Epsilon jusqu\'à décision de l\'administration.', [
+                'ref' => $sousCommande->commande?->reference ?? '-',
+            ]));
     }
 }

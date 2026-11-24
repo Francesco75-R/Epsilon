@@ -76,6 +76,7 @@ class AppServiceProvider extends ServiceProvider
             'remboursements.*',
             'portefeuille.*',
             'transactions.*',
+            'validation.*',
         ], function ($view) {
             $headerCartUnreadCount = 0;
             $headerFavUnreadCount = 0;
@@ -84,12 +85,14 @@ class AppServiceProvider extends ServiceProvider
             $sidebarAdCount = 0;
             $sidebarSignalementPendingCount = 0;
             $sidebarUnreadMessagesCount = 0;
+            $sidebarValidationNouveauCount = 0;
             $userFavoriIds = [];
             $userPanierQuantities = [];
 
             if (Auth::check()) {
                 try {
                     $userId = Auth::id();
+                    $authUser = Auth::user();
 
                     $panierItems = Panier::where('user_id', $userId)
                         ->whereHas('annonce')
@@ -114,6 +117,13 @@ class AppServiceProvider extends ServiceProvider
                     $sidebarUnreadMessagesCount = (int) Message::where('receiver_id', $userId)
                         ->where('lu', false)
                         ->count();
+
+                    if (($authUser->profil ?? 'client') === 'vendeur') {
+                        $sidebarValidationNouveauCount = (int) \App\Models\SousCommande::where('vendeur_id', $userId)
+                            ->where('legacy', false)
+                            ->whereIn('statut', ['en_preparation', 'en_livraison'])
+                            ->count();
+                    }
                 } catch (\Throwable $e) {
                     Log::warning('Impossible de charger les compteurs Panier/Favoris/Signalements : ' . $e->getMessage());
                 }
@@ -128,6 +138,7 @@ class AppServiceProvider extends ServiceProvider
                 'sidebarAdCount' => $sidebarAdCount,
                 'sidebarSignalementPendingCount' => $sidebarSignalementPendingCount,
                 'sidebarUnreadMessagesCount' => $sidebarUnreadMessagesCount,
+                'sidebarValidationNouveauCount' => $sidebarValidationNouveauCount,
                 'userFavoriIds' => $userFavoriIds,
                 'userPanierQuantities' => $userPanierQuantities,
             ]);

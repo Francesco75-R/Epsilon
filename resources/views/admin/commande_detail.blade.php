@@ -27,7 +27,7 @@
         @foreach($commande->sousCommandes as $sc)
             <div class="p-3 rounded-xl admin-glass-subtle space-y-1 text-xs">
                 <div class="flex items-center justify-between">
-                    <span class="font-extrabold admin-text-main">#{{ $sc->id }} • {{ $sc->vendeur ? trim("{$sc->vendeur->prenom} {$sc->vendeur->nom}") : '-' }}</span>
+                    <span class="font-extrabold admin-text-main">{{ $commande->reference }} • {{ $sc->vendeur ? trim("{$sc->vendeur->prenom} {$sc->vendeur->nom}") : '-' }}</span>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300">{{ $sc->statut }}</span>
                 </div>
                 <div class="admin-text-sub">

@@ -150,6 +150,13 @@ class CommandeService
                 LedgerService::enregistrerPaiementConfirme($lockedCommande, $activeSubOrders);
             }
 
+            DB::afterCommit(function () use ($lockedCommande, $outOfStockNotices, $shouldSendEmail) {
+                if ($shouldSendEmail) {
+                    self::sendEscrowDeliveryEmail($lockedCommande, $outOfStockNotices);
+                }
+                self::sendSellerValidationEmails($lockedCommande);
+            });
+
             return [
                 'state' => $activeSubOrders->isEmpty() ? 'out_of_stock' : 'paid',
                 'commande' => $lockedCommande,
@@ -197,10 +204,64 @@ class CommandeService
         }
 
         if ($shouldSendEmail && isset($txResult['commande'])) {
-            self::sendEscrowDeliveryEmail($txResult['commande'], $outOfStockNotices);
+            // Déjà planifié dans DB::afterCommit() ci-dessus après commit atomique.
         }
 
         return $txResult;
+    }
+
+    /**
+     * Envoie à chaque vendeur concerné son propre e-mail contenant uniquement sa sous-commande
+     * et son lien de validation livreur (sans code 6 chiffres, ni QR, ni contact client, ni autre vendeur).
+     * Idempotent grâce à vendeur_notifie_at (verrou atomique UPDATE WHERE NULL).
+     */
+    public static function sendSellerValidationEmails(Commande $commande): void
+    {
+        if ($commande->legacy) {
+            return;
+        }
+
+        $commande->loadMissing(['client', 'sousCommandes.vendeur', 'sousCommandes.items.annonce']);
+        $buyerName = trim(($commande->client?->prenom ?? '') . ' ' . ($commande->client?->nom ?? '')) ?: __('Client Epsilon');
+
+        foreach ($commande->sousCommandes as $sc) {
+            if ($sc->legacy || !in_array($sc->statut, ['en_preparation', 'en_livraison'], true) || empty($sc->delivery_token)) {
+                continue;
+            }
+
+            $vendeur = $sc->vendeur;
+            if (!$vendeur || empty($vendeur->email)) {
+                continue;
+            }
+
+            $claimed = SousCommande::where('id', $sc->id)
+                ->whereNull('vendeur_notifie_at')
+                ->whereIn('statut', ['en_preparation', 'en_livraison'])
+                ->update(['vendeur_notifie_at' => now()]);
+
+            if ($claimed === 0) {
+                continue;
+            }
+
+            try {
+                $vendeurName = trim(($vendeur->prenom ?? '') . ' ' . ($vendeur->nom ?? '')) ?: __('Vendeur Epsilon');
+                $validationUrl = route('livraison.show', $sc->delivery_token);
+
+                Mail::send('emails.vendeur_validation_lien', [
+                    'commande' => $commande,
+                    'sousCommande' => $sc,
+                    'vendeurName' => $vendeurName,
+                    'buyerName' => $buyerName,
+                    'validationUrl' => $validationUrl,
+                ], function ($message) use ($vendeur, $vendeurName, $commande) {
+                    $message->to($vendeur->email, $vendeurName)
+                        ->subject(__('Nouvelle vente à livrer • :ref', ['ref' => $commande->reference]));
+                });
+            } catch (\Throwable $e) {
+                SousCommande::where('id', $sc->id)->update(['vendeur_notifie_at' => null]);
+                Log::error('Erreur envoi email vendeur sous-commande #' . $sc->id . ' : ' . $e->getMessage());
+            }
+        }
     }
 
     /**
@@ -265,13 +326,13 @@ class CommandeService
                     <div style=\"margin:24px 0;padding:24px;border:1px solid #cbd5e1;border-radius:18px;background:#f8fafc;\">
                         <div style=\"text-align:center;padding-bottom:16px;border-bottom:1px dashed #cbd5e1;\">
                             <span style=\"display:inline-block;padding:4px 12px;border-radius:999px;background:#d1fae5;color:#065f46;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.6px;\">
-                                Colis Vendeur : {$vendeurName}
+                                Vendeur : {$vendeurName}
                             </span>
                             <h3 style=\"margin:12px 0 6px 0;font-size:16px;color:#0A1128;font-weight:800;\">1. QR Code de réception (à faire scanner au livreur)</h3>
                             <div style=\"margin:12px auto;display:inline-block;padding:12px;background:#ffffff;border-radius:16px;border:2px solid #10B981;\">
                                 <img src=\"{$cid}\" alt=\"QR Code de livraison\" width=\"180\" height=\"180\" style=\"display:block;margin:0 auto;\" />
                             </div>
-                            <p style=\"margin:4px 0 0 0;font-size:11px;color:#64748b;\">Réf. Sous-commande : #{$sc->id} • Montant sous séquestre : <strong>{$montantFmt} FCFA</strong></p>
+                            <p style=\"margin:4px 0 0 0;font-size:11px;color:#64748b;\">{$commande->reference} • Montant sous séquestre : <strong>{$montantFmt} FCFA</strong></p>
                         </div>
 
                         <table style=\"width:100%;border-collapse:collapse;margin:16px 0;\">
@@ -301,7 +362,7 @@ class CommandeService
                     <div style=\"padding:28px 24px;\">
                         <p style=\"font-size:14px;color:#1e293b;line-height:1.6;\">Bonjour <strong>{$clientName}</strong>,</p>
                         <p style=\"font-size:13.5px;color:#475569;line-height:1.6;\">
-                            Votre paiement par carte bancaire de <strong>{$totalFmt} FCFA</strong> a été validé et placé <strong>sous séquestre sécurisé Epsilon</strong>. Vous trouverez ci-dessous, pour chaque colis vendeur, le <strong>QR Code en haut</strong> et le <strong>code à 6 chiffres en bas</strong>, ainsi que votre reçu PDF en pièce jointe :
+                            Votre paiement par carte bancaire de <strong>{$totalFmt} FCFA</strong> a été validé et placé <strong>sous séquestre sécurisé Epsilon</strong>. Vous trouverez ci-dessous, pour chaque commande vendeur, le <strong>QR Code en haut</strong> et le <strong>code à 6 chiffres en bas</strong>, ainsi que votre reçu PDF en pièce jointe :
                         </p>
                         {$noticesHtml}
                         {$blocsVendeurs}

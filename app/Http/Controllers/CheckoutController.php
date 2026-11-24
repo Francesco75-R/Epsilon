@@ -46,7 +46,8 @@ class CheckoutController extends Controller
             ])
                 ->where('vendeur_id', $user->id)
                 ->nonLegacy()
-                ->whereIn('statut', ['en_preparation', 'en_livraison', 'livree', 'remboursee', 'litige'])
+                ->whereIn('statut', ['en_preparation', 'en_livraison', 'livree', 'remboursee', 'litige', 'annulee'])
+                ->whereHas('commande', fn ($q) => $q->where('legacy', false)->whereNotNull('payee_at'))
                 ->latest()
                 ->get();
         }

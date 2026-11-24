@@ -42,8 +42,7 @@
                 <div>
                     <div class="flex items-center gap-2 flex-wrap">
                         <span class="text-sm font-extrabold admin-text-main">
-                            {{ __('Litige #:id', ['id' => $litige->id]) }} • Colis #{{ $litige->sous_commande_id }}
-                            ({{ $sc?->commande?->reference }})
+                            {{ $sc?->commande?->reference ?? '-' }} • {{ $sc?->vendeur ? trim("{$sc->vendeur->prenom} {$sc->vendeur->nom}") : '-' }}
                         </span>
                         <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ $lBadge }}">{{ $litige->statut }}</span>
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold admin-glass-subtle admin-text-muted">{{ __('Par : :who', ['who' => $litige->ouvert_par]) }}</span>

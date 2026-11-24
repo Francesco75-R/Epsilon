@@ -153,6 +153,15 @@
             </a>
 
             @if(($user->profil ?? 'client') === 'vendeur')
+            <a href="{{ route('validation.index') }}" id="nav-link-validation" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition-all min-w-0 {{ $activeSection === 'validation' ? 'client-nav-active font-semibold' : 'client-nav-link font-medium' }}">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="material-symbols-outlined text-[20px] flex-shrink-0">qr_code_scanner</span>
+                    <span class="truncate">{{ __('Validation') }}</span>
+                </div>
+                @php $valNouveauBadge = (int) ($sidebarValidationNouveauCount ?? 0); @endphp
+                <span id="sidebar-validation-nouveau-count" class="{{ $valNouveauBadge > 0 ? 'bg-emerald-500 text-white shadow-[0_0_10px_rgba(16,185,129,0.45)]' : 'client-glass-subtle client-text-muted' }} text-[11px] font-bold px-2 py-0.5 rounded-full flex-shrink-0">{{ $valNouveauBadge }}</span>
+            </a>
+
             <a href="{{ route('portefeuille.index') }}" id="nav-link-portefeuille" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition-all min-w-0 {{ $activeSection === 'portefeuille' ? 'client-nav-active font-semibold' : 'client-nav-link font-medium' }}">
                 <div class="flex items-center gap-3 min-w-0">
                     <span class="material-symbols-outlined text-[20px] flex-shrink-0">account_balance_wallet</span>
