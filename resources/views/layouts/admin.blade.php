@@ -305,6 +305,7 @@
     </style>
 
     @stack('styles')
+    <x-dashboard.theme-styles />
 </head>
 
 <body class="admin-canvas min-h-screen antialiased selection:bg-emerald-500 selection:text-white relative overflow-x-hidden">
@@ -315,267 +316,50 @@
         <div class="absolute bottom-10 left-1/3 w-[620px] h-[620px] rounded-full bg-blue-500/10 blur-[160px]"></div>
     </div>
 
-    <!-- Overlay Mobile Sidebar -->
-    <div id="admin-sidebar-backdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 hidden lg:hidden" onclick="toggleAdminSidebar()"></div>
-
-    <!-- Conteneur Desktop Global 1440px max centré -->
-    <div class="relative z-10 mx-auto max-w-[1440px] flex min-h-screen p-3 sm:p-5 gap-5 lg:gap-6">
-
-        <!-- 1. SIDEBAR GAUCHE FLOTTANTE EN VERRE DÉPOLI -->
-        <aside id="admin-sidebar"
-               class="admin-glass-sidebar fixed lg:sticky top-3 lg:top-5 bottom-3 lg:bottom-auto lg:h-[calc(100vh-2.5rem)] left-3 lg:left-auto z-50 w-[264px] flex-shrink-0 flex flex-col justify-between rounded-[24px] p-5 shadow-2xl transition-transform duration-300 -translate-x-[115%] lg:translate-x-0 overflow-y-auto">
-            <!-- Haut Sidebar -->
-            <div class="space-y-5">
-                <!-- Logo & Titre Epsilon Admin -->
-                <div class="flex items-center justify-between gap-2 pb-3 border-b admin-border-divider">
-                    <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 min-w-0 group">
-                        <div class="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg relative overflow-hidden flex-shrink-0"
-                             style="background: linear-gradient(135deg, #10B981 0%, #0A1128 50%, #1D4ED8 100%);">
-                            <span class="material-symbols-outlined text-white text-[22px]">token</span>
-                            <div class="absolute inset-0 bg-white/15 mix-blend-overlay"></div>
-                        </div>
-                        <div class="flex flex-col min-w-0">
-                            <span class="text-base font-extrabold admin-text-main tracking-tight leading-tight truncate">{{ __('Epsilon Admin') }}</span>
-                            <span class="text-[10px] font-bold text-emerald-400 tracking-wider uppercase">{{ __('Centre de contrôle') }}</span>
-                        </div>
-                    </a>
-                    <button type="button" onclick="toggleAdminSidebar()" class="lg:hidden p-1.5 rounded-lg admin-glass-subtle admin-text-muted">
-                        <span class="material-symbols-outlined text-[18px]">close</span>
-                    </button>
-                </div>
-
-                <!-- Navigation Sections -->
-                <nav class="space-y-5 text-[13px]" aria-label="{{ __('Navigation Administration') }}">
-                    <!-- Section PRINCIPAL -->
-                    <div class="space-y-1.5 min-w-0">
-                        <span class="px-2.5 text-[10px] font-bold admin-text-muted uppercase tracking-widest block truncate">{{ __('Principal') }}</span>
-                        <a href="{{ route('admin.dashboard') }}"
-                           class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold transition-all min-w-0 {{ $activeSection === 'overview' ? 'admin-nav-active shadow-lg' : 'admin-nav-link font-medium' }}">
-                            <span class="material-symbols-outlined text-[19px] flex-shrink-0">grid_view</span>
-                            <span class="flex-1 truncate">{{ __('Vue d\'ensemble') }}</span>
-                        </a>
-
-                        <a href="{{ route('admin.verifications.index') }}"
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl transition min-w-0 {{ $activeSection === 'verifications' ? 'admin-nav-active font-semibold' : 'admin-nav-link font-medium' }}" title="{{ __('Vérifications KYC') }}">
-                            <span class="material-symbols-outlined text-[19px] flex-shrink-0 {{ $activeSection === 'verifications' ? 'text-white' : 'text-emerald-400' }}">verified_user</span>
-                            <span class="flex-1 truncate">{{ __('Vérifications KYC') }}</span>
-                            <span id="sidebar-kyc-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold flex-shrink-0 {{ $pendingKycBadge > 0 ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-500/40' : 'admin-glass-subtle admin-text-muted' }}">
-                                {{ $pendingKycBadge }}
-                            </span>
-                        </a>
-
-                        <a href="{{ route('admin.rapports') }}"
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl transition min-w-0 {{ $activeSection === 'rapports' ? 'admin-nav-active font-semibold' : 'admin-nav-link font-medium' }}">
-                            <span class="material-symbols-outlined text-[19px] flex-shrink-0">monitoring</span>
-                            <span class="flex-1 truncate">{{ __('Rapports & Stats') }}</span>
-                        </a>
-                    </div>
-
-                    <!-- Section COMMUNAUTÉ -->
-                    <div class="space-y-1.5 min-w-0">
-                        <span class="px-2.5 text-[10px] font-bold admin-text-muted uppercase tracking-widest block truncate">{{ __('Communauté') }}</span>
-                        <a href="{{ route('admin.users.index') }}"
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl transition min-w-0 {{ $activeSection === 'users' ? 'admin-nav-active font-semibold' : 'admin-nav-link font-medium' }}">
-                            <span class="material-symbols-outlined text-[19px] flex-shrink-0">group</span>
-                            <span class="flex-1 truncate">{{ __('Utilisateurs') }}</span>
-                        </a>
-
-                        <a href="{{ route('admin.users.vendeurs') }}"
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl transition min-w-0 {{ $activeSection === 'vendeurs' ? 'admin-nav-active font-semibold' : 'admin-nav-link font-medium' }}" title="{{ __('Vendeurs vérifiés') }}">
-                            <span class="material-symbols-outlined text-[19px] flex-shrink-0">store</span>
-                            <span class="flex-1 truncate">{{ __('Vendeurs vérifiés') }}</span>
-                        </a>
-
-                        <a href="{{ route('admin.signalements.index') }}"
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl transition min-w-0 {{ $activeSection === 'signalements' ? 'admin-nav-active font-semibold' : 'admin-nav-link font-medium' }}">
-                            <span class="material-symbols-outlined text-[19px] flex-shrink-0 {{ $activeSection === 'signalements' ? 'text-white' : 'text-rose-400' }}">flag</span>
-                            <span class="flex-1 truncate">{{ __('Signalements') }}</span>
-                            <span id="sidebar-sig-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold flex-shrink-0 {{ $openSigBadge > 0 ? 'bg-rose-500/25 text-rose-300 border border-rose-500/40' : 'admin-glass-subtle admin-text-muted' }}">
-                                {{ $openSigBadge }}
-                            </span>
-                        </a>
-                    </div>
-
-                    <!-- Section FINANCES (Séquestre Stripe, Retraits Vendeurs & Litiges) -->
-                    <div class="space-y-1">
-                        <p class="px-3 text-[10px] font-bold uppercase tracking-wider admin-text-muted mb-1">{{ __('Finances') }}</p>
-
-                        <a href="{{ route('admin.portefeuille') }}" id="admin-nav-portefeuille"
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl transition min-w-0 {{ $activeSection === 'portefeuille' ? 'admin-nav-active font-semibold' : 'admin-nav-link font-medium' }}">
-                            <span class="material-symbols-outlined text-[19px] flex-shrink-0 {{ $activeSection === 'portefeuille' ? 'text-white' : 'text-emerald-400' }}">account_balance</span>
-                            <span class="flex-1 truncate">{{ __('Portefeuille Epsilon') }}</span>
-                        </a>
-
-                        <a href="{{ route('admin.transactions') }}" id="admin-nav-transactions"
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl transition min-w-0 {{ $activeSection === 'transactions' ? 'admin-nav-active font-semibold' : 'admin-nav-link font-medium' }}">
-                            <span class="material-symbols-outlined text-[19px] flex-shrink-0 {{ $activeSection === 'transactions' ? 'text-white' : 'text-sky-400' }}">receipt_long</span>
-                            <span class="flex-1 truncate">{{ __('Journal des transactions') }}</span>
-                        </a>
-
-                        <a href="{{ route('admin.retraits') }}" id="admin-nav-retraits"
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl transition min-w-0 {{ $activeSection === 'retraits' ? 'admin-nav-active font-semibold' : 'admin-nav-link font-medium' }}">
-                            <span class="material-symbols-outlined text-[19px] flex-shrink-0 {{ $activeSection === 'retraits' ? 'text-white' : 'text-amber-400' }}">account_balance_wallet</span>
-                            <span class="flex-1 truncate">{{ __('Retraits vendeurs') }}</span>
-                            @php $retraitsBadge = (int) ($adminPendingPayoutsCount ?? 0); @endphp
-                            <span id="sidebar-retraits-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold flex-shrink-0 {{ $retraitsBadge > 0 ? 'bg-amber-500/25 text-amber-300 border border-amber-500/40' : 'admin-glass-subtle admin-text-muted' }}">
-                                {{ $retraitsBadge }}
-                            </span>
-                        </a>
-
-                        <a href="{{ route('admin.litiges') }}" id="admin-nav-litiges"
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl transition min-w-0 {{ $activeSection === 'litiges' ? 'admin-nav-active font-semibold' : 'admin-nav-link font-medium' }}">
-                            <span class="material-symbols-outlined text-[19px] flex-shrink-0 {{ $activeSection === 'litiges' ? 'text-white' : 'text-rose-400' }}">gavel</span>
-                            <span class="flex-1 truncate">{{ __('Litiges') }}</span>
-                            @php $litigesBadge = (int) ($adminOpenLitigesCount ?? 0); @endphp
-                            <span id="sidebar-litiges-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold flex-shrink-0 {{ $litigesBadge > 0 ? 'bg-rose-500/25 text-rose-300 border border-rose-500/40' : 'admin-glass-subtle admin-text-muted' }}">
-                                {{ $litigesBadge }}
-                            </span>
-                        </a>
-                    </div>
-
-                    <!-- Section CATALOGUE (Annonces avec filtre déroulant par catégorie) -->
-                    <div class="space-y-1.5 min-w-0">
-                        <span class="px-2.5 text-[10px] font-bold admin-text-muted uppercase tracking-widest block truncate">{{ __('Catalogue') }}</span>
-                        <div class="space-y-1">
-                            <div class="flex items-center rounded-xl transition min-w-0 {{ $activeSection === 'annonces' ? 'admin-nav-active font-semibold' : 'admin-nav-link font-medium' }}">
-                                <a href="{{ route('admin.annonces.index') }}" class="flex-1 flex items-center gap-3 px-3 py-2 min-w-0 text-inherit">
-                                    <span class="material-symbols-outlined text-[19px] flex-shrink-0">view_list</span>
-                                    <span class="truncate {{ $activeSection === 'annonces' ? '' : 'admin-text-sub' }}">{{ __('Annonces') }}</span>
-                                </a>
-                                <button type="button"
-                                        onclick="toggleAnnoncesCategoryMenu()"
-                                        class="p-2 rounded-r-xl hover:bg-white/10 transition cursor-pointer flex-shrink-0"
-                                        aria-label="{{ __('Filtrer les annonces par catégorie') }}"
-                                        title="{{ __('Filtrer par catégorie') }}">
-                                    <span id="sidebar-annonces-chevron" class="material-symbols-outlined text-[18px] transition-transform {{ $activeSection === 'annonces' ? 'rotate-180' : '' }}">expand_more</span>
-                                </button>
-                            </div>
-
-                            <!-- Liste déroulante des catégories -->
-                            <div id="sidebar-annonces-dropdown" class="{{ $activeSection === 'annonces' ? '' : 'hidden' }} pl-4 pr-1 space-y-1">
-                                <a href="{{ route('admin.annonces.index') }}"
-                                   class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-xs {{ ($activeSection === 'annonces' && !request('categorie')) ? 'bg-emerald-500/20 text-emerald-400 font-bold' : 'admin-text-muted hover:bg-white/5 admin-text-sub' }}">
-                                    <span class="truncate">{{ __('Toutes les catégories') }}</span>
-                                    <span class="text-[10px] font-bold flex-shrink-0">{{ $totalAnnoncesBadge }}</span>
-                                </a>
-                                @foreach($sidebarCategories as $catRow)
-                                    @php $isCatCurrent = request('categorie') === $catRow->categorie; @endphp
-                                    <a href="{{ route('admin.annonces.index', ['categorie' => $catRow->categorie]) }}"
-                                       class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-xs transition {{ $isCatCurrent ? 'bg-emerald-500/20 text-emerald-400 font-bold' : 'admin-text-muted hover:bg-white/5' }}">
-                                        <span class="truncate">{{ __($catRow->categorie) }}</span>
-                                        <span class="text-[10px] font-bold flex-shrink-0">{{ $catRow->total }}</span>
-                                    </a>
-                                @endforeach
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Section SYSTÈME -->
-                    <div class="space-y-1.5 min-w-0">
-                        <span class="px-2.5 text-[10px] font-bold admin-text-muted uppercase tracking-widest block truncate">{{ __('Système') }}</span>
-                        <a href="{{ route('admin.journal') }}"
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl transition min-w-0 {{ $activeSection === 'journal' ? 'admin-nav-active font-semibold' : 'admin-nav-link font-medium' }}" title="{{ __('Journal d\'activité') }}">
-                            <span class="material-symbols-outlined text-[19px] flex-shrink-0">history</span>
-                            <span class="flex-1 truncate">{{ __('Journal d\'activité') }}</span>
-                        </a>
-
-                        <!-- Toggle Clair / Sombre (Luminosité) -->
-                        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl admin-text-sub min-w-0">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <span class="material-symbols-outlined text-[19px] admin-text-muted flex-shrink-0">routine</span>
-                                <span class="text-[12px] font-medium truncate">{{ __('Luminosité') }}</span>
-                            </div>
-                            <div class="flex items-center p-0.5 rounded-full admin-glass-subtle shadow-inner flex-shrink-0">
-                                <button id="btn-theme-light" onclick="setAdminTheme('light', event)" class="w-7 h-7 flex items-center justify-center rounded-full transition cursor-pointer" title="{{ __('Mode clair') }}" aria-label="{{ __('Mode clair') }}" type="button">
-                                    <span class="material-symbols-outlined text-[14px]">light_mode</span>
-                                </button>
-                                <button id="btn-theme-dark" onclick="setAdminTheme('dark', event)" class="w-7 h-7 flex items-center justify-center rounded-full transition cursor-pointer" title="{{ __('Mode sombre') }}" aria-label="{{ __('Mode sombre') }}" type="button">
-                                    <span class="material-symbols-outlined text-[14px]">dark_mode</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </nav>
-            </div>
-
-            <!-- Bas Sidebar : Statut Système + Déconnexion -->
-            <div class="mt-6 space-y-2.5">
-                <div class="p-3.5 rounded-2xl admin-glass-subtle backdrop-blur-md">
-                    <div class="flex items-center justify-between mb-2">
-                        <div class="flex items-center gap-2">
-                            <span class="relative flex h-2.5 w-2.5">
-                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400 shadow-[0_0_8px_#10B981]"></span>
-                            </span>
-                            <span class="text-[12px] font-semibold admin-text-main">{{ __('Système Epsilon') }}</span>
-                        </div>
-                        <span class="text-[12px] font-bold text-emerald-400">99.8%</span>
-                    </div>
-                    <div class="w-full h-1.5 bg-slate-800/70 rounded-full overflow-hidden flex">
-                        <div class="w-[82%] bg-emerald-400 h-full rounded-full"></div>
-                        <div class="w-[18%] bg-blue-500 h-full rounded-full"></div>
-                    </div>
-                </div>
-
-                <form action="{{ route('admin.logout') }}" method="POST">
-                    @csrf
-                    <button type="submit" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-rose-400 hover:text-white bg-rose-500/10 hover:bg-rose-500/80 border border-rose-500/25 transition cursor-pointer">
-                        <span class="material-symbols-outlined text-[16px]">logout</span>
-                        <span>{{ __('Déconnexion') }}</span>
-                    </button>
-                </form>
-            </div>
-        </aside>
-
-        <!-- 2. ZONE PRINCIPALE À DROITE -->
-        <div class="flex-1 flex flex-col gap-5 sm:gap-6 min-w-0">
-
-            <!-- TOPBAR FLOTTANTE EN VERRE GIVRÉ -->
-            <header class="admin-glass-panel h-16 w-full rounded-[22px] px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-4 shadow-lg relative z-30">
+    <!-- Conteneur Glass Shell Global Admin -->
+    <x-dashboard.shell role="admin" :active-section="$activeSection">
+        <x-slot:topbar>
+            <header class="shell-header-bar h-16 w-full rounded-[20px] px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-4 relative z-30">
                 <div class="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
-                    <!-- Bouton Menu Mobile -->
-                    <button type="button" onclick="toggleAdminSidebar()" class="lg:hidden w-9 h-9 flex items-center justify-center rounded-xl admin-glass-subtle admin-text-main cursor-pointer flex-shrink-0" aria-label="{{ __('Ouvrir le menu') }}">
+                    <button id="admin-mobile-menu-btn" type="button" onclick="toggleAdminSidebar()" class="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl shell-chip admin-text-main cursor-pointer flex-shrink-0" aria-label="{{ __('Ouvrir le menu') }}">
                         <span class="material-symbols-outlined text-[20px]">menu</span>
                     </button>
 
-                    <!-- Barre de recherche globale avec ⌘K -->
                     <form action="{{ route('admin.users.index') }}" method="GET" class="flex-1 max-w-xl relative flex items-center min-w-0">
                         <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 admin-text-muted text-[20px] pointer-events-none">search</span>
                         <input id="admin-global-search"
                                name="q"
                                value="{{ request('q') }}"
-                               class="admin-glass-input w-full text-sm rounded-xl pl-10 pr-4 sm:pr-14 py-2 outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 transition"
+                               class="admin-glass-input w-full text-sm rounded-xl pl-10 pr-4 sm:pr-14 py-2 min-h-[44px] outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 transition"
                                placeholder="{{ __('Rechercher un utilisateur, une annonce, un dossier...') }}"
                                type="search" />
-                        <kbd class="hidden sm:inline-block absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded text-[11px] font-mono font-semibold admin-glass-subtle admin-text-muted">⌘K</kbd>
+                        <kbd class="hidden sm:inline-block absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded text-[11px] font-mono font-semibold shell-chip admin-text-muted">⌘K</kbd>
                     </form>
                 </div>
 
-                <!-- Droite : Langue, Notifications, Profil Admin -->
                 <div class="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
                     @include('partials.lang_switcher', ['variant' => 'glass', 'glassPrefix' => 'admin'])
 
-                    <!-- Notification Bell Dropdown -->
                     <div class="relative" id="admin-notif-wrapper">
                         <button aria-label="{{ __('Notifications') }}"
                                 onclick="toggleAdminNotifs()"
-                                class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl admin-text-sub hover:bg-white/10 transition cursor-pointer flex items-center justify-center"
+                                class="relative w-11 h-11 rounded-xl admin-text-sub hover:bg-white/10 transition cursor-pointer flex items-center justify-center"
                                 type="button">
                             <span class="material-symbols-outlined text-[21px]">notifications</span>
                             @if($totalAlertsCount > 0)
-                                <span class="absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[var(--admin-surface-ring)] shadow-[0_0_8px_#10B981]"></span>
+                                <span class="absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[var(--admin-surface-ring)]"></span>
                             @endif
                         </button>
 
                         <div id="admin-notif-dropdown" class="hidden admin-glass-modal absolute right-0 mt-2 w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl shadow-2xl p-3 space-y-2 z-50">
                             <div class="flex items-center justify-between px-2 py-1 border-b admin-border-divider">
                                 <span class="text-xs font-extrabold admin-text-main">{{ __('Alertes prioritaires') }}</span>
-                                <span class="text-[11px] font-bold text-emerald-400">{{ $totalAlertsCount }} {{ __('active(s)') }}</span>
+                                <span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">{{ $totalAlertsCount }} {{ __('active(s)') }}</span>
                             </div>
                             @forelse($headerAlerts as $alert)
-                                <a href="{{ $alert['url'] }}" class="block p-2.5 rounded-xl admin-glass-subtle transition">
+                                <a href="{{ $alert['url'] }}" class="block p-2.5 rounded-xl shell-chip transition">
                                     <div class="flex items-center gap-2">
-                                        <span class="w-2 h-2 rounded-full flex-shrink-0 {{ $alert['type'] === 'kyc' ? 'bg-emerald-400' : 'bg-rose-400' }}"></span>
+                                        <span class="w-2 h-2 rounded-full flex-shrink-0 {{ $alert['type'] === 'kyc' ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
                                         <span class="text-xs font-bold admin-text-main truncate">{{ $alert['title'] }}</span>
                                     </div>
                                     <p class="text-[11px] admin-text-muted truncate pl-4 mt-0.5">{{ __($alert['sub']) }}</p>
@@ -588,58 +372,54 @@
 
                     <div class="h-7 border-l admin-border-divider hidden sm:block"></div>
 
-                    <!-- Avatar & Statut -->
                     <div class="flex items-center gap-2.5 pl-0.5 sm:pl-1">
-                        <div class="relative flex-shrink-0">
-                            <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-white shadow-md text-sm"
-                                 style="background: linear-gradient(135deg, #1D4ED8 0%, #0A1128 100%); border: 1px solid rgba(255,255,255,0.25);">
-                                {{ $adminInitials }}
-                            </div>
-                            <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[var(--admin-surface-ring)] shadow-[0_0_6px_#10B981]"></span>
+                        <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-white shadow-md text-sm"
+                             style="background: linear-gradient(135deg, #1D4ED8 0%, #0A1128 100%); border: 1px solid rgba(255,255,255,0.25);">
+                            {{ $adminInitials }}
                         </div>
                         <div class="hidden md:flex flex-col text-left min-w-0">
-                            <span class="text-xs font-bold admin-text-main tracking-wide max-w-[170px] truncate">{{ $adminFullName }} • {{ __('Admin') }}</span>
-                            <span class="text-[11px] font-semibold text-emerald-400">{{ __('En ligne') }}</span>
+                            <span class="text-xs font-bold admin-text-main tracking-wide max-w-[170px] truncate">{{ $adminFullName }}</span>
+                            <span class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">{{ __('Administrateur') }}</span>
                         </div>
                     </div>
                 </div>
             </header>
+        </x-slot:topbar>
 
-            <!-- NOTIFICATIONS FLASH SERVEUR -->
+        <x-slot:alerts>
             @if(session('success'))
-            <div class="rounded-2xl p-4 bg-emerald-500/15 border border-emerald-400/40 backdrop-blur-md flex items-start gap-3 shadow-lg">
-                <span class="material-symbols-outlined text-emerald-400 text-[22px] flex-shrink-0">check_circle</span>
+            <div class="shell-card p-4 bg-emerald-500/15 border border-emerald-500/35 flex items-start gap-3">
+                <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-[22px] flex-shrink-0">check_circle</span>
                 <div class="flex-1 min-w-0">
-                    <h4 class="text-xs font-extrabold text-emerald-300 uppercase tracking-wider">{{ __('Succès') }}</h4>
+                    <h4 class="text-xs font-extrabold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider">{{ __('Succès') }}</h4>
                     <p class="text-xs sm:text-sm admin-text-main mt-0.5">{{ session('success') }}</p>
                 </div>
             </div>
             @endif
 
             @if(session('info'))
-            <div class="rounded-2xl p-4 bg-blue-500/15 border border-blue-400/40 backdrop-blur-md flex items-start gap-3 shadow-lg">
-                <span class="material-symbols-outlined text-blue-300 text-[22px] flex-shrink-0">info</span>
+            <div class="shell-card p-4 bg-blue-500/15 border border-blue-500/35 flex items-start gap-3">
+                <span class="material-symbols-outlined text-blue-700 dark:text-blue-300 text-[22px] flex-shrink-0">info</span>
                 <div class="flex-1 min-w-0">
-                    <h4 class="text-xs font-extrabold text-blue-300 uppercase tracking-wider">{{ __('Information') }}</h4>
+                    <h4 class="text-xs font-extrabold text-blue-800 dark:text-blue-300 uppercase tracking-wider">{{ __('Information') }}</h4>
                     <p class="text-xs sm:text-sm admin-text-main mt-0.5">{{ session('info') }}</p>
                 </div>
             </div>
             @endif
 
             @if(session('error') || (isset($errors) && $errors->any()))
-            <div class="rounded-2xl p-4 bg-rose-500/15 border border-rose-400/40 backdrop-blur-md flex items-start gap-3 shadow-lg">
-                <span class="material-symbols-outlined text-rose-400 text-[22px] flex-shrink-0">error</span>
+            <div class="shell-card p-4 bg-rose-500/15 border border-rose-500/35 flex items-start gap-3">
+                <span class="material-symbols-outlined text-rose-700 dark:text-rose-400 text-[22px] flex-shrink-0">error</span>
                 <div class="flex-1 min-w-0">
-                    <h4 class="text-xs font-extrabold text-rose-300 uppercase tracking-wider">{{ __('Attention') }}</h4>
+                    <h4 class="text-xs font-extrabold text-rose-800 dark:text-rose-300 uppercase tracking-wider">{{ __('Attention') }}</h4>
                     <p class="text-xs sm:text-sm admin-text-main mt-0.5">{{ session('error') ?? $errors->first() }}</p>
                 </div>
             </div>
             @endif
+        </x-slot:alerts>
 
-            <!-- CONTENU SPÉCIFIQUE DE LA PAGE -->
-            @yield('content')
-        </div>
-    </div>
+        @yield('content')
+    </x-dashboard.shell>
 
     @stack('modals')
 

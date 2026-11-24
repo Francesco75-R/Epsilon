@@ -468,6 +468,8 @@
         .animate-toast-out { animation: toastOut 0.3s ease forwards; }
     </style>
 
+    <x-dashboard.theme-styles />
+
     @stack('styles')
 </head>
 
@@ -492,19 +494,14 @@
     <div id="flash-info" data-message="{{ session('info') }}" class="hidden"></div>
     @endif
 
-    <!-- Conteneur Glassmorphism Global -->
-    <div class="relative z-10 mx-auto max-w-[1440px] flex min-h-screen p-3 sm:p-5 gap-5 lg:gap-6">
-        @include('partials.dashboard_sidebar', ['activeSection' => $activeSection])
-
-        <!-- CONTENU PRINCIPAL + TOPBAR -->
-        <div class="flex-1 flex flex-col gap-5 sm:gap-6 min-w-0">
+    <!-- Conteneur Glass Shell Global -->
+    <x-dashboard.shell role="member" :active-section="$activeSection">
+        <x-slot:topbar>
             @include('partials.dashboard_header')
+        </x-slot:topbar>
 
-            <main class="dashboard-main-glass flex-1 w-full">
-                @yield('content')
-            </main>
-        </div>
-    </div>
+        @yield('content')
+    </x-dashboard.shell>
 
     <div class="client-modal-glass-scope relative z-50">
         @stack('modals')

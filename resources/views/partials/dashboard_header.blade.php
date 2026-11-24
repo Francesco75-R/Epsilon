@@ -5,9 +5,9 @@
 @endphp
 
 <!-- Header supérieur Dashboard Glassmorphism -->
-<header class="client-glass-header h-16 w-full rounded-[22px] sticky top-3 z-30 flex items-center justify-between gap-2 px-3 sm:px-5 shadow-lg">
+<header class="shell-header-bar h-16 w-full rounded-[20px] sticky top-3 z-30 flex items-center justify-between gap-2 px-3 sm:px-5">
     <div class="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1">
-        <button class="lg:hidden w-9 h-9 flex items-center justify-center client-glass-subtle client-text-main rounded-xl cursor-pointer flex-shrink-0" onclick="toggleSidebar()" type="button" aria-label="{{ __('Ouvrir le menu') }}">
+        <button id="member-mobile-menu-btn" class="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center shell-chip client-text-main rounded-xl cursor-pointer flex-shrink-0" onclick="toggleSidebar()" type="button" aria-label="{{ __('Ouvrir le menu') }}">
             <span class="material-symbols-outlined text-[22px]">menu</span>
         </button>
         <div class="flex items-center gap-2 min-w-0">

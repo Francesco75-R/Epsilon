@@ -4,24 +4,15 @@
 
 @section('content')
 <div class="space-y-6">
-    <!-- En-tête de section -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-        <div>
-            <div class="flex items-center gap-2.5">
-                <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">{{ __('Mon panier') }}</h1>
-                <span id="page-cart-count-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
-                    {{ $totalQuantite }} {{ __('article(s)') }}
-                </span>
-            </div>
-            <p class="text-xs text-slate-500 mt-1">
-                {{ __('Ajustez vos quantités dans la limite du stock disponible indiqué par chaque vendeur.') }}
-            </p>
-        </div>
-        <a href="{{ route('home') }}" class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition-all">
+    <x-dashboard.page-header
+        :title="__('Mon panier')"
+        :badge="$totalQuantite . ' ' . __('article(s)')"
+        :subtitle="__('Ajustez vos quantités dans la limite du stock disponible indiqué par chaque vendeur.')">
+        <a href="{{ route('home') }}" class="inline-flex items-center justify-center gap-2 bg-[#047857] hover:bg-[#065f46] text-white font-bold text-xs sm:text-sm px-4 min-h-[44px] py-2.5 rounded-xl shadow-sm transition-all">
             <span class="material-symbols-outlined text-[18px]">storefront</span>
             <span>{{ __('Continuer mes achats') }}</span>
         </a>
-    </div>
+    </x-dashboard.page-header>
 
     <!-- État vide (masqué si des articles existent) -->
     <div id="cart-empty-state" class="{{ $paniers->isEmpty() ? '' : 'hidden' }} bg-white rounded-2xl p-12 text-center border border-slate-200/80 shadow-sm max-w-lg mx-auto">
