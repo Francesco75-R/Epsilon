@@ -2,19 +2,22 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
 
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <script>
-        window.T = @json([
+    @php
+        $galleryTranslations = [
             'Galerie indisponible' => __('Galerie indisponible'),
             'Chargement...' => __('Chargement...'),
             'Aucune photo disponible' => __('Aucune photo disponible'),
             'Impossible de charger les photos.' => __('Impossible de charger les photos.'),
             'Fermer' => __('Fermer'),
             'Photo précédente' => __('Photo précédente'),
-            'Photo suivante' => __('Photo suivante')
-        ]);
+            'Photo suivante' => __('Photo suivante'),
+        ];
+    @endphp
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <script>
+        window.T = @json($galleryTranslations);
     </script>
     <link rel="stylesheet" href="{{ asset('css/annonces.css') }}">
     <meta name="description" content="{{ __('Epsilon Marketplace - Achetez et vendez près de chez vous au Togo en toute sécurité. Des milliers de bonnes affaires vérifiées chaque jour.') }}">

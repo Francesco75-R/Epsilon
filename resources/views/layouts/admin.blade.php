@@ -1,4 +1,13 @@
 @php
+    $galleryTranslations = [
+        'Galerie indisponible' => __('Galerie indisponible'),
+        'Chargement...' => __('Chargement...'),
+        'Aucune photo disponible' => __('Aucune photo disponible'),
+        'Impossible de charger les photos.' => __('Impossible de charger les photos.'),
+        'Fermer' => __('Fermer'),
+        'Photo précédente' => __('Photo précédente'),
+        'Photo suivante' => __('Photo suivante'),
+    ];
     $activeSection = $activeSection ?? 'overview';
     $adminAccount = Auth::guard('admin')->user() ?? Auth::user();
     $adminInitials = strtoupper(

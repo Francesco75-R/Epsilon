@@ -1,6 +1,15 @@
 @php
     $user = $user ?? Auth::user();
     $activeSection = $activeSection ?? 'dashboard';
+    $galleryTranslations = [
+        'Galerie indisponible' => __('Galerie indisponible'),
+        'Chargement...' => __('Chargement...'),
+        'Aucune photo disponible' => __('Aucune photo disponible'),
+        'Impossible de charger les photos.' => __('Impossible de charger les photos.'),
+        'Fermer' => __('Fermer'),
+        'Photo précédente' => __('Photo précédente'),
+        'Photo suivante' => __('Photo suivante'),
+    ];
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark h-full">
@@ -10,15 +19,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script>
-        window.T = @json([
-            'Galerie indisponible' => __('Galerie indisponible'),
-            'Chargement...' => __('Chargement...'),
-            'Aucune photo disponible' => __('Aucune photo disponible'),
-            'Impossible de charger les photos.' => __('Impossible de charger les photos.'),
-            'Fermer' => __('Fermer'),
-            'Photo précédente' => __('Photo précédente'),
-            'Photo suivante' => __('Photo suivante')
-        ]);
+        window.T = @json($galleryTranslations);
     </script>
     <link rel="stylesheet" href="{{ asset('css/annonces.css') }}">
     <title>@yield('title', __('Espace Membre - Epsilon Marketplace'))</title>
