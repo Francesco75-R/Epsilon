@@ -1184,5 +1184,18 @@
     "Éviter les arnaques": "Betrug vermeiden",
     "Êtes-vous sûr de vouloir supprimer cette annonce ?": "Möchten Sie diese Anzeige wirklich löschen?",
     "⚠️ Avertissement de l'administration Epsilon : Votre annonce « :title » a fait l'objet d'un signalement pour « :motif ». Merci de vérifier et corriger votre publication sans délai sous peine de suppression ou de suspension de vos droits vendeur.": "⚠️ Warnung der Epsilon-Administration: Ihr Inserat „:title“ wurde wegen „:motif“ gemeldet. Bitte überprüfen und korrigieren Sie es unverzüglich, da sonst eine Löschung oder Sperrung Ihrer Verkäuferrechte droht.",
-    "⚠️ Avertissement de l'administration Epsilon : Votre compte a fait l'objet d'un signalement pour « :motif ». Merci de respecter strictement les règles de la plateforme sous peine de sanction.": "⚠️ Warnung der Epsilon-Administration: Ihr Konto wurde wegen „:motif“ gemeldet. Bitte halten Sie sich strikt an die Plattformregeln, um Sanktionen zu vermeiden."
+    "⚠️ Avertissement de l'administration Epsilon : Votre compte a fait l'objet d'un signalement pour « :motif ». Merci de respecter strictement les règles de la plateforme sous peine de sanction.": "⚠️ Warnung der Epsilon-Administration: Ihr Konto wurde wegen „:motif“ gemeldet. Bitte halten Sie sich strikt an die Plattformregeln, um Sanktionen zu vermeiden.",
+    "Photos (:count)": "Fotos (:count)",
+    "Galerie indisponible": "Galerie nicht verfügbar",
+    "Chargement...": "Wird geladen...",
+    "Aucune photo disponible": "Kein Foto verfügbar",
+    "Impossible de charger les photos.": "Fotos konnten nicht geladen werden.",
+    "Fermer": "Schließen",
+    "Photo précédente": "Vorheriges Foto",
+    "Photo suivante": "Nächstes Foto",
+    "Modifier l'annonce": "Anzeige bearbeiten",
+    "Supprimer l'annonce": "Anzeige löschen",
+    "Cette annonce ne peut pas être supprimée pendant une commande en cours.": "Diese Anzeige kann während einer laufenden Bestellung nicht gelöscht werden.",
+    "Le prix ne peut pas être modifié pendant une commande en cours.": "Der Preis kann während einer laufenden Bestellung nicht geändert werden.",
+    "Photos actuelles": "Aktuelle Fotos"
 }

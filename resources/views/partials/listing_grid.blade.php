@@ -5,7 +5,7 @@
 <!-- Grille des produits optimisée : Cartes agrandies, espacement aéré (gap-6 à gap-8) -->
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
     @forelse($annonces as $ad)
-        @include('partials.product_card', ['ad' => $ad])
+        <x-annonce.carte-annonce :annonce="$ad" mode="public" />
     @empty
         <div class="col-span-full py-16 px-6 text-center bg-white rounded-3xl border border-slate-200/80 shadow-sm max-w-xl mx-auto my-6">
             <div class="w-20 h-20 rounded-2xl bg-secondary-container/30 text-secondary flex items-center justify-center mx-auto mb-5">

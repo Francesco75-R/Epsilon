@@ -13,6 +13,7 @@ use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Gate;
 use Exception;
 
 class AnnonceController extends Controller
@@ -119,6 +120,28 @@ class AnnonceController extends Controller
         $this->trackAnnonceView($request, $annonce);
 
         return view('annonces.show', compact('annonce'));
+    }
+
+    public function edit(Annonce $annonce)
+    {
+        Gate::authorize('update', $annonce);
+
+        return view('annonces.edit', compact('annonce'));
+    }
+
+    public function photos(Annonce $annonce)
+    {
+        $isOwner = Auth::check() && (int) Auth::id() === (int) $annonce->user_id;
+        if (!$isOwner) {
+            // Les annonces sans champ de publication sont actuellement toutes publiées.
+        }
+
+        $photos = is_array($annonce->photos) ? $annonce->photos : [];
+        $urls = array_values(array_map(function ($photo) {
+            return str_starts_with($photo, 'http') ? $photo : asset(ltrim($photo, '/'));
+        }, $photos));
+
+        return response()->json(['photos' => $urls]);
     }
 
     /**
@@ -766,31 +789,9 @@ class AnnonceController extends Controller
     /**
      * Met à jour une annonce existante (notamment son prix, sa description et son stock).
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, Annonce $annonce)
     {
-        $annonce = Annonce::find($id);
-
-        if (!$annonce) {
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'status' => 'error',
-                    'code' => 404,
-                    'message' => 'L\'annonce demandée est introuvable.'
-                ], 404);
-            }
-            abort(404, 'L\'annonce demandée est introuvable.');
-        }
-
-        if ($annonce->user_id !== Auth::id()) {
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'status' => 'error',
-                    'code' => 403,
-                    'message' => 'Action non autorisée. Vous n\'êtes pas le propriétaire de cette annonce.'
-                ], 403);
-            }
-            abort(403, 'Action non autorisée. Vous n\'avez pas les droits pour modifier cette annonce.');
-        }
+        Gate::authorize('update', $annonce);
 
         $request->validate([
             'titre' => 'required|string|max:150',
@@ -800,6 +801,10 @@ class AnnonceController extends Controller
             'prix' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:1',
             'description' => 'required|string|min:10',
+            'photos' => 'nullable|array|max:5',
+            'photos.*' => 'image|mimes:jpeg,jpg,png,webp|max:5120',
+            'supprimer_photos' => 'nullable|array',
+            'photo_principale' => 'nullable|string',
         ], [
             'titre.required' => 'Le titre de l\'annonce est obligatoire.',
             'categorie.required' => 'Veuillez sélectionner une catégorie.',
@@ -816,6 +821,52 @@ class AnnonceController extends Controller
         ]);
 
         try {
+            $hasActiveOrder = \App\Models\CommandeItem::where('annonce_id', $annonce->id)
+                ->whereHas('sousCommande', function ($query) {
+                    $query->where('legacy', false)
+                        ->whereNotIn('statut', ['livree', 'annulee', 'remboursee']);
+                })
+                ->exists();
+
+            if ($hasActiveOrder && (int) $request->prix !== (int) $annonce->prix) {
+                return back()->withInput()->with('error', __('Le prix ne peut pas être modifié pendant une commande en cours.'));
+            }
+
+            $currentPhotos = is_array($annonce->photos) ? $annonce->photos : [];
+            $removed = $request->input('supprimer_photos', []);
+            $currentPhotos = array_values(array_filter($currentPhotos, fn ($photo) => !in_array($photo, $removed, true)));
+
+            if ($request->hasFile('photos')) {
+                $uploadDirectory = public_path('produit');
+                if (!file_exists($uploadDirectory)) {
+                    mkdir($uploadDirectory, 0755, true);
+                }
+                foreach ($request->file('photos') as $photo) {
+                    $filename = time() . '_' . uniqid() . '.' . $photo->getClientOriginalExtension();
+                    $photo->move($uploadDirectory, $filename);
+                    $currentPhotos[] = 'produit/' . $filename;
+                }
+            }
+
+            if (empty($currentPhotos)) {
+                $currentPhotos = ['photo/default.png'];
+            }
+
+            $main = $request->input('photo_principale');
+            if (is_string($main) && in_array($main, $currentPhotos, true)) {
+                $currentPhotos = array_values(array_filter($currentPhotos, fn ($photo) => $photo !== $main));
+                array_unshift($currentPhotos, $main);
+            }
+
+            foreach ($removed as $removedPhoto) {
+                if ($removedPhoto !== 'photo/default.png') {
+                    $fullPath = public_path($removedPhoto);
+                    if (file_exists($fullPath) && is_file($fullPath)) {
+                        @unlink($fullPath);
+                    }
+                }
+            }
+
             $annonce->update([
                 'titre' => trim($request->titre),
                 'categorie' => trim($request->categorie),
@@ -824,6 +875,7 @@ class AnnonceController extends Controller
                 'prix' => (int) $request->prix,
                 'stock' => (int) $request->stock,
                 'description' => trim($request->description),
+                'photos' => $currentPhotos,
             ]);
 
             if ($request->expectsJson()) {
@@ -898,6 +950,24 @@ class AnnonceController extends Controller
                 ], 403);
             }
             abort(403, 'Action non autorisée. Vous n\'avez pas les droits pour supprimer cette annonce.');
+        }
+
+        $hasActiveOrder = \App\Models\CommandeItem::where('annonce_id', $annonce->id)
+            ->whereHas('sousCommande', function ($query) {
+                $query->where('legacy', false)
+                    ->whereNotIn('statut', ['livree', 'annulee', 'remboursee']);
+            })
+            ->exists();
+
+        if ($hasActiveOrder) {
+            if (request()->expectsJson()) {
+                return response()->json([
+                    'status' => 'error',
+                    'code' => 409,
+                    'message' => __('Cette annonce ne peut pas être supprimée pendant une commande en cours.')
+                ], 409);
+            }
+            return redirect()->back()->with('error', __('Cette annonce ne peut pas être supprimée pendant une commande en cours.'));
         }
 
         try {

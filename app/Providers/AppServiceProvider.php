@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Annonce;
+use App\Policies\AnnoncePolicy;
 use App\Models\Favori;
 use App\Models\Litige;
 use App\Models\Message;
@@ -52,6 +53,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Payout::class, PayoutPolicy::class);
         Gate::policy(VendeurCompteBancaire::class, CompteBancairePolicy::class);
         Gate::policy(SousCommande::class, SousCommandePolicy::class);
+        Gate::policy(Annonce::class, AnnoncePolicy::class);
 
         // Partage des compteurs Panier (non vus header vs total sidebar),
         // Favoris (non vus header vs total sidebar) et annonces de l'utilisateur connecté.

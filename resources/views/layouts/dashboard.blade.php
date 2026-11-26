@@ -9,6 +9,18 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <script>
+        window.T = @json([
+            'Galerie indisponible' => __('Galerie indisponible'),
+            'Chargement...' => __('Chargement...'),
+            'Aucune photo disponible' => __('Aucune photo disponible'),
+            'Impossible de charger les photos.' => __('Impossible de charger les photos.'),
+            'Fermer' => __('Fermer'),
+            'Photo précédente' => __('Photo précédente'),
+            'Photo suivante' => __('Photo suivante')
+        ]);
+    </script>
+    <link rel="stylesheet" href="{{ asset('css/annonces.css') }}">
     <title>@yield('title', __('Espace Membre - Epsilon Marketplace'))</title>
 
     <!-- Script inline anti-flash : restaure la luminosité choisie avant l'affichage -->
@@ -732,6 +744,8 @@
     <script src="{{ asset('js/copier.js') }}?v={{ @filemtime(public_path('js/copier.js')) }}"></script>
     <script src="{{ asset('js/qr-decoder.js') }}?v={{ @filemtime(public_path('js/qr-decoder.js')) }}" defer></script>
     <script src="{{ asset('js/scanner.js') }}?v={{ @filemtime(public_path('js/scanner.js')) }}" defer></script>
+    <script src="{{ asset('js/langue.js') }}"></script>
+    <script src="{{ asset('js/galerie.js') }}"></script>
     @stack('scripts')
 </body>
 

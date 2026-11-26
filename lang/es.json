@@ -1184,5 +1184,18 @@
     "Éviter les arnaques": "Evitar estafas",
     "Êtes-vous sûr de vouloir supprimer cette annonce ?": "¿Estás seguro de que deseas eliminar este anuncio?",
     "⚠️ Avertissement de l'administration Epsilon : Votre annonce « :title » a fait l'objet d'un signalement pour « :motif ». Merci de vérifier et corriger votre publication sans délai sous peine de suppression ou de suspension de vos droits vendeur.": "⚠️ Advertencia de la administración de Epsilon: Tu anuncio « :title » ha sido denunciado por « :motif ». Por favor, revisa y corrige tu publicación de inmediato o podría ser eliminada y tus permisos de vendedor suspendidos.",
-    "⚠️ Avertissement de l'administration Epsilon : Votre compte a fait l'objet d'un signalement pour « :motif ». Merci de respecter strictement les règles de la plateforme sous peine de sanction.": "⚠️ Advertencia de la administración de Epsilon: Tu cuenta ha sido denunciada por « :motif ». Por favor, respeta estrictamente las normas de la plataforma para evitar sanciones."
+    "⚠️ Avertissement de l'administration Epsilon : Votre compte a fait l'objet d'un signalement pour « :motif ». Merci de respecter strictement les règles de la plateforme sous peine de sanction.": "⚠️ Advertencia de la administración de Epsilon: Tu cuenta ha sido denunciada por « :motif ». Por favor, respeta estrictamente las normas de la plataforma para evitar sanciones.",
+    "Photos (:count)": "Fotos (:count)",
+    "Galerie indisponible": "Galería no disponible",
+    "Chargement...": "Cargando...",
+    "Aucune photo disponible": "No hay ninguna foto disponible",
+    "Impossible de charger les photos.": "No se pudieron cargar las fotos.",
+    "Fermer": "Cerrar",
+    "Photo précédente": "Foto anterior",
+    "Photo suivante": "Foto siguiente",
+    "Modifier l'annonce": "Editar anuncio",
+    "Supprimer l'annonce": "Eliminar anuncio",
+    "Cette annonce ne peut pas être supprimée pendant une commande en cours.": "Este anuncio no puede eliminarse mientras haya un pedido en curso.",
+    "Le prix ne peut pas être modifié pendant une commande en cours.": "El precio no puede modificarse mientras haya un pedido en curso.",
+    "Photos actuelles": "Fotos actuales"
 }

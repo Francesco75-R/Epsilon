@@ -1184,5 +1184,18 @@
     "Éviter les arnaques": "Avoid scams",
     "Êtes-vous sûr de vouloir supprimer cette annonce ?": "Are you sure you want to delete this listing?",
     "⚠️ Avertissement de l'administration Epsilon : Votre annonce « :title » a fait l'objet d'un signalement pour « :motif ». Merci de vérifier et corriger votre publication sans délai sous peine de suppression ou de suspension de vos droits vendeur.": "⚠️ Warning from Epsilon Administration: Your listing \":title\" has been reported for \":motif\". Please review and fix your listing promptly or it may be removed and your seller privileges suspended.",
-    "⚠️ Avertissement de l'administration Epsilon : Votre compte a fait l'objet d'un signalement pour « :motif ». Merci de respecter strictement les règles de la plateforme sous peine de sanction.": "⚠️ Warning from Epsilon Administration: Your account has been reported for \":motif\". Please strictly comply with platform guidelines to avoid sanctions."
+    "⚠️ Avertissement de l'administration Epsilon : Votre compte a fait l'objet d'un signalement pour « :motif ». Merci de respecter strictement les règles de la plateforme sous peine de sanction.": "⚠️ Warning from Epsilon Administration: Your account has been reported for \":motif\". Please strictly comply with platform guidelines to avoid sanctions.",
+    "Photos (:count)": "Photos (:count)",
+    "Galerie indisponible": "Gallery unavailable",
+    "Chargement...": "Loading...",
+    "Aucune photo disponible": "No photo available",
+    "Impossible de charger les photos.": "Unable to load photos.",
+    "Fermer": "Close",
+    "Photo précédente": "Previous photo",
+    "Photo suivante": "Next photo",
+    "Modifier l'annonce": "Edit listing",
+    "Supprimer l'annonce": "Delete listing",
+    "Cette annonce ne peut pas être supprimée pendant une commande en cours.": "This listing cannot be deleted while an order is in progress.",
+    "Le prix ne peut pas être modifié pendant une commande en cours.": "The price cannot be changed while an order is in progress.",
+    "Photos actuelles": "Current photos"
 }

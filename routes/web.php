@@ -59,7 +59,7 @@ Route::get('/lang/{locale}', function (string $locale) {
         $user->update(['langue' => $locale]);
     }
 
-    return back();
+    return back()->withCookie(cookie('locale', $locale, 60 * 24 * 365));
 })->name('lang.switch');
 
 // 2. Authentification (Connexion & Déconnexion)
@@ -154,7 +154,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [AnnonceController::class, 'dashboard'])->name('dashboard');
     Route::get('/annonces/create', [AnnonceController::class, 'create'])->name('annonces.create');
     Route::post('/annonces/store', [AnnonceController::class, 'store'])->middleware('throttle:listings-write')->name('annonces.store');
-    Route::put('/annonces/{id}', [AnnonceController::class, 'update'])->middleware('throttle:listings-write')->name('annonces.update');
+    Route::get('/annonces/{annonce}/modifier', [AnnonceController::class, 'edit'])->whereNumber('annonce')->name('annonces.edit');
+    Route::put('/annonces/{annonce}', [AnnonceController::class, 'update'])->whereNumber('annonce')->middleware('throttle:listings-write')->name('annonces.update');
     Route::delete('/annonces/{id}', [AnnonceController::class, 'destroy'])->middleware('throttle:listings-write')->name('annonces.destroy');
 
     // Gestion du Panier (Dashboard & Ajouts dynamiques)
@@ -229,6 +230,7 @@ Route::post('/livraison/valider/{delivery_token}', [LivraisonController::class, 
 
 // Fiche publique d'annonce & comptage des vues anti-spam
 Route::get('/annonces/{id}', [AnnonceController::class, 'show'])->whereNumber('id')->name('annonces.show');
+Route::get('/annonces/{annonce}/photos', [AnnonceController::class, 'photos'])->whereNumber('annonce')->name('annonces.photos');
 Route::post('/annonces/{id}/vue', [AnnonceController::class, 'recordView'])->whereNumber('id')->name('annonces.view');
 
 // 6. Validation / Rejet d'une demande de vendeur par l'Administration (compatibilité routes directes)

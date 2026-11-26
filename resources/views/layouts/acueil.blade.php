@@ -5,6 +5,18 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <script>
+        window.T = @json([
+            'Galerie indisponible' => __('Galerie indisponible'),
+            'Chargement...' => __('Chargement...'),
+            'Aucune photo disponible' => __('Aucune photo disponible'),
+            'Impossible de charger les photos.' => __('Impossible de charger les photos.'),
+            'Fermer' => __('Fermer'),
+            'Photo précédente' => __('Photo précédente'),
+            'Photo suivante' => __('Photo suivante')
+        ]);
+    </script>
+    <link rel="stylesheet" href="{{ asset('css/annonces.css') }}">
     <meta name="description" content="{{ __('Epsilon Marketplace - Achetez et vendez près de chez vous au Togo en toute sécurité. Des milliers de bonnes affaires vérifiées chaque jour.') }}">
     <title>@yield('title', __('Epsilon Marketplace | Place de marché nationale n°1 au Togo'))</title>
 
@@ -228,6 +240,8 @@
 
     <!-- Scripts Client -->
     <script src="{{ asset('js/marketplace.js') }}?v={{ filemtime(public_path('js/marketplace.js')) }}"></script>
+    <script src="{{ asset('js/langue.js') }}"></script>
+    <script src="{{ asset('js/galerie.js') }}"></script>
     @stack('scripts')
 </body>
 

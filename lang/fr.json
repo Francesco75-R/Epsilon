@@ -1184,5 +1184,18 @@
     "Éviter les arnaques": "Éviter les arnaques",
     "Êtes-vous sûr de vouloir supprimer cette annonce ?": "Êtes-vous sûr de vouloir supprimer cette annonce ?",
     "⚠️ Avertissement de l'administration Epsilon : Votre annonce « :title » a fait l'objet d'un signalement pour « :motif ». Merci de vérifier et corriger votre publication sans délai sous peine de suppression ou de suspension de vos droits vendeur.": "⚠️ Avertissement de l'administration Epsilon : Votre annonce « :title » a fait l'objet d'un signalement pour « :motif ». Merci de vérifier et corriger votre publication sans délai sous peine de suppression ou de suspension de vos droits vendeur.",
-    "⚠️ Avertissement de l'administration Epsilon : Votre compte a fait l'objet d'un signalement pour « :motif ». Merci de respecter strictement les règles de la plateforme sous peine de sanction.": "⚠️ Avertissement de l'administration Epsilon : Votre compte a fait l'objet d'un signalement pour « :motif ». Merci de respecter strictement les règles de la plateforme sous peine de sanction."
+    "⚠️ Avertissement de l'administration Epsilon : Votre compte a fait l'objet d'un signalement pour « :motif ». Merci de respecter strictement les règles de la plateforme sous peine de sanction.": "⚠️ Avertissement de l'administration Epsilon : Votre compte a fait l'objet d'un signalement pour « :motif ». Merci de respecter strictement les règles de la plateforme sous peine de sanction.",
+    "Photos (:count)": "Photos (:count)",
+    "Galerie indisponible": "Galerie indisponible",
+    "Chargement...": "Chargement...",
+    "Aucune photo disponible": "Aucune photo disponible",
+    "Impossible de charger les photos.": "Impossible de charger les photos.",
+    "Fermer": "Fermer",
+    "Photo précédente": "Photo précédente",
+    "Photo suivante": "Photo suivante",
+    "Modifier l'annonce": "Modifier l'annonce",
+    "Supprimer l'annonce": "Supprimer l'annonce",
+    "Cette annonce ne peut pas être supprimée pendant une commande en cours.": "Cette annonce ne peut pas être supprimée pendant une commande en cours.",
+    "Le prix ne peut pas être modifié pendant une commande en cours.": "Le prix ne peut pas être modifié pendant une commande en cours.",
+    "Photos actuelles": "Photos actuelles"
 }
