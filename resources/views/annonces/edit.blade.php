@@ -86,7 +86,7 @@
             <a href="{{ route('dashboard', ['tab' => 'mes-annonces']) }}" class="min-h-11 px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-[0.8125rem]">
                 {{ __('Annuler') }}
             </a>
-            <button type="submit" class="min-h-11 px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[0.8125rem] zoom-sm">
+            <button type="submit" class="min-h-11 px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[0.8125rem]">
                 {{ __('Enregistrer') }}
             </button>
         </div>

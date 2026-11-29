@@ -20,7 +20,7 @@
                 <p class="client-text-sub">{{ __('Renseignez votre RIB dans « Mes infos » pour recevoir automatiquement vos fonds dès confirmation de livraison.') }}</p>
             </div>
         </div>
-        <a href="{{ route('mes-infos.index') }}" class="zoom-sm px-4 min-h-[44px] py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs inline-flex items-center justify-center gap-1.5 flex-shrink-0">
+        <a href="{{ route('mes-infos.index') }}" class="px-4 min-h-[44px] py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs inline-flex items-center justify-center gap-1.5 flex-shrink-0">
             <span class="material-symbols-outlined text-[17px]">settings</span>
             <span>{{ __('Renseigner mon RIB') }}</span>
         </a>
@@ -126,13 +126,13 @@
                 </ul>
 
                 @if($onglet === 'nouveau' && in_array($sc->statut, ['en_preparation', 'en_livraison'], true))
-                    <div class="flex flex-wrap items-center gap-2.5 pt-1 zoom-parent">
+                    <div class="flex flex-wrap items-center gap-2.5 pt-1">
                         @if($courierUrl)
                             <button type="button" onclick="openSellerScanner(this)"
                                     data-sc-id="{{ $sc->id }}"
                                     data-buyer="{{ $buyerFull }}"
                                     data-testid="scanner-qr-sc-{{ $sc->id }}"
-                                    class="zoom-sm px-3.5 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer min-h-[44px] shadow">
+                                    class="px-3.5 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer min-h-[44px] shadow">
                                 <span class="material-symbols-outlined text-[17px]">qr_code_scanner</span>
                                 <span>{{ __('Scanner le QR du client') }}</span>
                             </button>
@@ -147,14 +147,14 @@
                                     data-lien="{{ $courierUrl }}"
                                     data-copied-label="{{ __('Lien copié ✅') }}"
                                     data-testid="copy-validation-link-{{ $sc->id }}"
-                                    class="zoom-sm px-3.5 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer min-h-[44px]">
+                                    class="px-3.5 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer min-h-[44px]">
                                 <span class="material-symbols-outlined text-[17px]">content_copy</span>
                                 <span>{{ __('Copier le lien') }}</span>
                             </button>
 
                             <a href="https://wa.me/?text={{ rawurlencode($waMessage) }}" target="_blank" rel="noopener noreferrer"
                                data-testid="whatsapp-validation-link-{{ $sc->id }}"
-                               class="zoom-sm px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs inline-flex items-center gap-1.5 min-h-[44px]">
+                               class="px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs inline-flex items-center gap-1.5 min-h-[44px]">
                                 <span class="material-symbols-outlined text-[17px]">share</span>
                                 <span>{{ __('Partager sur WhatsApp') }}</span>
                             </a>
@@ -163,7 +163,7 @@
                                     data-lien="{{ $courierUrl }}"
                                     data-titre="{{ __('Validation Epsilon • :ref', ['ref' => $ref]) }}"
                                     data-texte="{{ __('Lien livreur pour :buyer', ['buyer' => $buyerFull]) }}"
-                                    class="share-native-btn hidden zoom-sm px-3.5 py-2.5 rounded-xl shell-chip client-text-main font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer min-h-[44px]">
+                                    class="share-native-btn hidden px-3.5 py-2.5 rounded-xl shell-chip client-text-main font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer min-h-[44px]">
                                 <span class="material-symbols-outlined text-[17px]">ios_share</span>
                                 <span>{{ __('Partager') }}</span>
                             </button>
@@ -172,7 +172,7 @@
                         @if($sc->statut === 'en_preparation')
                             <form action="{{ route('livraison.mark-shipping', $sc->id) }}" method="POST">
                                 @csrf
-                                <button type="submit" class="zoom-sm px-3.5 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer min-h-[44px]">
+                                <button type="submit" class="px-3.5 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer min-h-[44px]">
                                     <span class="material-symbols-outlined text-[17px]">local_shipping</span>
                                     <span>{{ __('Marquer en cours de livraison') }}</span>
                                 </button>
@@ -182,7 +182,7 @@
                         <form action="{{ route('validation.resend-email', $sc->id) }}" method="POST">
                             @csrf
                             <button type="submit" data-testid="resend-email-{{ $sc->id }}"
-                                    class="zoom-sm px-3.5 py-2.5 rounded-xl shell-chip client-text-main font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer min-h-[44px]">
+                                    class="px-3.5 py-2.5 rounded-xl shell-chip client-text-main font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer min-h-[44px]">
                                 <span class="material-symbols-outlined text-[17px]">forward_to_inbox</span>
                                 <span>{{ __('Renvoyer l\'e-mail') }}</span>
                             </button>
@@ -192,7 +192,7 @@
                               onsubmit="return confirm('{{ __('Régénérer le lien de validation ? L\'ancien lien deviendra immédiatement inutilisable.') }}')">
                             @csrf
                             <button type="submit" data-testid="regenerate-link-{{ $sc->id }}"
-                                    class="zoom-sm px-3.5 py-2.5 rounded-xl shell-chip client-text-main font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer min-h-[44px]">
+                                    class="px-3.5 py-2.5 rounded-xl shell-chip client-text-main font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer min-h-[44px]">
                                 <span class="material-symbols-outlined text-[17px]">refresh</span>
                                 <span>{{ __('Régénérer le lien') }}</span>
                             </button>

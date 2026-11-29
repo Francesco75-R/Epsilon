@@ -143,7 +143,7 @@
             @else
                 <div class="space-y-2.5">
                     <button type="button" id="btn-start-qr" onclick="openCourierScanner()"
-                            class="zoom-sm w-full py-3 px-4 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition shadow min-h-[48px]">
+                            class="w-full py-3 px-4 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition shadow min-h-[48px]">
                         <span class="material-symbols-outlined text-[20px]">qr_code_scanner</span>
                         <span>{{ __('Scanner le QR Code du client') }}</span>
                     </button>

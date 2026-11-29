@@ -61,7 +61,7 @@
                 <p>{{ __('Vous pouvez modifier votre RIB à tout moment : les virements déjà générés conservent le RIB enregistré au moment de la livraison.') }}</p>
             </div>
 
-            <a href="{{ route('portefeuille.index') }}" class="zoom-sm w-full min-h-[44px] py-2.5 px-4 rounded-xl shell-chip client-text-main font-bold text-xs inline-flex items-center justify-center gap-2 transition">
+            <a href="{{ route('portefeuille.index') }}" class="w-full min-h-[44px] py-2.5 px-4 rounded-xl shell-chip client-text-main font-bold text-xs inline-flex items-center justify-center gap-2 transition">
                 <span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
                 <span>{{ __('Retour au Portefeuille') }}</span>
             </a>
@@ -103,7 +103,7 @@
                                 <input type="text" name="rib" required minlength="8" autocomplete="off" placeholder="{{ __('Nouveau RIB / IBAN complet') }}" class="shell-input min-h-[44px] rounded-xl px-3 py-2 text-xs font-mono sm:col-span-2" />
                                 <input type="text" name="pays" value="{{ $compte->pays }}" required placeholder="{{ __('Pays') }}" class="shell-input min-h-[44px] rounded-xl px-3 py-2 text-xs" />
                                 <input type="password" name="current_password" required autocomplete="current-password" placeholder="{{ __('Mot de passe actuel') }}" class="shell-input min-h-[44px] rounded-xl px-3 py-2 text-xs" />
-                                <button type="submit" class="zoom-sm sm:col-span-2 px-4 min-h-[44px] py-2 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white text-xs font-bold cursor-pointer">
+                                <button type="submit" class="sm:col-span-2 px-4 min-h-[44px] py-2 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white text-xs font-bold cursor-pointer">
                                     {{ __('Confirmer la mise à jour du RIB') }}
                                 </button>
                             </form>
@@ -117,7 +117,7 @@
                                 @csrf
                                 @method('DELETE')
                                 <input type="password" name="current_password" required autocomplete="current-password" placeholder="{{ __('Mot de passe actuel pour confirmer') }}" class="shell-input flex-1 min-h-[44px] rounded-xl px-3 py-2 text-xs" />
-                                <button type="submit" class="zoom-sm px-4 min-h-[44px] py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">
+                                <button type="submit" class="px-4 min-h-[44px] py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">
                                     {{ __('Supprimer définitivement') }}
                                 </button>
                             </form>
@@ -153,7 +153,7 @@
                            placeholder="{{ __('Saisissez votre mot de passe Epsilon') }}"
                            class="shell-input w-full min-h-[44px] rounded-xl px-3.5 py-2 text-xs outline-none focus:border-emerald-400" />
                 </div>
-                <button type="submit" id="btn-save-mes-infos-rib" class="zoom-sm w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white font-bold text-xs cursor-pointer transition shadow inline-flex items-center justify-center gap-2">
+                <button type="submit" id="btn-save-mes-infos-rib" class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white font-bold text-xs cursor-pointer transition shadow inline-flex items-center justify-center gap-2">
                     <span class="material-symbols-outlined text-[18px]">save</span>
                     <span>{{ __('Enregistrer le RIB bancaire') }}</span>
                 </button>

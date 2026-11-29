@@ -323,9 +323,9 @@
                     </div>
                 </a>
 
-                <a href="{{ route('mes-infos.index') }}" id="nav-link-mes-infos" class="flex items-center justify-between gap-2 px-3 min-h-[44px] rounded-xl transition-all min-w-0 {{ $activeSection === 'mes-infos' ? 'nav-zoom client-nav-active font-semibold' : 'nav-zoom client-nav-link font-medium' }}">
+                <a href="{{ route('mes-infos.index') }}" id="nav-link-mes-infos" class="flex items-center justify-between gap-2 px-3 min-h-[44px] rounded-xl transition-all min-w-0 {{ $activeSection === 'mes-infos' ? 'client-nav-active font-semibold' : 'client-nav-link font-medium' }}">
                     <div class="flex items-center gap-3 min-w-0">
-                        <span class="material-symbols-outlined zoom-icon text-[20px] flex-shrink-0">account_balance</span>
+                        <span class="material-symbols-outlined text-[20px] flex-shrink-0">account_balance</span>
                         <span class="truncate">{{ __('Mes infos') }}</span>
                     </div>
                     @if($missingRibAlert)

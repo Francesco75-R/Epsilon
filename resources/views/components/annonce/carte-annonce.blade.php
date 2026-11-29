@@ -9,7 +9,7 @@
     $isOwner = auth()->check() && (int) auth()->id() === (int) $ad->user_id;
 @endphp
 
-<article class="annonce-carte zoom-lg"
+<article class="annonce-carte"
          data-annonce-id="{{ $ad->id }}"
          data-annonce-url="{{ route('annonces.show', $ad->id) }}"
          data-ad-id="{{ $ad->id }}"
@@ -35,7 +35,7 @@
         </div>
         @if($photoCount >= 2)
             <button type="button"
-                    class="annonce-photos-badge zoom-sm"
+                    class="annonce-photos-badge"
                     data-galerie-badge
                     data-annonce-id="{{ $ad->id }}"
                     data-titre="{{ $ad->titre }}"
@@ -66,7 +66,7 @@
 
         @if($mode === 'vendeur' && $isOwner)
             <div class="annonce-carte-actions">
-                <a href="{{ route('annonces.edit', $ad->id) }}" class="annonce-action-button zoom-sm"
+                <a href="{{ route('annonces.edit', $ad->id) }}" class="annonce-action-button"
                    aria-label="{{ __('Modifier l\'annonce') }}" title="{{ __('Modifier l\'annonce') }}">
                     <span class="material-symbols-outlined">edit</span>
                 </a>
@@ -74,14 +74,14 @@
                       onsubmit="return confirm(@js(__('Êtes-vous sûr de vouloir supprimer cette annonce ?')));">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="annonce-action-button annonce-action-delete zoom-sm"
+                    <button type="submit" class="annonce-action-button annonce-action-delete"
                             aria-label="{{ __('Supprimer l\'annonce') }}" title="{{ __('Supprimer l\'annonce') }}">
                         <span class="material-symbols-outlined">delete</span>
                     </button>
                 </form>
             </div>
         @elseif($mode === 'public')
-            <button type="button" class="annonce-add-cart zoom-sm"
+            <button type="button" class="annonce-add-cart"
                     data-ad-id="{{ $ad->id }}" data-ad-stock="{{ $stock }}"
                     onclick="event.preventDefault(); event.stopPropagation(); quickAddToCart(this)"
                     {{ $stock < 1 ? 'disabled' : '' }}>

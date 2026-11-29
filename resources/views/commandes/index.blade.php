@@ -262,7 +262,7 @@
                         @if($sc->statut === 'en_preparation')
                         <form action="{{ route('livraison.mark-shipping', $sc->id) }}" method="POST">
                             @csrf
-                            <button type="submit" class="zoom-sm px-4 min-h-[44px] py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer shadow-sm">
+                            <button type="submit" class="px-4 min-h-[44px] py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer shadow-sm transition">
                                 <span class="material-symbols-outlined text-[17px]">local_shipping</span>
                                 <span>{{ __('Marquer en cours de livraison') }}</span>
                             </button>
@@ -273,14 +273,14 @@
                         <button type="button" onclick="copierDepuisBouton(this)"
                                 data-lien="{{ $courierUrl }}"
                                 data-copied-label="{{ __('Lien copié ✅') }}"
-                                class="zoom-sm px-4 min-h-[44px] py-2 rounded-xl shell-chip client-text-main font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer">
+                                class="px-4 min-h-[44px] py-2 rounded-xl shell-chip client-text-main font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer transition">
                             <span class="material-symbols-outlined text-[17px]">content_copy</span>
                             <span>{{ __('Copier le lien') }}</span>
                         </button>
                         @endif
 
                         <a href="{{ route('validation.index') }}"
-                           class="zoom-sm px-4 min-h-[44px] py-2 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-sm">
+                           class="px-4 min-h-[44px] py-2 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-sm transition">
                             <span class="material-symbols-outlined text-[17px]">qr_code_scanner</span>
                             <span>{{ __('Gérer dans Validation') }}</span>
                         </a>

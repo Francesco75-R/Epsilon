@@ -20,7 +20,7 @@
                 <p class="client-text-sub">{{ __('Ajoutez votre compte bancaire dans « Mes infos » pour déclencher les virements automatiques après livraison.') }}</p>
             </div>
         </div>
-        <a href="{{ route('mes-infos.index') }}" class="zoom-sm px-4 min-h-[44px] py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs inline-flex items-center justify-center gap-1.5 flex-shrink-0">
+        <a href="{{ route('mes-infos.index') }}" class="px-4 min-h-[44px] py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs inline-flex items-center justify-center gap-1.5 flex-shrink-0">
             <span class="material-symbols-outlined text-[17px]">account_balance</span>
             <span>{{ __('Ajouter dans Mes infos') }}</span>
         </a>
@@ -98,7 +98,7 @@
                     {{ __('L\'ajout et la modification de votre RIB sont sécurisés par mot de passe dans l\'onglet « Mes infos ».') }}
                 </p>
                 <a href="{{ route('mes-infos.index') }}" id="btn-manage-rib-mes-infos"
-                   class="zoom-sm w-full min-h-[44px] py-2.5 px-4 rounded-xl shell-chip client-text-main hover:border-emerald-500/40 font-bold text-xs inline-flex items-center justify-center gap-2 transition">
+                   class="w-full min-h-[44px] py-2.5 px-4 rounded-xl shell-chip client-text-main hover:border-emerald-500/40 font-bold text-xs inline-flex items-center justify-center gap-2 transition">
                     <span class="material-symbols-outlined text-[18px]">settings</span>
                     <span>{{ __('Gérer / Modifier mon RIB dans Mes infos') }}</span>
                 </a>
