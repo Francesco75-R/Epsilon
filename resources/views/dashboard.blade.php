@@ -708,7 +708,7 @@ $regionSousTexte = $regionSousTexte ?? 'Diffusion partout au Togo';
                     </div>
                     @endif
                 </div>
-                <label for="profile-photo-input" class="absolute bottom-1 right-1 w-9 h-9 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-lg cursor-pointer transition-transform hover:scale-110 ring-2 ring-white" title="{{ __('Changer la photo de profil') }}">
+                <label for="profile-photo-input" class="absolute bottom-1 right-1 w-9 h-9 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-lg cursor-pointer transition-colors ring-2 ring-white" title="{{ __('Changer la photo de profil') }}">
                     <span class="material-symbols-outlined text-[18px]">photo_camera</span>
                 </label>
                 <input type="file" id="profile-photo-input" name="photo" accept="image/jpeg,image/png,image/webp,image/jpg" class="hidden">
@@ -1289,7 +1289,7 @@ $regionSousTexte = $regionSousTexte ?? 'Diffusion partout au Togo';
             // Bouton croix rouge de suppression (X)
             const delBtn = document.createElement('button');
             delBtn.type = 'button';
-            delBtn.className = 'absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center font-bold text-xs shadow-md transition-transform hover:scale-110';
+            delBtn.className = 'absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center font-bold text-xs shadow-md transition-colors';
             delBtn.innerHTML = '✕';
             delBtn.title = @js(__('Supprimer cette photo'));
             delBtn.onclick = (e) => {

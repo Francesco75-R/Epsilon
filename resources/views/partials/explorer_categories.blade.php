@@ -72,7 +72,7 @@
         <!-- Grille des 6 catégories -->
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5">
             @foreach($categoryCards as $catCard)
-            <a class="group flex flex-col p-5 bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all duration-200 ease-out hover:scale-105 active:scale-95 border border-slate-200/70"
+            <a class="group flex flex-col p-5 bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all duration-200 ease-out hover:-translate-y-1 border border-slate-200/70"
                href="{{ $searchBaseUrl }}?categorie={{ urlencode($catCard['query']) }}#listing-feed">
                 <div class="w-13 h-13 rounded-xl {{ $catCard['boxClass'] }} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                     <span class="material-symbols-outlined text-[28px]">{{ $catCard['icon'] }}</span>

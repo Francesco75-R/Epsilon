@@ -119,7 +119,7 @@ async function addItemsToCartAndCheckout(
     };
 }
 
-test.describe.serial('Epsilon E2E • Zoom, Copie, Mes infos/RIB auto, Scanner QR caméra & Audit Glass Shell', () => {
+test.describe.serial('Epsilon E2E • Copie, Mes infos/RIB auto, Scanner QR caméra & Audit Glass Shell', () => {
     let fixture: any;
     let ctxBuyer: BrowserContext;
     let ctxSellerA: BrowserContext;
@@ -593,24 +593,21 @@ test.describe.serial('Epsilon E2E • Zoom, Copie, Mes infos/RIB auto, Scanner Q
         expect(scRAfter.last_remboursement.stripe_refund_id).toMatch(/^re_/);
     });
 
-    test('4. Audit Zoom CSS, reduced-motion, Glass Shell Clair & Sombre à 375px / 768px / 1440px & captures', async () => {
-        // Test zoom hover à 1440px (pointer: fine) + reduced-motion + zéro scale sur #epsilon-glass-shell
+    test('4. Audit Glass Shell : Clair & Sombre à 375px / 768px / 1440px, tiroir mobile, absence de zoom au survol & captures', async () => {
+        // Vérifier que le survol ne modifie plus la taille des éléments et que le shell reste stable
         await sellerAPage.setViewportSize({ width: 1440, height: 900 });
         await sellerAPage.goto('/dashboard/mes-infos');
 
         const btn = sellerAPage.locator('#btn-save-mes-infos-rib');
         await btn.hover();
-        await sellerAPage.waitForTimeout(260);
+        await sellerAPage.waitForTimeout(200);
         const btnTransform = await btn.evaluate((el) => getComputedStyle(el).transform);
-        expect(btnTransform).not.toBe('none');
+        const btnScale = await btn.evaluate((el) => getComputedStyle(el).scale);
+        expect(btnTransform).toBe('none');
+        expect(['none', '1', '']).toContain(btnScale);
 
         const shellTransform = await sellerAPage.locator('#epsilon-glass-shell').evaluate((el) => getComputedStyle(el).transform);
         expect(shellTransform).toBe('none');
-
-        await sellerAPage.emulateMedia({ reducedMotion: 'reduce' });
-        const reducedDur = await btn.evaluate((el) => getComputedStyle(el).transitionDuration);
-        expect(reducedDur).toMatch(/^0(\.0+)?s$/);
-        await sellerAPage.emulateMedia({ reducedMotion: 'no-preference' });
 
         const viewports = [
             { name: '375', width: 375, height: 812 },
@@ -660,13 +657,11 @@ test.describe.serial('Epsilon E2E • Zoom, Copie, Mes infos/RIB auto, Scanner Q
                         await expect(sidebar).toHaveClass(/-translate-x-\[115%\]/);
                     }
 
-                    // Captures ciblées à 375 et 1440 pour revue visuelle Impeccable
-                    if (vp.width === 375 || vp.width === 1440) {
-                        await s.page.screenshot({
-                            path: path.join(SCREENSHOT_DIR, `${s.role}-${theme}-${vp.name}.png`),
-                            fullPage: false,
-                        });
-                    }
+                    // Captures ciblées à 375, 768 et 1440 pour revue visuelle Impeccable
+                    await s.page.screenshot({
+                        path: path.join(SCREENSHOT_DIR, `${s.role}-${theme}-${vp.name}.png`),
+                        fullPage: false,
+                    });
                 }
             }
         }

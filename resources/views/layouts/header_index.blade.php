@@ -86,7 +86,7 @@ $unreadMessagesCount = Auth::check()
             </div>
 
             <!-- Bouton de validation de recherche (Loupe) -->
-            <button type="submit" class="w-9 h-9 flex items-center justify-center bg-secondary hover:bg-on-secondary-container text-white rounded-xl shadow-sm hover:scale-105 transition-all ml-1 flex-shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600" aria-label="{{ __('Lancer la recherche') }}">
+            <button type="submit" class="w-9 h-9 flex items-center justify-center bg-secondary hover:bg-on-secondary-container text-white rounded-xl shadow-sm transition-all ml-1 flex-shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600" aria-label="{{ __('Lancer la recherche') }}">
                 <span class="material-symbols-outlined text-[19px]">search</span>
             </button>
         </form>
