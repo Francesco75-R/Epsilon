@@ -28,7 +28,7 @@
                 <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 min-w-0 group">
                     <div class="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg relative overflow-hidden flex-shrink-0"
                          style="background: linear-gradient(135deg, #047857 0%, #0A1128 50%, #1D4ED8 100%);">
-                        <span class="material-symbols-outlined zoom-icon text-white text-[22px]">token</span>
+                        <span class="material-symbols-outlined text-white text-[22px]">token</span>
                     </div>
                     <div class="flex flex-col min-w-0">
                         <span class="text-base font-extrabold admin-text-main tracking-tight leading-tight truncate">{{ __('Epsilon Admin') }}</span>
@@ -36,7 +36,7 @@
                     </div>
                 </a>
                 <button type="button" onclick="toggleAdminSidebar()" aria-label="{{ __('Fermer le menu') }}" class="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl shell-chip admin-text-muted cursor-pointer">
-                    <span class="material-symbols-outlined zoom-icon text-[20px]">close</span>
+                    <span class="material-symbols-outlined text-[20px]">close</span>
                 </button>
             </div>
 
@@ -44,19 +44,19 @@
                 <div class="space-y-1 min-w-0">
                     <span class="px-2.5 text-[10px] font-bold admin-text-muted uppercase tracking-widest block truncate">{{ __('Principal') }}</span>
                     <a href="{{ route('admin.dashboard') }}"
-                       class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl font-semibold transition-all min-w-0 {{ $activeSection === 'overview' ? 'nav-zoom admin-nav-active shadow-lg' : 'nav-zoom admin-nav-link font-medium' }}">
-                        <span class="material-symbols-outlined zoom-icon text-[19px] flex-shrink-0">grid_view</span>
+                       class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl font-semibold transition-all min-w-0 {{ $activeSection === 'overview' ? 'admin-nav-active shadow-lg' : 'admin-nav-link font-medium' }}">
+                        <span class="material-symbols-outlined text-[19px] flex-shrink-0">grid_view</span>
                         <span class="flex-1 truncate">{{ __('Vue d\'ensemble') }}</span>
                     </a>
                     <a href="{{ route('admin.verifications.index') }}"
-                       class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl transition min-w-0 {{ $activeSection === 'verifications' ? 'nav-zoom admin-nav-active font-semibold' : 'nav-zoom admin-nav-link font-medium' }}">
-                        <span class="material-symbols-outlined zoom-icon text-[19px] flex-shrink-0 {{ $activeSection === 'verifications' ? 'text-white' : 'text-emerald-500' }}">verified_user</span>
+                       class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl transition min-w-0 {{ $activeSection === 'verifications' ? 'admin-nav-active font-semibold' : 'admin-nav-link font-medium' }}">
+                        <span class="material-symbols-outlined text-[19px] flex-shrink-0 {{ $activeSection === 'verifications' ? 'text-white' : 'text-emerald-500' }}">verified_user</span>
                         <span class="flex-1 truncate">{{ __('Vérifications KYC') }}</span>
                         <span id="sidebar-kyc-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold flex-shrink-0 {{ $pendingKycBadge > 0 ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35' : 'shell-chip admin-text-muted' }}">{{ $pendingKycBadge }}</span>
                     </a>
                     <a href="{{ route('admin.rapports') }}"
-                       class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl transition min-w-0 {{ $activeSection === 'rapports' ? 'nav-zoom admin-nav-active font-semibold' : 'nav-zoom admin-nav-link font-medium' }}">
-                        <span class="material-symbols-outlined zoom-icon text-[19px] flex-shrink-0">monitoring</span>
+                       class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl transition min-w-0 {{ $activeSection === 'rapports' ? 'admin-nav-active font-semibold' : 'admin-nav-link font-medium' }}">
+                        <span class="material-symbols-outlined text-[19px] flex-shrink-0">monitoring</span>
                         <span class="flex-1 truncate">{{ __('Rapports & Stats') }}</span>
                     </a>
                 </div>
@@ -64,18 +64,18 @@
                 <div class="space-y-1 min-w-0">
                     <span class="px-2.5 text-[10px] font-bold admin-text-muted uppercase tracking-widest block truncate">{{ __('Communauté') }}</span>
                     <a href="{{ route('admin.users.index') }}"
-                       class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl transition min-w-0 {{ $activeSection === 'users' ? 'nav-zoom admin-nav-active font-semibold' : 'nav-zoom admin-nav-link font-medium' }}">
-                        <span class="material-symbols-outlined zoom-icon text-[19px] flex-shrink-0">group</span>
+                       class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl transition min-w-0 {{ $activeSection === 'users' ? 'admin-nav-active font-semibold' : 'admin-nav-link font-medium' }}">
+                        <span class="material-symbols-outlined text-[19px] flex-shrink-0">group</span>
                         <span class="flex-1 truncate">{{ __('Utilisateurs') }}</span>
                     </a>
                     <a href="{{ route('admin.users.vendeurs') }}"
-                       class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl transition min-w-0 {{ $activeSection === 'vendeurs' ? 'nav-zoom admin-nav-active font-semibold' : 'nav-zoom admin-nav-link font-medium' }}">
-                        <span class="material-symbols-outlined zoom-icon text-[19px] flex-shrink-0">store</span>
+                       class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl transition min-w-0 {{ $activeSection === 'vendeurs' ? 'admin-nav-active font-semibold' : 'admin-nav-link font-medium' }}">
+                        <span class="material-symbols-outlined text-[19px] flex-shrink-0">store</span>
                         <span class="flex-1 truncate">{{ __('Vendeurs vérifiés') }}</span>
                     </a>
                     <a href="{{ route('admin.signalements.index') }}"
-                       class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl transition min-w-0 {{ $activeSection === 'signalements' ? 'nav-zoom admin-nav-active font-semibold' : 'nav-zoom admin-nav-link font-medium' }}">
-                        <span class="material-symbols-outlined zoom-icon text-[19px] flex-shrink-0 {{ $activeSection === 'signalements' ? 'text-white' : 'text-rose-500' }}">flag</span>
+                       class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl transition min-w-0 {{ $activeSection === 'signalements' ? 'admin-nav-active font-semibold' : 'admin-nav-link font-medium' }}">
+                        <span class="material-symbols-outlined text-[19px] flex-shrink-0 {{ $activeSection === 'signalements' ? 'text-white' : 'text-rose-500' }}">flag</span>
                         <span class="flex-1 truncate">{{ __('Signalements') }}</span>
                         <span id="sidebar-sig-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold flex-shrink-0 {{ $activeSection === 'signalements' ? 'bg-white/25 text-white border border-white/40' : ($openSigBadge > 0 ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/35' : 'shell-chip admin-text-muted') }}">{{ $openSigBadge }}</span>
                     </a>
@@ -84,24 +84,24 @@
                 <div class="space-y-1 min-w-0">
                     <span class="px-2.5 text-[10px] font-bold admin-text-muted uppercase tracking-widest block truncate">{{ __('Finances') }}</span>
                     <a href="{{ route('admin.portefeuille') }}" id="admin-nav-portefeuille"
-                       class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl transition min-w-0 {{ $activeSection === 'portefeuille' ? 'nav-zoom admin-nav-active font-semibold' : 'nav-zoom admin-nav-link font-medium' }}">
-                        <span class="material-symbols-outlined zoom-icon text-[19px] flex-shrink-0 {{ $activeSection === 'portefeuille' ? 'text-white' : 'text-emerald-500' }}">account_balance</span>
+                       class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl transition min-w-0 {{ $activeSection === 'portefeuille' ? 'admin-nav-active font-semibold' : 'admin-nav-link font-medium' }}">
+                        <span class="material-symbols-outlined text-[19px] flex-shrink-0 {{ $activeSection === 'portefeuille' ? 'text-white' : 'text-emerald-500' }}">account_balance</span>
                         <span class="flex-1 truncate">{{ __('Portefeuille Epsilon') }}</span>
                     </a>
                     <a href="{{ route('admin.transactions') }}" id="admin-nav-transactions"
-                       class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl transition min-w-0 {{ $activeSection === 'transactions' ? 'nav-zoom admin-nav-active font-semibold' : 'nav-zoom admin-nav-link font-medium' }}">
-                        <span class="material-symbols-outlined zoom-icon text-[19px] flex-shrink-0 {{ $activeSection === 'transactions' ? 'text-white' : 'text-sky-500' }}">receipt_long</span>
+                       class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl transition min-w-0 {{ $activeSection === 'transactions' ? 'admin-nav-active font-semibold' : 'admin-nav-link font-medium' }}">
+                        <span class="material-symbols-outlined text-[19px] flex-shrink-0 {{ $activeSection === 'transactions' ? 'text-white' : 'text-sky-500' }}">receipt_long</span>
                         <span class="flex-1 truncate">{{ __('Journal des transactions') }}</span>
                     </a>
                     <a href="{{ route('admin.retraits') }}" id="admin-nav-retraits"
-                       class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl transition min-w-0 {{ $activeSection === 'retraits' ? 'nav-zoom admin-nav-active font-semibold' : 'nav-zoom admin-nav-link font-medium' }}">
-                        <span class="material-symbols-outlined zoom-icon text-[19px] flex-shrink-0 {{ $activeSection === 'retraits' ? 'text-white' : 'text-amber-500' }}">account_balance_wallet</span>
+                       class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl transition min-w-0 {{ $activeSection === 'retraits' ? 'admin-nav-active font-semibold' : 'admin-nav-link font-medium' }}">
+                        <span class="material-symbols-outlined text-[19px] flex-shrink-0 {{ $activeSection === 'retraits' ? 'text-white' : 'text-amber-500' }}">account_balance_wallet</span>
                         <span class="flex-1 truncate">{{ __('Retraits vendeurs') }}</span>
                         <span id="sidebar-retraits-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold flex-shrink-0 {{ $activeSection === 'retraits' ? 'bg-white/25 text-white border border-white/40' : ($retraitsBadge > 0 ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/35' : 'shell-chip admin-text-muted') }}">{{ $retraitsBadge }}</span>
                     </a>
                     <a href="{{ route('admin.litiges') }}" id="admin-nav-litiges"
-                       class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl transition min-w-0 {{ $activeSection === 'litiges' ? 'nav-zoom admin-nav-active font-semibold' : 'nav-zoom admin-nav-link font-medium' }}">
-                        <span class="material-symbols-outlined zoom-icon text-[19px] flex-shrink-0 {{ $activeSection === 'litiges' ? 'text-white' : 'text-rose-500' }}">gavel</span>
+                       class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl transition min-w-0 {{ $activeSection === 'litiges' ? 'admin-nav-active font-semibold' : 'admin-nav-link font-medium' }}">
+                        <span class="material-symbols-outlined text-[19px] flex-shrink-0 {{ $activeSection === 'litiges' ? 'text-white' : 'text-rose-500' }}">gavel</span>
                         <span class="flex-1 truncate">{{ __('Litiges') }}</span>
                         <span id="sidebar-litiges-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold flex-shrink-0 {{ $litigesBadge > 0 ? 'bg-rose-500/20 text-rose-800 dark:text-rose-300 border border-rose-500/35' : 'shell-chip admin-text-muted' }}">{{ $litigesBadge }}</span>
                     </a>
@@ -109,13 +109,13 @@
 
                 <div class="space-y-1 min-w-0">
                     <span class="px-2.5 text-[10px] font-bold admin-text-muted uppercase tracking-widest block truncate">{{ __('Catalogue') }}</span>
-                    <div class="flex items-center rounded-xl transition min-w-0 {{ $activeSection === 'annonces' ? 'nav-zoom admin-nav-active font-semibold' : 'nav-zoom admin-nav-link font-medium' }}">
+                    <div class="flex items-center rounded-xl transition min-w-0 {{ $activeSection === 'annonces' ? 'admin-nav-active font-semibold' : 'admin-nav-link font-medium' }}">
                         <a href="{{ route('admin.annonces.index') }}" class="flex-1 flex items-center gap-3 px-3 min-h-[44px] min-w-0 text-inherit">
-                            <span class="material-symbols-outlined zoom-icon text-[19px] flex-shrink-0">view_list</span>
+                            <span class="material-symbols-outlined text-[19px] flex-shrink-0">view_list</span>
                             <span class="truncate">{{ __('Annonces') }}</span>
                         </a>
                         <button type="button" onclick="toggleAnnoncesCategoryMenu()" class="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-r-xl cursor-pointer flex-shrink-0" aria-label="{{ __('Filtrer par catégorie') }}">
-                            <span id="sidebar-annonces-chevron" class="material-symbols-outlined zoom-icon text-[18px] transition-transform {{ $activeSection === 'annonces' ? 'rotate-180' : '' }}">expand_more</span>
+                            <span id="sidebar-annonces-chevron" class="material-symbols-outlined text-[18px] transition-transform {{ $activeSection === 'annonces' ? 'rotate-180' : '' }}">expand_more</span>
                         </button>
                     </div>
                     <div id="sidebar-annonces-dropdown" class="{{ $activeSection === 'annonces' ? '' : 'hidden' }} pl-4 pr-1 space-y-1">
@@ -135,22 +135,22 @@
                 <div class="space-y-1 min-w-0">
                     <span class="px-2.5 text-[10px] font-bold admin-text-muted uppercase tracking-widest block truncate">{{ __('Système') }}</span>
                     <a href="{{ route('admin.journal') }}"
-                       class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl transition min-w-0 {{ $activeSection === 'journal' ? 'nav-zoom admin-nav-active font-semibold' : 'nav-zoom admin-nav-link font-medium' }}">
-                        <span class="material-symbols-outlined zoom-icon text-[19px] flex-shrink-0">history</span>
+                       class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl transition min-w-0 {{ $activeSection === 'journal' ? 'admin-nav-active font-semibold' : 'admin-nav-link font-medium' }}">
+                        <span class="material-symbols-outlined text-[19px] flex-shrink-0">history</span>
                         <span class="flex-1 truncate">{{ __('Journal d\'activité') }}</span>
                     </a>
 
                     <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl admin-text-sub min-w-0">
                         <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="material-symbols-outlined zoom-icon text-[19px] admin-text-muted flex-shrink-0">routine</span>
+                            <span class="material-symbols-outlined text-[19px] admin-text-muted flex-shrink-0">routine</span>
                             <span class="text-[12px] font-medium truncate">{{ __('Luminosité') }}</span>
                         </div>
-                        <div class="flex items-center p-0.5 zoom-sm rounded-full shell-chip flex-shrink-0">
+                        <div class="flex items-center p-0.5 rounded-full shell-chip flex-shrink-0">
                             <button id="btn-theme-light" onclick="setAdminTheme('light', event)" class="w-8 h-8 flex items-center justify-center rounded-full transition cursor-pointer" title="{{ __('Mode clair') }}" aria-label="{{ __('Mode clair') }}" type="button">
-                                <span class="material-symbols-outlined zoom-icon text-[15px]">light_mode</span>
+                                <span class="material-symbols-outlined text-[15px]">light_mode</span>
                             </button>
                             <button id="btn-theme-dark" onclick="setAdminTheme('dark', event)" class="w-8 h-8 flex items-center justify-center rounded-full transition cursor-pointer" title="{{ __('Mode sombre') }}" aria-label="{{ __('Mode sombre') }}" type="button">
-                                <span class="material-symbols-outlined zoom-icon text-[15px]">dark_mode</span>
+                                <span class="material-symbols-outlined text-[15px]">dark_mode</span>
                             </button>
                         </div>
                     </div>
@@ -173,7 +173,7 @@
             <form action="{{ route('admin.logout') }}" method="POST">
                 @csrf
                 <button type="submit" class="w-full min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-rose-700 dark:text-rose-300 bg-rose-500/10 hover:bg-rose-600 hover:text-white border border-rose-500/25 transition cursor-pointer">
-                    <span class="material-symbols-outlined zoom-icon text-[16px]">logout</span>
+                    <span class="material-symbols-outlined text-[16px]">logout</span>
                     <span>{{ __('Déconnexion') }}</span>
                 </button>
             </form>
@@ -210,19 +210,19 @@
                     </div>
                 </a>
                 <button type="button" class="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl shell-chip client-text-muted cursor-pointer" onclick="toggleSidebar()" aria-label="{{ __('Fermer le menu') }}">
-                    <span class="material-symbols-outlined zoom-icon text-[20px]">close</span>
+                    <span class="material-symbols-outlined text-[20px]">close</span>
                 </button>
             </div>
 
             <div>
                 @if($isDashboardPage)
                 <button type="button" onclick="switchDashboardTab('publier')" class="w-full min-h-[44px] flex items-center justify-center gap-2 py-2.5 px-3 bg-[#047857] hover:bg-[#065f46] text-white rounded-xl font-bold text-xs sm:text-sm shadow transition cursor-pointer min-w-0">
-                    <span class="material-symbols-outlined zoom-icon text-[20px] flex-shrink-0">add_circle</span>
+                    <span class="material-symbols-outlined text-[20px] flex-shrink-0">add_circle</span>
                     <span class="truncate">{{ __('Publier une annonce') }}</span>
                 </button>
                 @else
                 <a href="{{ $user->canPublishAnnonce() ? route('dashboard', ['tab' => 'publier']) : route('annonces.create') }}" class="w-full min-h-[44px] flex items-center justify-center gap-2 py-2.5 px-3 bg-[#047857] hover:bg-[#065f46] text-white rounded-xl font-bold text-xs sm:text-sm shadow transition min-w-0">
-                    <span class="material-symbols-outlined zoom-icon text-[20px] flex-shrink-0">add_circle</span>
+                    <span class="material-symbols-outlined text-[20px] flex-shrink-0">add_circle</span>
                     <span class="truncate">{{ __('Publier une annonce') }}</span>
                 </a>
                 @endif
@@ -230,95 +230,95 @@
 
             <nav class="flex flex-col gap-0.5 text-[13px] min-w-0" id="sidebar-nav" aria-label="{{ __('Navigation Membre') }}">
                 @if($isDashboardPage)
-                <button type="button" onclick="switchDashboardTab('dashboard')" id="nav-btn-dashboard" class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl font-semibold transition-all nav-zoom client-nav-active cursor-pointer text-left min-w-0">
-                    <span class="material-symbols-outlined zoom-icon text-[20px] flex-shrink-0">dashboard</span>
+                <button type="button" onclick="switchDashboardTab('dashboard')" id="nav-btn-dashboard" class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl font-semibold transition-all client-nav-active cursor-pointer text-left min-w-0">
+                    <span class="material-symbols-outlined text-[20px] flex-shrink-0">dashboard</span>
                     <span class="truncate">{{ __('Tableau de bord') }}</span>
                 </button>
-                <button type="button" onclick="switchDashboardTab('mes-annonces')" id="nav-btn-mes-annonces" class="flex items-center justify-between gap-2 px-3 min-h-[44px] rounded-xl font-medium nav-zoom client-nav-link transition-all cursor-pointer text-left min-w-0">
+                <button type="button" onclick="switchDashboardTab('mes-annonces')" id="nav-btn-mes-annonces" class="flex items-center justify-between gap-2 px-3 min-h-[44px] rounded-xl font-medium client-nav-link transition-all cursor-pointer text-left min-w-0">
                     <div class="flex items-center gap-3 min-w-0">
-                        <span class="material-symbols-outlined zoom-icon text-[20px] flex-shrink-0">inventory_2</span>
+                        <span class="material-symbols-outlined text-[20px] flex-shrink-0">inventory_2</span>
                         <span class="truncate">{{ __('Mes annonces') }}</span>
                     </div>
                     <span class="shell-chip text-[11px] font-bold px-2 py-0.5 rounded-full flex-shrink-0" id="sidebar-ad-count">{{ $adBadgeCount }}</span>
                 </button>
-                <button type="button" onclick="switchDashboardTab('profil')" id="nav-btn-profil" class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl font-medium nav-zoom client-nav-link transition-all cursor-pointer text-left min-w-0">
-                    <span class="material-symbols-outlined zoom-icon text-[20px] flex-shrink-0">person</span>
+                <button type="button" onclick="switchDashboardTab('profil')" id="nav-btn-profil" class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl font-medium client-nav-link transition-all cursor-pointer text-left min-w-0">
+                    <span class="material-symbols-outlined text-[20px] flex-shrink-0">person</span>
                     <span class="truncate">{{ __('Mon Profil') }}</span>
                 </button>
                 @else
-                <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl font-medium nav-zoom client-nav-link transition-all min-w-0">
-                    <span class="material-symbols-outlined zoom-icon text-[20px] flex-shrink-0">dashboard</span>
+                <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl font-medium client-nav-link transition-all min-w-0">
+                    <span class="material-symbols-outlined text-[20px] flex-shrink-0">dashboard</span>
                     <span class="truncate">{{ __('Tableau de bord') }}</span>
                 </a>
-                <a href="{{ route('dashboard', ['tab' => 'mes-annonces']) }}" class="flex items-center justify-between gap-2 px-3 min-h-[44px] rounded-xl font-medium nav-zoom client-nav-link transition-all min-w-0">
+                <a href="{{ route('dashboard', ['tab' => 'mes-annonces']) }}" class="flex items-center justify-between gap-2 px-3 min-h-[44px] rounded-xl font-medium client-nav-link transition-all min-w-0">
                     <div class="flex items-center gap-3 min-w-0">
-                        <span class="material-symbols-outlined zoom-icon text-[20px] flex-shrink-0">inventory_2</span>
+                        <span class="material-symbols-outlined text-[20px] flex-shrink-0">inventory_2</span>
                         <span class="truncate">{{ __('Mes annonces') }}</span>
                     </div>
                     <span class="shell-chip text-[11px] font-bold px-2 py-0.5 rounded-full flex-shrink-0" id="sidebar-ad-count">{{ $adBadgeCount }}</span>
                 </a>
-                <a href="{{ route('dashboard', ['tab' => 'profil']) }}" class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl font-medium nav-zoom client-nav-link transition-all min-w-0">
-                    <span class="material-symbols-outlined zoom-icon text-[20px] flex-shrink-0">person</span>
+                <a href="{{ route('dashboard', ['tab' => 'profil']) }}" class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl font-medium client-nav-link transition-all min-w-0">
+                    <span class="material-symbols-outlined text-[20px] flex-shrink-0">person</span>
                     <span class="truncate">{{ __('Mon Profil') }}</span>
                 </a>
                 @endif
 
-                <a href="{{ route('dashboard.messages') }}" id="nav-link-messages" class="flex items-center justify-between gap-2 px-3 min-h-[44px] rounded-xl transition-all min-w-0 {{ $activeSection === 'messages' ? 'nav-zoom client-nav-active font-semibold' : 'nav-zoom client-nav-link font-medium' }}">
+                <a href="{{ route('dashboard.messages') }}" id="nav-link-messages" class="flex items-center justify-between gap-2 px-3 min-h-[44px] rounded-xl transition-all min-w-0 {{ $activeSection === 'messages' ? 'client-nav-active font-semibold' : 'client-nav-link font-medium' }}">
                     <div class="flex items-center gap-3 min-w-0">
-                        <span class="material-symbols-outlined zoom-icon text-[20px] flex-shrink-0">chat</span>
+                        <span class="material-symbols-outlined text-[20px] flex-shrink-0">chat</span>
                         <span class="truncate">{{ __('Messagerie') }}</span>
                     </div>
                     <span id="sidebar-unread-messages-count" class="{{ $unreadMsgCount > 0 ? 'bg-emerald-600 text-white' : 'shell-chip client-text-muted' }} text-[11px] font-bold px-2 py-0.5 rounded-full flex-shrink-0">{{ $unreadMsgCount }}</span>
                 </a>
 
-                <a href="{{ route('panier.index') }}" id="nav-link-panier" class="flex items-center justify-between gap-2 px-3 min-h-[44px] rounded-xl transition-all min-w-0 {{ $activeSection === 'panier' ? 'nav-zoom client-nav-active font-semibold' : 'nav-zoom client-nav-link font-medium' }}">
+                <a href="{{ route('panier.index') }}" id="nav-link-panier" class="flex items-center justify-between gap-2 px-3 min-h-[44px] rounded-xl transition-all min-w-0 {{ $activeSection === 'panier' ? 'client-nav-active font-semibold' : 'client-nav-link font-medium' }}">
                     <div class="flex items-center gap-3 min-w-0">
-                        <span class="material-symbols-outlined zoom-icon text-[20px] flex-shrink-0">shopping_cart</span>
+                        <span class="material-symbols-outlined text-[20px] flex-shrink-0">shopping_cart</span>
                         <span class="truncate">{{ __('Mon panier') }}</span>
                     </div>
                     <span class="shell-chip text-[11px] font-bold px-2 py-0.5 rounded-full flex-shrink-0" id="sidebar-cart-total-count">{{ $cartBadgeTotal }}</span>
                 </a>
 
-                <a href="{{ route('commandes.index') }}" id="nav-link-commandes" class="flex items-center justify-between gap-2 px-3 min-h-[44px] rounded-xl transition-all min-w-0 {{ $activeSection === 'commandes' ? 'nav-zoom client-nav-active font-semibold' : 'nav-zoom client-nav-link font-medium' }}">
+                <a href="{{ route('commandes.index') }}" id="nav-link-commandes" class="flex items-center justify-between gap-2 px-3 min-h-[44px] rounded-xl transition-all min-w-0 {{ $activeSection === 'commandes' ? 'client-nav-active font-semibold' : 'client-nav-link font-medium' }}">
                     <div class="flex items-center gap-3 min-w-0">
-                        <span class="material-symbols-outlined zoom-icon text-[20px] flex-shrink-0">receipt_long</span>
+                        <span class="material-symbols-outlined text-[20px] flex-shrink-0">receipt_long</span>
                         <span class="truncate">{{ __('Mes commandes') }}</span>
                     </div>
                 </a>
 
-                <a href="{{ route('remboursements.index') }}" id="nav-link-remboursements" class="flex items-center justify-between gap-2 px-3 min-h-[44px] rounded-xl transition-all min-w-0 {{ $activeSection === 'remboursements' ? 'nav-zoom client-nav-active font-semibold' : 'nav-zoom client-nav-link font-medium' }}">
+                <a href="{{ route('remboursements.index') }}" id="nav-link-remboursements" class="flex items-center justify-between gap-2 px-3 min-h-[44px] rounded-xl transition-all min-w-0 {{ $activeSection === 'remboursements' ? 'client-nav-active font-semibold' : 'client-nav-link font-medium' }}">
                     <div class="flex items-center gap-3 min-w-0">
-                        <span class="material-symbols-outlined zoom-icon text-[20px] flex-shrink-0">currency_exchange</span>
+                        <span class="material-symbols-outlined text-[20px] flex-shrink-0">currency_exchange</span>
                         <span class="truncate">{{ __('Remboursements') }}</span>
                     </div>
                 </a>
 
-                <a href="{{ route('transactions.index') }}" id="nav-link-transactions" class="flex items-center justify-between gap-2 px-3 min-h-[44px] rounded-xl transition-all min-w-0 {{ $activeSection === 'transactions' ? 'nav-zoom client-nav-active font-semibold' : 'nav-zoom client-nav-link font-medium' }}">
+                <a href="{{ route('transactions.index') }}" id="nav-link-transactions" class="flex items-center justify-between gap-2 px-3 min-h-[44px] rounded-xl transition-all min-w-0 {{ $activeSection === 'transactions' ? 'client-nav-active font-semibold' : 'client-nav-link font-medium' }}">
                     <div class="flex items-center gap-3 min-w-0">
-                        <span class="material-symbols-outlined zoom-icon text-[20px] flex-shrink-0">payments</span>
+                        <span class="material-symbols-outlined text-[20px] flex-shrink-0">payments</span>
                         <span class="truncate">{{ __('Mes transactions') }}</span>
                     </div>
                 </a>
 
                 @if(($user->profil ?? 'client') === 'vendeur')
-                <a href="{{ route('validation.index') }}" id="nav-link-validation" class="flex items-center justify-between gap-2 px-3 min-h-[44px] rounded-xl transition-all min-w-0 {{ $activeSection === 'validation' ? 'nav-zoom client-nav-active font-semibold' : 'nav-zoom client-nav-link font-medium' }}">
+                <a href="{{ route('validation.index') }}" id="nav-link-validation" class="flex items-center justify-between gap-2 px-3 min-h-[44px] rounded-xl transition-all min-w-0 {{ $activeSection === 'validation' ? 'client-nav-active font-semibold' : 'client-nav-link font-medium' }}">
                     <div class="flex items-center gap-3 min-w-0">
-                        <span class="material-symbols-outlined zoom-icon text-[20px] flex-shrink-0">qr_code_scanner</span>
+                        <span class="material-symbols-outlined text-[20px] flex-shrink-0">qr_code_scanner</span>
                         <span class="truncate">{{ __('Validation') }}</span>
                     </div>
                     <span id="sidebar-validation-nouveau-count" class="{{ $valNouveauBadge > 0 ? 'bg-emerald-600 text-white' : 'shell-chip client-text-muted' }} text-[11px] font-bold px-2 py-0.5 rounded-full flex-shrink-0">{{ $valNouveauBadge }}</span>
                 </a>
 
-                <a href="{{ route('portefeuille.index') }}" id="nav-link-portefeuille" class="flex items-center justify-between gap-2 px-3 min-h-[44px] rounded-xl transition-all min-w-0 {{ $activeSection === 'portefeuille' ? 'nav-zoom client-nav-active font-semibold' : 'nav-zoom client-nav-link font-medium' }}">
+                <a href="{{ route('portefeuille.index') }}" id="nav-link-portefeuille" class="flex items-center justify-between gap-2 px-3 min-h-[44px] rounded-xl transition-all min-w-0 {{ $activeSection === 'portefeuille' ? 'client-nav-active font-semibold' : 'client-nav-link font-medium' }}">
                     <div class="flex items-center gap-3 min-w-0">
-                        <span class="material-symbols-outlined zoom-icon text-[20px] flex-shrink-0">account_balance_wallet</span>
+                        <span class="material-symbols-outlined text-[20px] flex-shrink-0">account_balance_wallet</span>
                         <span class="truncate">{{ __('Portefeuille') }}</span>
                     </div>
                 </a>
 
-                <a href="{{ route('portefeuille.journal') }}" id="nav-link-portefeuille-journal" class="flex items-center justify-between gap-2 px-3 min-h-[44px] rounded-xl transition-all min-w-0 {{ $activeSection === 'portefeuille_journal' ? 'nav-zoom client-nav-active font-semibold' : 'nav-zoom client-nav-link font-medium' }}">
+                <a href="{{ route('portefeuille.journal') }}" id="nav-link-portefeuille-journal" class="flex items-center justify-between gap-2 px-3 min-h-[44px] rounded-xl transition-all min-w-0 {{ $activeSection === 'portefeuille_journal' ? 'client-nav-active font-semibold' : 'client-nav-link font-medium' }}">
                     <div class="flex items-center gap-3 min-w-0">
-                        <span class="material-symbols-outlined zoom-icon text-[20px] flex-shrink-0">menu_book</span>
+                        <span class="material-symbols-outlined text-[20px] flex-shrink-0">menu_book</span>
                         <span class="truncate">{{ __('Journal du portefeuille') }}</span>
                     </div>
                 </a>
@@ -337,38 +337,38 @@
                 </a>
                 @endif
 
-                <a href="{{ route('favoris.index') }}" id="nav-link-favoris" class="flex items-center justify-between gap-2 px-3 min-h-[44px] rounded-xl transition-all min-w-0 {{ $activeSection === 'favoris' ? 'nav-zoom client-nav-active font-semibold' : 'nav-zoom client-nav-link font-medium' }}">
+                <a href="{{ route('favoris.index') }}" id="nav-link-favoris" class="flex items-center justify-between gap-2 px-3 min-h-[44px] rounded-xl transition-all min-w-0 {{ $activeSection === 'favoris' ? 'client-nav-active font-semibold' : 'client-nav-link font-medium' }}">
                     <div class="flex items-center gap-3 min-w-0">
-                        <span class="material-symbols-outlined zoom-icon text-[20px] flex-shrink-0">favorite</span>
+                        <span class="material-symbols-outlined text-[20px] flex-shrink-0">favorite</span>
                         <span class="truncate">{{ __('Mes favoris') }}</span>
                     </div>
                     <span class="shell-chip text-[11px] font-bold px-2 py-0.5 rounded-full flex-shrink-0" id="sidebar-fav-total-count">{{ $favBadgeTotal }}</span>
                 </a>
 
-                <a href="{{ route('signalements.index') }}" id="nav-link-signalements" class="flex items-center justify-between gap-2 px-3 min-h-[44px] rounded-xl transition-all min-w-0 {{ $activeSection === 'signalements' ? 'nav-zoom client-nav-active font-semibold' : 'nav-zoom client-nav-link font-medium' }}">
+                <a href="{{ route('signalements.index') }}" id="nav-link-signalements" class="flex items-center justify-between gap-2 px-3 min-h-[44px] rounded-xl transition-all min-w-0 {{ $activeSection === 'signalements' ? 'client-nav-active font-semibold' : 'client-nav-link font-medium' }}">
                     <div class="flex items-center gap-3 min-w-0">
-                        <span class="material-symbols-outlined zoom-icon text-[20px] flex-shrink-0">flag</span>
+                        <span class="material-symbols-outlined text-[20px] flex-shrink-0">flag</span>
                         <span class="truncate">{{ __('Signalements') }}</span>
                     </div>
                     <span class="{{ $sigPendingCount > 0 ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/35' : 'shell-chip client-text-muted' }} text-[11px] font-bold px-2 py-0.5 rounded-full flex-shrink-0" id="sidebar-signalement-pending-count">{{ $sigPendingCount }}</span>
                 </a>
 
-                <a href="{{ route('page_client') }}" class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl font-medium nav-zoom client-nav-link transition-all min-w-0">
-                    <span class="material-symbols-outlined zoom-icon text-[20px] flex-shrink-0">storefront</span>
+                <a href="{{ route('page_client') }}" class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl font-medium client-nav-link transition-all min-w-0">
+                    <span class="material-symbols-outlined text-[20px] flex-shrink-0">storefront</span>
                     <span class="truncate">{{ __('Ma page client public') }}</span>
                 </a>
 
                 <div class="flex items-center justify-between gap-2 px-3 py-2 mt-1 rounded-xl client-text-sub min-w-0">
                     <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="material-symbols-outlined zoom-icon text-[19px] client-text-muted flex-shrink-0">routine</span>
+                        <span class="material-symbols-outlined text-[19px] client-text-muted flex-shrink-0">routine</span>
                         <span class="text-[12px] font-medium truncate">{{ __('Luminosité') }}</span>
                     </div>
-                    <div class="flex items-center p-0.5 zoom-sm rounded-full shell-chip flex-shrink-0">
+                    <div class="flex items-center p-0.5 rounded-full shell-chip flex-shrink-0">
                         <button id="btn-client-theme-light" onclick="setClientTheme('light', event)" class="w-8 h-8 flex items-center justify-center rounded-full transition cursor-pointer" title="{{ __('Mode clair') }}" aria-label="{{ __('Mode clair') }}" type="button">
-                            <span class="material-symbols-outlined zoom-icon text-[15px]">light_mode</span>
+                            <span class="material-symbols-outlined text-[15px]">light_mode</span>
                         </button>
                         <button id="btn-client-theme-dark" onclick="setClientTheme('dark', event)" class="w-8 h-8 flex items-center justify-center rounded-full transition cursor-pointer" title="{{ __('Mode sombre') }}" aria-label="{{ __('Mode sombre') }}" type="button">
-                            <span class="material-symbols-outlined zoom-icon text-[15px]">dark_mode</span>
+                            <span class="material-symbols-outlined text-[15px]">dark_mode</span>
                         </button>
                     </div>
                 </div>
@@ -394,24 +394,24 @@
             </div>
 
             <div class="grid grid-cols-4 justify-items-center gap-2 px-1">
-                <a href="{{ url('/') }}" title="{{ __('Aller sur le site public') }}" aria-label="{{ __('Aller sur le site public') }}" class="w-11 h-11 zoom-sm rounded-full shell-chip client-text-sub hover:text-white hover:bg-blue-700 flex items-center justify-center transition">
-                    <span class="material-symbols-outlined zoom-icon text-[18px]">public</span>
+                <a href="{{ url('/') }}" title="{{ __('Aller sur le site public') }}" aria-label="{{ __('Aller sur le site public') }}" class="w-11 h-11 rounded-full shell-chip client-text-sub hover:text-white hover:bg-blue-700 flex items-center justify-center transition">
+                    <span class="material-symbols-outlined text-[18px]">public</span>
                 </a>
-                <button type="button" onclick="partagerEpsilon()" title="{{ __('Partager Epsilon') }}" aria-label="{{ __('Partager Epsilon') }}" class="w-11 h-11 zoom-sm rounded-full shell-chip client-text-sub hover:text-white hover:bg-emerald-700 flex items-center justify-center transition cursor-pointer">
-                    <span class="material-symbols-outlined zoom-icon text-[18px]">share</span>
+                <button type="button" onclick="partagerEpsilon()" title="{{ __('Partager Epsilon') }}" aria-label="{{ __('Partager Epsilon') }}" class="w-11 h-11 rounded-full shell-chip client-text-sub hover:text-white hover:bg-emerald-700 flex items-center justify-center transition cursor-pointer">
+                    <span class="material-symbols-outlined text-[18px]">share</span>
                 </button>
-                <a href="mailto:amenouglofrancesco0@gmail.com?subject=Assistance%20Client%20Epsilon" title="{{ __('Contacter l\'assistance par e-mail') }}" aria-label="{{ __('Contacter l\'assistance par e-mail') }}" class="w-11 h-11 zoom-sm rounded-full shell-chip client-text-sub hover:text-white hover:bg-blue-600 flex items-center justify-center transition">
-                    <span class="material-symbols-outlined zoom-icon text-[18px]">mail</span>
+                <a href="mailto:amenouglofrancesco0@gmail.com?subject=Assistance%20Client%20Epsilon" title="{{ __('Contacter l\'assistance par e-mail') }}" aria-label="{{ __('Contacter l\'assistance par e-mail') }}" class="w-11 h-11 rounded-full shell-chip client-text-sub hover:text-white hover:bg-blue-600 flex items-center justify-center transition">
+                    <span class="material-symbols-outlined text-[18px]">mail</span>
                 </a>
-                <a href="https://wa.me/22870756785?text=Bonjour%20l'assistance%20Epsilon,%20j'ai%20besoin%20d'aide." target="_blank" rel="noopener noreferrer" title="{{ __('Assistance WhatsApp') }}" aria-label="{{ __('Assistance WhatsApp') }}" class="w-11 h-11 zoom-sm rounded-full shell-chip text-emerald-700 dark:text-emerald-400 hover:bg-[#047857] hover:text-white flex items-center justify-center transition">
-                    <span class="material-symbols-outlined zoom-icon text-[18px]">support_agent</span>
+                <a href="https://wa.me/22870756785?text=Bonjour%20l'assistance%20Epsilon,%20j'ai%20besoin%20d'aide." target="_blank" rel="noopener noreferrer" title="{{ __('Assistance WhatsApp') }}" aria-label="{{ __('Assistance WhatsApp') }}" class="w-11 h-11 rounded-full shell-chip text-emerald-700 dark:text-emerald-400 hover:bg-[#047857] hover:text-white flex items-center justify-center transition">
+                    <span class="material-symbols-outlined text-[18px]">support_agent</span>
                 </a>
             </div>
 
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
                 <button type="submit" class="w-full min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-rose-700 dark:text-rose-300 bg-rose-500/10 hover:bg-rose-600 hover:text-white border border-rose-500/25 transition cursor-pointer">
-                    <span class="material-symbols-outlined zoom-icon text-[16px]">logout</span>
+                    <span class="material-symbols-outlined text-[16px]">logout</span>
                     <span>{{ __('Déconnexion') }}</span>
                 </button>
             </form>

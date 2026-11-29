@@ -165,7 +165,6 @@
 
     <!-- Standalone CSS pour WAMP / Apache -->
     <link rel="stylesheet" href="{{ asset('css/marketplace.css') }}?v={{ filemtime(public_path('css/marketplace.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/zoom.css') }}?v={{ filemtime(public_path('css/zoom.css')) }}">
     @stack('styles')
 </head>
 

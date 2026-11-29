@@ -25,7 +25,7 @@
     };
 @endphp
 
-<div {{ $attributes->merge(['class' => 'shell-card shell-cascade-item zoom-md p-5 flex flex-col justify-between gap-2']) }}>
+<div {{ $attributes->merge(['class' => 'shell-card shell-cascade-item p-5 flex flex-col justify-between gap-2']) }}>
     <div class="flex items-center justify-between gap-2">
         <span class="text-xs font-bold uppercase tracking-wider client-text-muted">{{ $label }}</span>
         @if($icon)
