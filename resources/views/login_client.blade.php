@@ -143,6 +143,16 @@
             <div id="flash-active-tab" data-tab="{{ session('active_tab') }}" style="display:none;"></div>
             @endif
 
+            @if($cartLoginAnnouncement)
+            <div class="cart-login-prompt" role="status" aria-live="polite">
+                <p>{{ __('Connectez-vous pour ajouter cet article au panier. Vous reviendrez à cette annonce après connexion.') }} <strong>{{ $cartLoginAnnouncement->titre }}</strong></p>
+                <div class="cart-login-actions">
+                    <button type="button" class="cart-login-action cart-login-action--primary" onclick="slideTo('login')">{{ __('Se connecter') }}</button>
+                    <button type="button" class="cart-login-action" onclick="slideTo('signup')">{{ __('Créer un compte') }}</button>
+                </div>
+            </div>
+            @endif
+
             <div class="form-header">
                 <h3 id="form-heading">{{ __('Bienvenue sur Epsilon') }}</h3>
                 <p class="sub" id="form-subheading">{{ __('Accédez à votre espace membre pour gérer vos annonces') }}</p>
@@ -165,6 +175,11 @@
                     <div class="form-panel panel-login" id="panel-login">
                         <form id="form-login" action="{{ route('login.post') }}" method="POST">
                             @csrf
+                            @if($cartLoginAnnouncement)
+                                <input type="hidden" name="annonce_id" value="{{ $cartLoginAnnouncement->id }}">
+                                <input type="hidden" name="cart_login_prompt" value="1">
+                                <input type="hidden" name="quantite" value="{{ request('quantite', 1) }}">
+                            @endif
 
                             <div class="form-group">
                                 <label class="form-label" for="login-identifier">{{ __('Email ou Numéro de téléphone') }}</label>
@@ -211,6 +226,11 @@
                     <div class="form-panel panel-signup inactive" id="panel-signup">
                         <form id="form-signup" action="{{ route('insert_client.store') }}" method="POST" enctype="multipart/form-data" onsubmit="return verifpassword(event)">
                             @csrf
+                            @if($cartLoginAnnouncement)
+                                <input type="hidden" name="annonce_id" value="{{ $cartLoginAnnouncement->id }}">
+                                <input type="hidden" name="cart_login_prompt" value="1">
+                                <input type="hidden" name="quantite" value="{{ request('quantite', 1) }}">
+                            @endif
 
                             <div class="form-row">
                                 <div class="form-group">

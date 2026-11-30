@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Annonce;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -10,13 +11,25 @@ class AuthController extends Controller
     /**
      * Affiche la page de connexion & inscription.
      */
-    public function showLogin()
+    public function showLogin(Request $request)
     {
-        if (Auth::check()) {
-            return redirect()->route('page_client');
+        $cartLoginAnnouncement = null;
+        if ($request->boolean('cart_login_prompt')) {
+            $cartLoginAnnouncement = Annonce::find($request->integer('annonce_id'));
+            if ($cartLoginAnnouncement) {
+                redirect()->setIntendedUrl(route(
+                    'annonces.show',
+                    ['id' => $cartLoginAnnouncement->id],
+                    false
+                ));
+            }
         }
 
-        return view('login_client');
+        if (Auth::check()) {
+            return redirect()->intended(route('page_client'));
+        }
+
+        return view('login_client', compact('cartLoginAnnouncement'));
     }
 
     /**
@@ -96,7 +109,7 @@ class AuthController extends Controller
 
             $request->session()->regenerate();
 
-            return redirect()->route('page_client')
+            return redirect()->intended(route('page_client'))
                 ->with('success', 'Ravi de vous revoir, ' . ($user->prenom ?? 'Cher client') . ' ! Connexion réussie.');
         }
 
@@ -124,12 +137,12 @@ class AuthController extends Controller
 
                 $request->session()->regenerate();
 
-                return redirect()->route('page_client')
+                return redirect()->intended(route('page_client'))
                     ->with('success', 'Ravi de vous revoir, ' . ($user->prenom ?? 'Cher client') . ' ! Connexion réussie.');
             }
         }
 
-        return redirect()->route('login')
+        return redirect()->route('login', $request->only('annonce_id', 'cart_login_prompt', 'quantite'))
             ->withInput($request->only('login', 'remember'))
             ->with('error', 'Identifiants incorrects. Veuillez vérifier votre adresse email / téléphone ou mot de passe.')
             ->with('active_tab', 'login');
@@ -310,7 +323,7 @@ class AuthController extends Controller
         // Nettoyage de la session
         session()->forget(['pending_client_registration', 'verify_user_id', 'verify_email', 'register_otp', 'register_otp_expires_at']);
 
-        return redirect()->route('dashboard')
+        return redirect()->intended(route('dashboard'))
             ->with('success', 'Félicitations ' . $user->prenom . ' ! Votre compte a été vérifié et créé avec succès. Bienvenue sur Epsilon !');
     }
 

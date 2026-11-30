@@ -502,6 +502,51 @@ body {
     margin-bottom: 20px;
 }
 
+.cart-login-prompt {
+    margin-bottom: 1.25rem;
+    padding: 1rem;
+    border: 1px solid var(--mist);
+    border-radius: var(--r);
+    background: var(--snow);
+    color: var(--ink);
+}
+
+.cart-login-prompt p {
+    margin-bottom: .75rem;
+    font-size: .875rem;
+    line-height: 1.5;
+}
+
+.cart-login-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem;
+}
+
+.cart-login-action {
+    min-height: 44px;
+    padding: .6rem .75rem;
+    border: 1px solid var(--mist);
+    border-radius: var(--r-sm);
+    background: var(--white);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+    line-height: 1.25;
+    cursor: pointer;
+}
+
+.cart-login-action--primary {
+    border-color: var(--navy-dark);
+    background: var(--navy-dark);
+    color: var(--white);
+}
+
+.cart-login-action:focus-visible {
+    outline: 2px solid var(--green-primary);
+    outline-offset: 2px;
+}
+
 /* Onglets */
 .tabs-container {
     margin-bottom: 22px;

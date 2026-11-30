@@ -57,7 +57,7 @@ class PanierController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'annonce_id' => 'required|integer|exists:annonces,id',
             'quantite' => 'nullable|integer|min:1',
         ], [
@@ -66,6 +66,18 @@ class PanierController extends Controller
             'quantite.integer' => 'La quantité doit être un nombre entier valide.',
             'quantite.min' => 'La quantité doit être d\'au moins 1.',
         ]);
+
+        if (!Auth::check()) {
+            $annonce = Annonce::findOrFail($validated['annonce_id']);
+            $returnUrl = route('annonces.show', ['id' => $annonce->id], false);
+            redirect()->setIntendedUrl($returnUrl);
+
+            return redirect()->route('login', [
+                'annonce_id' => $annonce->id,
+                'cart_login_prompt' => 1,
+                'quantite' => $validated['quantite'] ?? 1,
+            ]);
+        }
 
         try {
             $userId = Auth::id();

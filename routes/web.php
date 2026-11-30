@@ -149,6 +149,8 @@ Route::post('/forgot-password/resend-otp', [ForgotPasswordController::class, 're
 Route::get('/forgot-password/reset-password', [ResetPasswordController::class, 'showResetPasswordForm'])->name('password.reset.form');
 Route::post('/forgot-password/reset-password', [ResetPasswordController::class, 'submitNewPassword'])->middleware('throttle:auth-sensitive')->name('password.reset.submit');
 
+Route::post('/panier/ajouter', [PanierController::class, 'store'])->middleware('throttle:listings-write')->name('panier.store');
+
 // 5. Espace Membre (Dashboard, Mes Annonces, Vérification Vendeur & Mon Profil - Réservé aux connectés)
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [AnnonceController::class, 'dashboard'])->name('dashboard');
@@ -161,7 +163,6 @@ Route::middleware('auth')->group(function () {
     // Gestion du Panier (Dashboard & Ajouts dynamiques)
     Route::get('/dashboard/panier', [PanierController::class, 'index'])->name('panier.index');
     Route::get('/panier', [PanierController::class, 'index'])->name('panier.alias');
-    Route::post('/panier/ajouter', [PanierController::class, 'store'])->middleware('throttle:listings-write')->name('panier.store');
     Route::patch('/panier/{id}', [PanierController::class, 'update'])->middleware('throttle:listings-write')->name('panier.update');
     Route::delete('/panier/{id}', [PanierController::class, 'destroy'])->middleware('throttle:listings-write')->name('panier.destroy');
     Route::delete('/panier', [PanierController::class, 'clear'])->middleware('throttle:listings-write')->name('panier.clear');

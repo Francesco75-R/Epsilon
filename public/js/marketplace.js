@@ -123,10 +123,10 @@ async function quickAddToCart(btn) {
     if (!btn) return;
 
     if (!window.isUserLoggedIn) {
-        showToast("Veuillez vous connecter pour ajouter cet article à votre panier.", "info");
-        setTimeout(() => {
-            window.location.href = window.loginUrl || '/login';
-        }, 600);
+        const loginUrl = new URL(window.loginUrl || '/login', window.location.origin);
+        loginUrl.searchParams.set('annonce_id', btn.getAttribute('data-ad-id') || '');
+        loginUrl.searchParams.set('cart_login_prompt', '1');
+        window.location.assign(loginUrl.toString());
         return;
     }
 
