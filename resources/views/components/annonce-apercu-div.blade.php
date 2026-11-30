@@ -10,16 +10,22 @@
      data-epsilon-apercu
      data-prix-unitaire="{{ $prixUnitaire }}"
      data-stock-max="{{ $stockMax }}"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="{{ $apercuId }}-titre"
      style="display:none;position:fixed;inset:0;z-index:999;align-items:center;justify-content:center;padding:1rem;background:rgb(10 17 40/.55);backdrop-filter:blur(4px);font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;">
     @once
     <style>
         .ep-preview-box{--ep-bg:#fff;--ep-soft:#f8fafc;--ep-mint:#e6f8ef;--ep-green:#006c4a;--ep-navy:#0A1128;--ep-sub:#475569;--ep-line:#e2e8f0;
             background:var(--ep-bg);color:var(--ep-navy);border:1px solid var(--ep-line);border-radius:20px;padding:1rem;max-width:440px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 16px 40px rgb(10 17 40/.22)}
         .dark .ep-preview-box{--ep-bg:#0F2952;--ep-soft:rgb(255 255 255/.06);--ep-mint:rgb(16 185 129/.15);--ep-green:#34d399;--ep-navy:#fff;--ep-sub:#cbd5e1;--ep-line:rgb(255 255 255/.14)}
-        .ep-prev-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding-bottom:.7rem;margin-bottom:.7rem;border-bottom:1px solid var(--ep-line)}
+        .apercu-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:.75rem;background:var(--ep-bg);padding-bottom:.7rem;margin-bottom:.7rem;border-bottom:1px solid var(--ep-line)}
         .ep-prev-brand{display:inline-flex;align-items:center;gap:.45rem;font-size:.75rem;font-weight:800;color:var(--ep-green);flex-shrink:0}
         .ep-prev-logo{width:1.65rem;height:1.65rem;border-radius:10px;background:#0A1128;color:#34d399;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;font-family:'JetBrains Mono',monospace}
-        .ep-prev-head-title{margin:0;font-size:.875rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .apercu-titre{flex:1;min-width:0;margin:0;text-align:right;font-size:1rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .apercu-fermer{flex:none;width:2.75rem;height:2.75rem;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid var(--ep-line);background:var(--ep-soft);color:var(--ep-navy);cursor:pointer}
+        .apercu-fermer svg{width:1.25rem;height:1.25rem;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
+        .apercu-fermer:focus-visible{outline:2px solid var(--ep-green);outline-offset:2px}
         .ep-prev-card{display:flex;gap:.75rem;align-items:flex-start;background:var(--ep-soft);border:1px solid var(--ep-line);border-radius:16px;padding:.7rem;margin-bottom:.7rem}
         .apercu-img{width:5.5rem;height:5.5rem;flex:none;display:block;object-fit:cover;border-radius:12px;background:#e2e8f0}
         .apercu-img.is-fallback{object-fit:contain;padding:.5rem}
@@ -68,12 +74,29 @@
         img.src = url;
     }
 
+    let apercuDeclencheur = null;
+
+    function apercuOuvrir(overlay, declencheur) {
+        apercuDeclencheur = declencheur || document.activeElement;
+        overlay.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+        const btnFermer = overlay.querySelector('.apercu-fermer');
+        if (btnFermer) btnFermer.focus();
+    }
+
+    function apercuFermer(overlay) {
+        overlay.style.display = 'none';
+        document.body.style.overflow = '';
+        if (apercuDeclencheur && apercuDeclencheur.focus) apercuDeclencheur.focus();
+    }
+
     document.addEventListener('click', function (e) {
+        if (!(e.target instanceof Element)) return;
         var box = e.target.closest('[data-epsilon-apercu]');
         if (!box) return;
 
-        if (e.target === box || e.target.closest('[data-close-apercu]')) {
-            box.style.display = 'none';
+        if (e.target === box || e.target.closest('[data-fermer]')) {
+            apercuFermer(box);
             return;
         }
 
@@ -98,17 +121,43 @@
         var formatted = (qty * unitPrice).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
         totalEl.innerHTML = formatted + ' <small>FCFA</small>';
     });
+
+    document.addEventListener('keydown', function (e) {
+        const overlay = Array.from(document.querySelectorAll('[data-epsilon-apercu]'))
+            .find((element) => element.style.display !== 'none');
+        if (!overlay) return;
+        if (e.key === 'Escape') {
+            apercuFermer(overlay);
+            return;
+        }
+        if (e.key !== 'Tab') return;
+        const elements = Array.from(overlay.querySelectorAll('a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])'))
+            .filter((element) => element.offsetParent !== null);
+        if (!elements.length) return;
+        const premier = elements[0];
+        const dernier = elements[elements.length - 1];
+        if (e.shiftKey && document.activeElement === premier) {
+            e.preventDefault();
+            dernier.focus();
+        } else if (!e.shiftKey && document.activeElement === dernier) {
+            e.preventDefault();
+            premier.focus();
+        }
+    });
     </script>
     @endonce
 
     <div class="ep-preview-box">
-        <div class="ep-prev-head">
+        <header class="apercu-head">
             <span class="ep-prev-brand">
                 <span class="ep-prev-logo">E</span>
                 <span>Epsilon</span>
             </span>
-            <h4 class="ep-prev-head-title">{{ $annonce->titre }}</h4>
-        </div>
+            <h2 id="{{ $apercuId }}-titre" class="apercu-titre">{{ $annonce->titre }}</h2>
+            <button type="button" class="apercu-fermer" data-fermer aria-label="{{ __('Fermer') }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </header>
 
         <div class="ep-prev-card">
             <img class="apercu-img" data-apercu-img alt="" width="88" height="88" decoding="async">
@@ -152,7 +201,7 @@
             <input type="hidden" name="annonce_id" value="{{ $annonce->id }}">
             <input type="hidden" name="quantite" value="1" data-qty-input>
             <div class="ep-prev-actions">
-                <button type="button" class="ep-prev-btn ep-prev-btn--cancel" data-close-apercu>{{ __('Annuler') }}</button>
+                <button type="button" class="ep-prev-btn ep-prev-btn--cancel" data-close-apercu data-fermer>{{ __('Annuler') }}</button>
                 <button type="submit" class="ep-prev-btn ep-prev-btn--submit">{{ __('Mettre au panier') }}</button>
             </div>
         </form>
