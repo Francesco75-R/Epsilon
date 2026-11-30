@@ -138,6 +138,11 @@
         if (!elements.length) return;
         const premier = elements[0];
         const dernier = elements[elements.length - 1];
+        if (!elements.includes(document.activeElement)) {
+            e.preventDefault();
+            (e.shiftKey ? dernier : premier).focus();
+            return;
+        }
         if (e.shiftKey && document.activeElement === premier) {
             e.preventDefault();
             dernier.focus();
