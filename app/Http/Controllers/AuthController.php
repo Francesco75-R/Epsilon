@@ -17,6 +17,7 @@ class AuthController extends Controller
         if ($request->boolean('cart_login_prompt')) {
             $cartLoginAnnouncement = Annonce::find($request->integer('annonce_id'));
             if ($cartLoginAnnouncement) {
+                $request->session()->put('cart_login_intended', $cartLoginAnnouncement->id);
                 redirect()->setIntendedUrl(route(
                     'annonces.show',
                     ['id' => $cartLoginAnnouncement->id],
@@ -26,7 +27,9 @@ class AuthController extends Controller
         }
 
         if (Auth::check()) {
-            return redirect()->intended(route('page_client'));
+            return $request->session()->pull('cart_login_intended')
+                ? redirect()->intended(route('page_client'))
+                : redirect()->route('page_client');
         }
 
         return view('login_client', compact('cartLoginAnnouncement'));
@@ -109,7 +112,11 @@ class AuthController extends Controller
 
             $request->session()->regenerate();
 
-            return redirect()->intended(route('page_client'))
+            $destination = $request->session()->pull('cart_login_intended')
+                ? redirect()->intended(route('page_client'))
+                : redirect()->route('page_client');
+
+            return $destination
                 ->with('success', 'Ravi de vous revoir, ' . ($user->prenom ?? 'Cher client') . ' ! Connexion réussie.');
         }
 
@@ -137,7 +144,11 @@ class AuthController extends Controller
 
                 $request->session()->regenerate();
 
-                return redirect()->intended(route('page_client'))
+                $destination = $request->session()->pull('cart_login_intended')
+                    ? redirect()->intended(route('page_client'))
+                    : redirect()->route('page_client');
+
+                return $destination
                     ->with('success', 'Ravi de vous revoir, ' . ($user->prenom ?? 'Cher client') . ' ! Connexion réussie.');
             }
         }
@@ -323,7 +334,11 @@ class AuthController extends Controller
         // Nettoyage de la session
         session()->forget(['pending_client_registration', 'verify_user_id', 'verify_email', 'register_otp', 'register_otp_expires_at']);
 
-        return redirect()->intended(route('dashboard'))
+        $destination = session()->pull('cart_login_intended')
+            ? redirect()->intended(route('dashboard'))
+            : redirect()->route('dashboard');
+
+        return $destination
             ->with('success', 'Félicitations ' . $user->prenom . ' ! Votre compte a été vérifié et créé avec succès. Bienvenue sur Epsilon !');
     }
 
