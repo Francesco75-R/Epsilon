@@ -77,7 +77,7 @@
 </style>
 @endonce
 
-<article class="ac" data-annonce-id="{{ $ad->id }}">
+<article class="ac" data-annonce-id="{{ $ad->id }}" data-image="{{ $coverUrl }}">
     <div class="ac-photo">
         <div class="ac-photo-link">
             <img src="{{ $coverUrl }}" alt="{{ $ad->titre }}" loading="lazy">
@@ -168,7 +168,10 @@ document.addEventListener('click', function (e) {
     const card = e.target.closest('article.ac[data-annonce-id]');
     if (!card) return;
     const apercu = document.getElementById(`epsilon-apercu-${card.dataset.annonceId}`);
-    if (apercu) apercu.style.display = 'flex';
+    if (apercu) {
+        apercu.style.display = 'flex';
+        apercuImage(apercu.querySelector('[data-apercu-img]'), card.dataset.image);
+    }
 });
 </script>
 @endonce

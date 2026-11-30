@@ -21,7 +21,8 @@
         .ep-prev-logo{width:1.65rem;height:1.65rem;border-radius:10px;background:#0A1128;color:#34d399;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;font-family:'JetBrains Mono',monospace}
         .ep-prev-head-title{margin:0;font-size:.875rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
         .ep-prev-card{display:flex;gap:.75rem;align-items:flex-start;background:var(--ep-soft);border:1px solid var(--ep-line);border-radius:16px;padding:.7rem;margin-bottom:.7rem}
-        .ep-prev-thumb{width:4rem;height:4rem;border-radius:14px;object-fit:cover;flex:none;background:#e2e8f0}
+        .apercu-img{width:5.5rem;height:5.5rem;flex:none;display:block;object-fit:cover;border-radius:12px;background:#e2e8f0}
+        .apercu-img.is-fallback{object-fit:contain;padding:.5rem}
         .ep-prev-meta-top{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;font-size:.6875rem;font-weight:700}
         .ep-prev-cat{color:var(--ep-green);text-transform:uppercase}
         .ep-prev-etat{padding:.12rem .5rem;border-radius:999px;border:1px solid var(--ep-line);background:var(--ep-bg);color:var(--ep-sub)}
@@ -43,6 +44,30 @@
         .ep-prev-report{width:100%;min-height:2.3rem;border-radius:14px;border:1px solid rgb(239 68 68/.25);background:rgb(254 242 242);color:#dc2626;font-size:.75rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.4rem}
     </style>
     <script>
+    const APERCU_FALLBACK = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" fill="#e2e8f0"/>' +
+      '<g fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' +
+      '<rect x="26" y="30" width="44" height="36" rx="4"/><circle cx="40" cy="43" r="4"/>' +
+      '<path d="M26 60l12-11 10 9 8-6 14 10"/></g></svg>'
+    );
+
+    function apercuImage(img, url) {
+        if (!img) return;
+        img.classList.remove('is-fallback');
+        img.onerror = function () {
+            img.onerror = null;
+            img.src = APERCU_FALLBACK;
+            img.classList.add('is-fallback');
+        };
+        if (!url) {
+            img.onerror = null;
+            img.src = APERCU_FALLBACK;
+            img.classList.add('is-fallback');
+            return;
+        }
+        img.src = url;
+    }
+
     document.addEventListener('click', function (e) {
         var box = e.target.closest('[data-epsilon-apercu]');
         if (!box) return;
@@ -86,7 +111,7 @@
         </div>
 
         <div class="ep-prev-card">
-            <img class="ep-prev-thumb" src="{{ $annonce->image_url }}" alt="{{ $annonce->titre }}">
+            <img class="apercu-img" data-apercu-img alt="" width="88" height="88" decoding="async">
             <div>
                 <div class="ep-prev-meta-top">
                     <span class="ep-prev-cat">{{ $annonce->categorie->nom ?? $annonce->categorie }}</span>
