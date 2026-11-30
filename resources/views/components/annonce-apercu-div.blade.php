@@ -33,7 +33,6 @@
         .ep-prev-meta-top{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;font-size:.75rem;font-weight:700}
         .ep-prev-cat{color:var(--ep-green);text-transform:uppercase}
         .ep-prev-etat{padding:.12rem .5rem;border-radius:999px;border:1px solid var(--ep-line);background:var(--ep-bg);color:var(--ep-sub)}
-        .ep-prev-name{margin:.2rem 0;font-size:.9rem;font-weight:700}
         .ep-prev-lieu{font-size:.75rem;color:var(--ep-sub);margin-bottom:.35rem}
         .ep-prev-stock{display:inline-flex;align-items:center;gap:.35rem;background:var(--ep-mint);color:var(--ep-green);font-size:.75rem;font-weight:700;padding:.22rem .58rem;border-radius:10px;font-family:'JetBrains Mono',monospace}
         .ep-prev-box{background:var(--ep-soft);border:1px solid var(--ep-line);border-radius:16px;padding:.65rem .8rem;margin-bottom:.7rem;font-size:.8125rem;line-height:1.4}
@@ -169,7 +168,6 @@
                     <span class="ep-prev-cat">{{ $annonce->categorie->nom ?? $annonce->categorie }}</span>
                     <span class="ep-prev-etat">{{ $annonce->etat }}</span>
                 </div>
-                <p class="ep-prev-name">{{ $annonce->titre }}</p>
                 <div class="ep-prev-lieu">{{ $annonce->lieu }}</div>
                 <span class="ep-prev-stock">{{ __('Stock disponible') }} : {{ $annonce->stock }}</span>
             </div>
