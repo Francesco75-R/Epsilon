@@ -1,0 +1,139 @@
+@props(['annonce'])
+
+@php
+    $apercuId = 'epsilon-apercu-' . $annonce->id;
+    $prixUnitaire = (int) $annonce->prix;
+    $stockMax = max(1, (int) $annonce->stock);
+@endphp
+
+<div id="{{ $apercuId }}"
+     data-epsilon-apercu
+     data-prix-unitaire="{{ $prixUnitaire }}"
+     data-stock-max="{{ $stockMax }}"
+     style="display:none;position:fixed;inset:0;z-index:999;align-items:center;justify-content:center;padding:1rem;background:rgb(10 17 40/.55);backdrop-filter:blur(4px);font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;">
+    @once
+    <style>
+        .ep-preview-box{--ep-bg:#fff;--ep-soft:#f8fafc;--ep-mint:#e6f8ef;--ep-green:#006c4a;--ep-navy:#0A1128;--ep-sub:#475569;--ep-line:#e2e8f0;
+            background:var(--ep-bg);color:var(--ep-navy);border:1px solid var(--ep-line);border-radius:20px;padding:1rem;max-width:440px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 16px 40px rgb(10 17 40/.22)}
+        .dark .ep-preview-box{--ep-bg:#0F2952;--ep-soft:rgb(255 255 255/.06);--ep-mint:rgb(16 185 129/.15);--ep-green:#34d399;--ep-navy:#fff;--ep-sub:#cbd5e1;--ep-line:rgb(255 255 255/.14)}
+        .ep-prev-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding-bottom:.7rem;margin-bottom:.7rem;border-bottom:1px solid var(--ep-line)}
+        .ep-prev-brand{display:inline-flex;align-items:center;gap:.45rem;font-size:.75rem;font-weight:800;color:var(--ep-green);flex-shrink:0}
+        .ep-prev-logo{width:1.65rem;height:1.65rem;border-radius:10px;background:#0A1128;color:#34d399;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;font-family:'JetBrains Mono',monospace}
+        .ep-prev-head-title{margin:0;font-size:.875rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .ep-prev-card{display:flex;gap:.75rem;align-items:flex-start;background:var(--ep-soft);border:1px solid var(--ep-line);border-radius:16px;padding:.7rem;margin-bottom:.7rem}
+        .ep-prev-thumb{width:4rem;height:4rem;border-radius:14px;object-fit:cover;flex:none;background:#e2e8f0}
+        .ep-prev-meta-top{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;font-size:.6875rem;font-weight:700}
+        .ep-prev-cat{color:var(--ep-green);text-transform:uppercase}
+        .ep-prev-etat{padding:.12rem .5rem;border-radius:999px;border:1px solid var(--ep-line);background:var(--ep-bg);color:var(--ep-sub)}
+        .ep-prev-name{margin:.2rem 0;font-size:.9rem;font-weight:700}
+        .ep-prev-lieu{font-size:.75rem;color:var(--ep-sub);margin-bottom:.35rem}
+        .ep-prev-stock{display:inline-flex;align-items:center;gap:.35rem;background:var(--ep-mint);color:var(--ep-green);font-size:.72rem;font-weight:700;padding:.22rem .58rem;border-radius:10px;font-family:'JetBrains Mono',monospace}
+        .ep-prev-box{background:var(--ep-soft);border:1px solid var(--ep-line);border-radius:16px;padding:.65rem .8rem;margin-bottom:.7rem;font-size:.8125rem;line-height:1.4}
+        .ep-prev-box--price{background:var(--ep-mint);border-color:color-mix(in srgb,var(--ep-green) 30%,transparent);display:flex;align-items:center;justify-content:space-between}
+        .ep-prev-qty-label{font-size:.6875rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ep-sub);margin-bottom:.35rem}
+        .ep-prev-qty-bar{display:flex;align-items:center;justify-content:space-between;background:var(--ep-bg);border:1px solid var(--ep-line);border-radius:14px;padding:.3rem .55rem}
+        .ep-prev-qty-btn{width:2rem;height:2rem;border-radius:10px;border:1px solid var(--ep-line);background:var(--ep-soft);color:var(--ep-navy);font-weight:700;cursor:pointer}
+        .ep-prev-total{display:flex;align-items:center;justify-content:space-between;background:var(--ep-soft);border:1px solid var(--ep-line);border-radius:16px;padding:.65rem .8rem;margin-bottom:.7rem;font-size:.8125rem}
+        .ep-prev-num{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:.95rem}
+        .ep-prev-actions{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin-bottom:.55rem}
+        .ep-prev-btn{min-height:2.45rem;border-radius:14px;font-size:.8125rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;text-decoration:none}
+        .ep-prev-btn--cancel{background:var(--ep-bg);color:var(--ep-navy);border:1px solid var(--ep-line)}
+        .ep-prev-btn--submit{background:#006c4a;color:#fff;border:0}
+        .ep-prev-detail-link{display:flex;align-items:center;justify-content:center;width:100%;min-height:2.3rem;margin-bottom:.55rem;border-radius:14px;border:1px solid var(--ep-line);background:var(--ep-soft);color:var(--ep-navy);font-size:.75rem;font-weight:700;text-decoration:none}
+        .ep-prev-report{width:100%;min-height:2.3rem;border-radius:14px;border:1px solid rgb(239 68 68/.25);background:rgb(254 242 242);color:#dc2626;font-size:.75rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.4rem}
+    </style>
+    <script>
+    document.addEventListener('click', function (e) {
+        var box = e.target.closest('[data-epsilon-apercu]');
+        if (!box) return;
+
+        if (e.target === box || e.target.closest('[data-close-apercu]')) {
+            box.style.display = 'none';
+            return;
+        }
+
+        var unitPrice = parseInt(box.dataset.prixUnitaire || '0', 10);
+        var maxStock = Math.max(1, parseInt(box.dataset.stockMax || '1', 10));
+        var qtyEl = box.querySelector('[data-qty-val]');
+        var inputEl = box.querySelector('[data-qty-input]');
+        var totalEl = box.querySelector('[data-total-val]');
+        if (!qtyEl || !inputEl || !totalEl) return;
+
+        var qty = parseInt(qtyEl.textContent || '1', 10) || 1;
+        if (e.target.closest('[data-qty-minus]')) {
+            qty = Math.max(1, qty - 1);
+        } else if (e.target.closest('[data-qty-plus]')) {
+            qty = Math.min(maxStock, qty + 1);
+        } else {
+            return;
+        }
+
+        qtyEl.textContent = String(qty);
+        inputEl.value = String(qty);
+        var formatted = (qty * unitPrice).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        totalEl.innerHTML = formatted + ' <small>FCFA</small>';
+    });
+    </script>
+    @endonce
+
+    <div class="ep-preview-box">
+        <div class="ep-prev-head">
+            <span class="ep-prev-brand">
+                <span class="ep-prev-logo">E</span>
+                <span>Epsilon</span>
+            </span>
+            <h4 class="ep-prev-head-title">{{ $annonce->titre }}</h4>
+        </div>
+
+        <div class="ep-prev-card">
+            <img class="ep-prev-thumb" src="{{ $annonce->image_url }}" alt="{{ $annonce->titre }}">
+            <div>
+                <div class="ep-prev-meta-top">
+                    <span class="ep-prev-cat">{{ $annonce->categorie->nom ?? $annonce->categorie }}</span>
+                    <span class="ep-prev-etat">{{ $annonce->etat }}</span>
+                </div>
+                <p class="ep-prev-name">{{ $annonce->titre }}</p>
+                <div class="ep-prev-lieu">{{ $annonce->lieu }}</div>
+                <span class="ep-prev-stock">{{ __('Stock disponible') }} : {{ $annonce->stock }}</span>
+            </div>
+        </div>
+
+        <div class="ep-prev-box">
+            <div class="ep-prev-qty-label">{{ __('DESCRIPTION') }}</div>
+            <div>{{ $annonce->description }}</div>
+        </div>
+
+        <div class="ep-prev-box--price ep-prev-box">
+            <span>{{ __('Prix unitaire') }}</span>
+            <strong class="ep-prev-num" style="color:var(--ep-green);">{{ number_format($prixUnitaire, 0, ',', ' ') }} <small>FCFA</small></strong>
+        </div>
+
+        <div class="ep-prev-box">
+            <div class="ep-prev-qty-label">{{ __('QUANTITÉ SOUHAITÉE') }}</div>
+            <div class="ep-prev-qty-bar">
+                <button type="button" class="ep-prev-qty-btn" data-qty-minus aria-label="-">−</button>
+                <span class="ep-prev-num" data-qty-val>1</span>
+                <button type="button" class="ep-prev-qty-btn" data-qty-plus aria-label="+">+</button>
+            </div>
+        </div>
+
+        <div class="ep-prev-total">
+            <span>{{ __('Total estimé') }}</span>
+            <strong class="ep-prev-num" data-total-val>{{ number_format($prixUnitaire, 0, ',', ' ') }} <small>FCFA</small></strong>
+        </div>
+
+        <form method="POST" action="{{ route('panier.store') }}">
+            @csrf
+            <input type="hidden" name="annonce_id" value="{{ $annonce->id }}">
+            <input type="hidden" name="quantite" value="1" data-qty-input>
+            <div class="ep-prev-actions">
+                <button type="button" class="ep-prev-btn ep-prev-btn--cancel" data-close-apercu>{{ __('Annuler') }}</button>
+                <button type="submit" class="ep-prev-btn ep-prev-btn--submit">{{ __('Mettre au panier') }}</button>
+            </div>
+        </form>
+
+        <a href="{{ route('annonces.show', $annonce) }}" class="ep-prev-detail-link">{{ __('Plus de détails sur l\'article') }}</a>
+
+        <button type="button" class="ep-prev-report" data-signaler-annonce>{{ __('Signaler cette annonce') }}</button>
+    </div>
+</div>

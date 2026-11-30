@@ -115,29 +115,8 @@ async function toggleFav(btn) {
 function handleAdCardClick(card) {
     if (!card) return;
 
-    // Si non connecté : redirection immédiate vers login_client
-    if (!window.isUserLoggedIn) {
-        showToast("Veuillez vous connecter pour voir l'annonce et ajouter au panier.", "info");
-        setTimeout(() => {
-            window.location.href = window.loginUrl || '/login';
-        }, 600);
-        return;
-    }
-
-    const id = card.getAttribute('data-ad-id') || '';
-    const userIdAttr = card.getAttribute('data-ad-user-id');
-    const userId = userIdAttr ? parseInt(userIdAttr, 10) : null;
-    const titre = card.getAttribute('data-ad-titre') || 'Produit Epsilon';
-    const prix = parseFloat(card.getAttribute('data-ad-prix')) || 0;
-    const stockAttr = card.getAttribute('data-ad-stock');
-    const stock = stockAttr !== null ? parseInt(stockAttr, 10) : 1;
-    const photo = card.getAttribute('data-ad-photo') || '';
-    const lieu = card.getAttribute('data-ad-lieu') || 'Togo';
-    const etat = card.getAttribute('data-ad-etat') || 'Neuf';
-    const categorie = card.getAttribute('data-ad-categorie') || 'Annonce';
-    const description = card.getAttribute('data-ad-description') || '';
-
-    openAddToCartModal({ id, userId, titre, prix, stock, photo, lieu, etat, categorie, description });
+    const detailUrl = card.getAttribute('data-ad-detail-url');
+    if (detailUrl) window.location.assign(detailUrl);
 }
 
 async function quickAddToCart(btn) {
@@ -190,6 +169,7 @@ function openAddToCartModal(item) {
 
     // Remplissage des données
     const titleEl = document.getElementById('cart-modal-title');
+    const headerTitleEl = document.getElementById('cart-modal-header-title');
     const catEl = document.getElementById('cart-modal-cat') || document.getElementById('cart-modal-category');
     const etatEl = document.getElementById('cart-modal-etat');
     const descEl = document.getElementById('cart-modal-description');
@@ -204,6 +184,7 @@ function openAddToCartModal(item) {
     const confirmLabel = document.getElementById('cart-modal-confirm-label');
 
     if (titleEl) titleEl.innerText = item.titre;
+    if (headerTitleEl) headerTitleEl.innerText = item.titre;
     if (catEl) catEl.innerText = item.categorie;
     if (etatEl) etatEl.innerText = item.etat || 'Neuf';
     if (descEl) descEl.innerText = item.description || 'Aucune description détaillée fournie.';

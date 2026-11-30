@@ -33,7 +33,7 @@
             aria-label="{{ __('Changer de langue') }}">
         <span class="text-sm leading-none inline-flex items-center">{{ $activeLang['flag'] }}</span>
         <span class="tracking-wide leading-none">{{ $activeLang['code'] }}</span>
-        <span class="hidden sm:inline-flex material-symbols-outlined text-[15px] opacity-75 leading-none">expand_more</span>
+        <span class="hidden sm:inline-flex header-sm-icon material-symbols-outlined text-[15px] opacity-75 leading-none">expand_more</span>
     </button>
 
     <div class="lang-switcher-menu hidden {{ $menuClass }}" role="menu">

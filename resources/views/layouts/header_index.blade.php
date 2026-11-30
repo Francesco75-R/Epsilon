@@ -24,7 +24,7 @@ $unreadMessagesCount = Auth::check()
                         <path d="M10 2L15 7L10 12" stroke="#10B981" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
                     </g>
                 </svg>
-                <div class="flex flex-col min-w-0">
+                <div class="header-brand-text flex flex-col min-w-0">
                     <span class="font-extrabold text-xl sm:text-2xl tracking-tight text-primary leading-none">Epsilon</span>
                     <span class="text-[9px] sm:text-[10px] font-semibold text-secondary uppercase tracking-widest leading-tight mt-0.5 truncate">{{ __('Marketplace') }}</span>
                 </div>
@@ -47,7 +47,7 @@ $unreadMessagesCount = Auth::check()
         <!-- 2. CENTRE: Barre de recherche intégrée (Desktop & Tablette - 100% Opérationnelle) -->
         <form action="{{ route('home') }}#listing-feed" method="GET" class="hidden md:flex flex-1 min-w-0 max-w-2xl items-center bg-slate-100/90 hover:bg-slate-100/100 rounded-2xl p-1.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] border border-slate-200/80 transition-all focus-within:border-secondary focus-within:bg-white focus-within:ring-2 focus-within:ring-secondary/20">
             <!-- Champ recherche textuelle -->
-            <div class="flex items-center flex-1 min-w-[90px] px-2 lg:px-3">
+            <div class="flex items-center flex-1 min-w-[60px] lg:min-w-[90px] px-2 lg:px-3">
                 <span class="material-symbols-outlined text-slate-500 text-[19px] mr-1.5 flex-shrink-0">search</span>
                 <input id="header-search-input" name="q" value="{{ request('q') }}" class="w-full min-w-0 bg-transparent border-none outline-none text-sm text-slate-900 placeholder:text-slate-500" placeholder="{{ __('Rechercher un article...') }}" type="text" />
             </div>
@@ -56,9 +56,9 @@ $unreadMessagesCount = Auth::check()
             <div class="h-6 w-px bg-slate-200 flex-shrink-0"></div>
 
             <!-- Sélecteur de catégorie -->
-            <div class="flex items-center px-1.5 lg:px-2 flex-shrink-0 min-w-0">
-                <span class="material-symbols-outlined text-slate-500 text-[17px] mr-1 flex-shrink-0 hidden lg:inline-flex">category</span>
-                <select name="categorie" class="bg-transparent border-none outline-none text-xs font-medium text-slate-700 cursor-pointer pr-1 hover:text-primary transition-colors max-w-[112px] xl:max-w-[140px] truncate" aria-label="{{ __('Catégories') }}">
+            <div class="flex items-center px-1 lg:px-2 shrink min-w-0">
+                <span class="material-symbols-outlined header-lg-icon text-slate-500 text-[17px] mr-1 flex-shrink-0 hidden lg:inline-flex">category</span>
+                <select name="categorie" class="min-w-0 bg-transparent border-none outline-none text-xs font-medium text-slate-700 cursor-pointer pr-1 hover:text-primary transition-colors max-w-[96px] lg:max-w-[112px] xl:max-w-[140px] truncate" aria-label="{{ __('Catégories') }}">
                     <option value="">{{ __('Toutes catégories') }}</option>
                     <option value="Véhicules" {{ request('categorie') == 'Véhicules' ? 'selected' : '' }}>{{ __('Véhicules') }}</option>
                     <option value="Immobilier" {{ request('categorie') == 'Immobilier' ? 'selected' : '' }}>{{ __('Immobilier') }}</option>
@@ -73,9 +73,9 @@ $unreadMessagesCount = Auth::check()
             <div class="h-6 w-px bg-slate-200 flex-shrink-0"></div>
 
             <!-- Sélecteur de localisation -->
-            <div class="flex items-center px-1.5 lg:px-2 flex-shrink-0 min-w-0">
+            <div class="flex items-center px-1 lg:px-2 shrink min-w-0">
                 <span class="material-symbols-outlined text-slate-500 text-[17px] mr-1 flex-shrink-0">location_on</span>
-                <select name="lieu" class="bg-transparent border-none outline-none text-xs font-medium text-slate-700 cursor-pointer hover:text-primary transition-colors max-w-[92px] xl:max-w-[115px] truncate" aria-label="{{ __('Localisation') }}">
+                <select name="lieu" class="min-w-0 bg-transparent border-none outline-none text-xs font-medium text-slate-700 cursor-pointer hover:text-primary transition-colors max-w-[68px] lg:max-w-[92px] xl:max-w-[115px] truncate" aria-label="{{ __('Localisation') }}">
                     <option value="">{{ __('Tout le Togo') }}</option>
                     <option value="Lomé" {{ request('lieu') == 'Lomé' ? 'selected' : '' }}>Lomé</option>
                     <option value="Kara" {{ request('lieu') == 'Kara' ? 'selected' : '' }}>Kara</option>
@@ -92,7 +92,7 @@ $unreadMessagesCount = Auth::check()
         </form>
 
         <!-- 3. DROITE: Actions utilisateur, Favoris, Panier, Messagerie, Langue & Connexion -->
-        <div class="flex items-center gap-1 sm:gap-1.5 lg:gap-2 flex-shrink-0">
+        <div class="flex items-center gap-0 md:gap-0.5 lg:gap-2 flex-shrink-0">
             <!-- Bouton recherche sur mobile (déploie la barre mobile) -->
             <button class="md:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-xl hover:bg-slate-100 text-slate-700 transition-colors flex items-center justify-center flex-shrink-0 cursor-pointer" type="button" onclick="toggleMobileSearch()" aria-label="{{ __('Ouvrir la recherche mobile') }}">
                 <span class="material-symbols-outlined text-[20px] sm:text-[21px]">search</span>
@@ -135,9 +135,9 @@ $unreadMessagesCount = Auth::check()
             </a>
             @else
             <!-- Bouton Se Connecter (icône sur très petit mobile, texte dès sm pour éviter tout débordement multi-langues) -->
-            <a class="inline-flex items-center justify-center gap-2 h-8 sm:h-10 bg-secondary hover:bg-[#0A1128] text-white font-bold text-xs xl:text-sm px-2 sm:px-3.5 lg:px-4 rounded-xl shadow-md hover:shadow-lg whitespace-nowrap transition-all duration-200 ease-out flex-shrink-0" href="{{ route('login') }}" title="{{ __('Se connecter') }}" aria-label="{{ __('Se connecter') }}">
+            <a class="inline-flex items-center justify-center gap-2 h-8 sm:h-10 bg-secondary hover:bg-[#0A1128] text-white font-bold text-xs xl:text-sm px-2 lg:px-4 rounded-xl shadow-md hover:shadow-lg whitespace-nowrap transition-all duration-200 ease-out flex-shrink-0" href="{{ route('login') }}" title="{{ __('Se connecter') }}" aria-label="{{ __('Se connecter') }}">
                 <span class="material-symbols-outlined text-[19px] sm:text-[20px]">person</span>
-                <span class="hidden sm:inline whitespace-nowrap">{{ __('Se connecter') }}</span>
+                <span class="hidden lg:inline whitespace-nowrap">{{ __('Se connecter') }}</span>
             </a>
             @endauth
         </div>

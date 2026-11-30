@@ -36,6 +36,7 @@ $isFav = in_array((int) $ad->id, $userFavoriIds ?? [], true);
 <div class="listing-item product-card group bg-white rounded-2xl border border-slate-200/80 hover:border-secondary/40 shadow-[0_2px_12px_rgba(15,23,42,0.04)] hover:shadow-[0_16px_32px_rgba(15,23,42,0.09)] transition-all duration-300 hover:-translate-y-1.5 flex flex-col overflow-hidden cursor-pointer"
     data-cat="{{ $catSlug }}"
     data-ad-id="{{ $ad->id }}"
+    data-ad-detail-url="{{ route('annonces.show', $ad->id) }}"
     data-ad-user-id="{{ $ad->user_id }}"
     data-ad-titre="{{ $ad->titre }}"
     data-ad-prix="{{ $ad->prix }}"

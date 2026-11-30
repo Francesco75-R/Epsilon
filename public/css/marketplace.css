@@ -106,7 +106,30 @@ body {
 @media (max-width: 640px) {
     .header-nav-container {
         padding-left: 0.75rem;
-        padding-right: 0.75rem;
+        padding-right: 0.5rem;
+    }
+}
+
+@media (max-width: 360px) {
+    .header-brand-text {
+        display: none;
+    }
+}
+
+.header-nav-container .header-sm-icon,
+.header-nav-container .header-lg-icon {
+    display: none;
+}
+
+@media (min-width: 640px) {
+    .header-nav-container .header-sm-icon {
+        display: inline-flex;
+    }
+}
+
+@media (min-width: 1024px) {
+    .header-nav-container .header-lg-icon {
+        display: inline-flex;
     }
 }
 
