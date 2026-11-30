@@ -11,6 +11,7 @@ export default defineConfig({
     reporter: [['list']],
     use: {
         baseURL: process.env.APP_URL || 'http://epsilon.local',
+        locale: 'fr-FR',
         trace: 'off',
         screenshot: 'only-on-failure',
         ignoreHTTPSErrors: true,
