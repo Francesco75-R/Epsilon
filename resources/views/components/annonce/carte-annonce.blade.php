@@ -17,9 +17,11 @@
 <style>
 .ac{--ac-bg:#fff;--ac-text:#0A1128;--ac-sub:#475569;--ac-line:#e2e8f0;--ac-green:#006c4a;--ac-soft:#e6f8ef;
     background:var(--ac-bg);color:var(--ac-text);border:1px solid var(--ac-line);border-radius:20px;
-    font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+    position:relative;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
     overflow:hidden;display:flex;flex-direction:column;height:100%;box-shadow:0 2px 8px rgb(10 17 40/.06)}
 .dark .ac{--ac-bg:#0F2952;--ac-text:#fff;--ac-sub:#cbd5e1;--ac-line:rgb(255 255 255/.14);--ac-green:#34d399;--ac-soft:rgb(16 185 129/.15)}
+.ac-preview-trigger{position:absolute;inset:0;z-index:1;width:100%;height:100%;padding:0;border:0;border-radius:20px;background:transparent;cursor:pointer}
+.ac-preview-trigger:focus-visible{outline:3px solid var(--ac-green);outline-offset:-3px}
 
 /* Photo + badges */
 .ac-photo{position:relative;width:100%;aspect-ratio:3/2;flex-shrink:0;overflow:hidden;border-radius:16px;background:#e2e8f0}
@@ -30,14 +32,14 @@
 .ac-badge--cat{background:#0b7a57;color:#fff}
 .ac-badge--etat{background:#fff;color:#0A1128}
 .ac-badge--stock{background:var(--ac-soft);color:var(--ac-green);border:1px solid color-mix(in srgb,var(--ac-green) 35%,transparent);font-family:'JetBrains Mono',ui-monospace,monospace}
-.ac-fav{position:absolute;top:.75rem;right:.75rem;z-index:3;width:2.25rem;height:2.25rem;display:inline-flex;align-items:center;justify-content:center;
+.ac-fav{position:absolute;top:.75rem;right:.75rem;z-index:3;width:2.75rem;height:2.75rem;display:inline-flex;align-items:center;justify-content:center;
     border:0;border-radius:999px;cursor:pointer;background:rgb(255 255 255/.92);color:#0A1128;box-shadow:0 2px 6px rgb(10 17 40/.14)}
 .ac-fav.active{color:#dc2626}
 .ac-fav.active svg path{fill:currentColor}
 .dark .ac-fav{background:rgb(15 41 82/.9);color:#fff}
 .dark .ac-fav.active{color:#dc2626}
 .ac-photos{position:absolute;right:.75rem;bottom:.75rem;z-index:3;display:inline-flex;align-items:center;gap:.4rem;
-    min-height:2.25rem;padding:.4rem .8rem;border:0;border-radius:12px;cursor:pointer;
+    min-height:2.75rem;padding:.4rem .8rem;border:0;border-radius:12px;cursor:pointer;
     background:rgb(10 17 40/.85);color:#fff;font-size:.75rem;font-weight:600}
 
 /* Corps */
@@ -77,7 +79,10 @@
 </style>
 @endonce
 
-<article class="ac" tabindex="-1" data-annonce-id="{{ $ad->id }}" data-image="{{ $coverUrl }}">
+<article class="ac" data-annonce-id="{{ $ad->id }}" data-image="{{ $coverUrl }}">
+    <button type="button" class="ac-preview-trigger" data-apercu-trigger
+            aria-label="{{ __('Ouvrir l\'aperçu de :annonce', ['annonce' => $ad->titre]) }}"
+            aria-haspopup="dialog" aria-controls="epsilon-apercu-{{ $ad->id }}"></button>
     <div class="ac-photo">
         <div class="ac-photo-link">
             <img src="{{ $coverUrl }}" alt="{{ $ad->titre }}" loading="lazy">
@@ -164,6 +169,16 @@
 document.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (!(e.target instanceof Element)) return;
+    const trigger = e.target.closest('[data-apercu-trigger]');
+    if (trigger) {
+        const card = trigger.closest('article.ac[data-annonce-id]');
+        const apercu = card && document.getElementById(`epsilon-apercu-${card.dataset.annonceId}`);
+        if (apercu) {
+            apercuOuvrir(apercu, trigger);
+            apercuImage(apercu.querySelector('[data-apercu-img]'), card.dataset.image);
+        }
+        return;
+    }
     if (e.target.closest('a, button, input, select, textarea, label, form, .ac-actions, [data-epsilon-apercu]')) return;
     const card = e.target.closest('article.ac[data-annonce-id]');
     if (!card) return;

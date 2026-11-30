@@ -3,7 +3,8 @@
 @php
     $apercuId = 'epsilon-apercu-' . $annonce->id;
     $prixUnitaire = (int) $annonce->prix;
-    $stockMax = max(1, (int) $annonce->stock);
+    $stockMax = max(0, (int) $annonce->stock);
+    $quantiteInitiale = $stockMax > 0 ? 1 : 0;
 @endphp
 
 <div id="{{ $apercuId }}"
@@ -29,25 +30,26 @@
         .ep-prev-card{display:flex;gap:.75rem;align-items:flex-start;background:var(--ep-soft);border:1px solid var(--ep-line);border-radius:16px;padding:.7rem;margin-bottom:.7rem}
         .apercu-img{width:5.5rem;height:5.5rem;flex:none;display:block;object-fit:cover;border-radius:12px;background:#e2e8f0}
         .apercu-img.is-fallback{object-fit:contain;padding:.5rem}
-        .ep-prev-meta-top{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;font-size:.6875rem;font-weight:700}
+        .ep-prev-meta-top{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;font-size:.75rem;font-weight:700}
         .ep-prev-cat{color:var(--ep-green);text-transform:uppercase}
         .ep-prev-etat{padding:.12rem .5rem;border-radius:999px;border:1px solid var(--ep-line);background:var(--ep-bg);color:var(--ep-sub)}
         .ep-prev-name{margin:.2rem 0;font-size:.9rem;font-weight:700}
         .ep-prev-lieu{font-size:.75rem;color:var(--ep-sub);margin-bottom:.35rem}
-        .ep-prev-stock{display:inline-flex;align-items:center;gap:.35rem;background:var(--ep-mint);color:var(--ep-green);font-size:.72rem;font-weight:700;padding:.22rem .58rem;border-radius:10px;font-family:'JetBrains Mono',monospace}
+        .ep-prev-stock{display:inline-flex;align-items:center;gap:.35rem;background:var(--ep-mint);color:var(--ep-green);font-size:.75rem;font-weight:700;padding:.22rem .58rem;border-radius:10px;font-family:'JetBrains Mono',monospace}
         .ep-prev-box{background:var(--ep-soft);border:1px solid var(--ep-line);border-radius:16px;padding:.65rem .8rem;margin-bottom:.7rem;font-size:.8125rem;line-height:1.4}
         .ep-prev-box--price{background:var(--ep-mint);border-color:color-mix(in srgb,var(--ep-green) 30%,transparent);display:flex;align-items:center;justify-content:space-between}
-        .ep-prev-qty-label{font-size:.6875rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ep-sub);margin-bottom:.35rem}
+        .ep-prev-qty-label{font-size:.75rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ep-sub);margin-bottom:.35rem}
         .ep-prev-qty-bar{display:flex;align-items:center;justify-content:space-between;background:var(--ep-bg);border:1px solid var(--ep-line);border-radius:14px;padding:.3rem .55rem}
-        .ep-prev-qty-btn{width:2rem;height:2rem;border-radius:10px;border:1px solid var(--ep-line);background:var(--ep-soft);color:var(--ep-navy);font-weight:700;cursor:pointer}
+        .ep-prev-qty-btn{width:2.75rem;height:2.75rem;border-radius:10px;border:1px solid var(--ep-line);background:var(--ep-soft);color:var(--ep-navy);font-weight:700;cursor:pointer}
         .ep-prev-total{display:flex;align-items:center;justify-content:space-between;background:var(--ep-soft);border:1px solid var(--ep-line);border-radius:16px;padding:.65rem .8rem;margin-bottom:.7rem;font-size:.8125rem}
         .ep-prev-num{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:.95rem}
         .ep-prev-actions{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin-bottom:.55rem}
-        .ep-prev-btn{min-height:2.45rem;border-radius:14px;font-size:.8125rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;text-decoration:none}
+        .ep-prev-btn{min-height:2.75rem;border-radius:14px;font-size:.8125rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;text-decoration:none}
         .ep-prev-btn--cancel{background:var(--ep-bg);color:var(--ep-navy);border:1px solid var(--ep-line)}
         .ep-prev-btn--submit{background:#006c4a;color:#fff;border:0}
-        .ep-prev-detail-link{display:flex;align-items:center;justify-content:center;width:100%;min-height:2.3rem;margin-bottom:.55rem;border-radius:14px;border:1px solid var(--ep-line);background:var(--ep-soft);color:var(--ep-navy);font-size:.75rem;font-weight:700;text-decoration:none}
-        .ep-prev-report{width:100%;min-height:2.3rem;border-radius:14px;border:1px solid rgb(239 68 68/.25);background:rgb(254 242 242);color:#dc2626;font-size:.75rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.4rem}
+        .ep-prev-detail-link{display:flex;align-items:center;justify-content:center;width:100%;min-height:2.75rem;margin-bottom:.55rem;border-radius:14px;border:1px solid var(--ep-line);background:var(--ep-soft);color:var(--ep-navy);font-size:.75rem;font-weight:700;text-decoration:none}
+        .ep-prev-report{width:100%;min-height:2.75rem;border-radius:14px;border:1px solid rgb(239 68 68/.25);background:rgb(254 242 242);color:#dc2626;font-size:.75rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.4rem}
+        .ep-prev-form{position:sticky;bottom:0;z-index:2;background:var(--ep-bg);padding-top:.5rem}
     </style>
     <script>
     const APERCU_FALLBACK = 'data:image/svg+xml;utf8,' + encodeURIComponent(
@@ -101,13 +103,14 @@
         }
 
         var unitPrice = parseInt(box.dataset.prixUnitaire || '0', 10);
-        var maxStock = Math.max(1, parseInt(box.dataset.stockMax || '1', 10));
+        var maxStock = Math.max(0, parseInt(box.dataset.stockMax || '0', 10));
         var qtyEl = box.querySelector('[data-qty-val]');
         var inputEl = box.querySelector('[data-qty-input]');
         var totalEl = box.querySelector('[data-total-val]');
         if (!qtyEl || !inputEl || !totalEl) return;
 
-        var qty = parseInt(qtyEl.textContent || '1', 10) || 1;
+        if (maxStock < 1) return;
+        var qty = parseInt(qtyEl.textContent || '0', 10) || 0;
         if (e.target.closest('[data-qty-minus]')) {
             qty = Math.max(1, qty - 1);
         } else if (e.target.closest('[data-qty-plus]')) {
@@ -185,24 +188,26 @@
         <div class="ep-prev-box">
             <div class="ep-prev-qty-label">{{ __('QUANTITÉ SOUHAITÉE') }}</div>
             <div class="ep-prev-qty-bar">
-                <button type="button" class="ep-prev-qty-btn" data-qty-minus aria-label="-">−</button>
-                <span class="ep-prev-num" data-qty-val>1</span>
-                <button type="button" class="ep-prev-qty-btn" data-qty-plus aria-label="+">+</button>
+                <button type="button" class="ep-prev-qty-btn" data-qty-minus aria-label="-" {{ $stockMax < 1 ? 'disabled' : '' }}>−</button>
+                <span class="ep-prev-num" data-qty-val>{{ $quantiteInitiale }}</span>
+                <button type="button" class="ep-prev-qty-btn" data-qty-plus aria-label="+" {{ $stockMax < 1 ? 'disabled' : '' }}>+</button>
             </div>
         </div>
 
         <div class="ep-prev-total">
             <span>{{ __('Total estimé') }}</span>
-            <strong class="ep-prev-num" data-total-val>{{ number_format($prixUnitaire, 0, ',', ' ') }} <small>FCFA</small></strong>
+            <strong class="ep-prev-num" data-total-val>{{ number_format($prixUnitaire * $quantiteInitiale, 0, ',', ' ') }} <small>FCFA</small></strong>
         </div>
 
-        <form method="POST" action="{{ route('panier.store') }}">
+        <form class="ep-prev-form" method="POST" action="{{ route('panier.store') }}">
             @csrf
             <input type="hidden" name="annonce_id" value="{{ $annonce->id }}">
-            <input type="hidden" name="quantite" value="1" data-qty-input>
+            <input type="hidden" name="quantite" value="{{ $quantiteInitiale }}" data-qty-input>
             <div class="ep-prev-actions">
                 <button type="button" class="ep-prev-btn ep-prev-btn--cancel" data-close-apercu data-fermer>{{ __('Annuler') }}</button>
-                <button type="submit" class="ep-prev-btn ep-prev-btn--submit">{{ __('Mettre au panier') }}</button>
+                <button type="submit" class="ep-prev-btn ep-prev-btn--submit" {{ $stockMax < 1 ? 'disabled' : '' }}>
+                    {{ $stockMax > 0 ? __('Mettre au panier') : __('Rupture de stock') }}
+                </button>
             </div>
         </form>
 
