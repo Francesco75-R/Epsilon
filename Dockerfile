@@ -1,0 +1,52 @@
+FROM php:8.2-apache
+
+# Installation des dépendances système et de Node.js (pour Vite/CSS/JS)
+RUN apt-get update && apt-get install -y \
+    git \
+    curl \
+    libpng-dev \
+    libonig-dev \
+    libxml2-dev \
+    libzip-dev \
+    zip \
+    unzip \
+    nodejs \
+    npm \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# Installation des extensions PHP requises par Laravel et MySQL/TiDB
+RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip
+
+# Activation du module rewrite d'Apache pour les routes Laravel
+RUN a2enmod rewrite
+
+# Configuration d'Apache pour pointer vers le dossier /public de Laravel
+ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
+RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf
+RUN sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
+
+# Récupération de Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+# Définition du dossier de travail
+WORKDIR /var/www/html
+
+# Copie de tous les fichiers du projet
+COPY . .
+
+# Installation des dépendances PHP (Composer)
+RUN composer install --no-dev --optimize-autoloader --no-interaction
+
+# Compilation des assets front-end (si un package.json existe)
+RUN if [ -f package.json ]; then npm install && npm run build; fi
+
+# Attribution des permissions à Apache sur storage et cache
+RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
+    && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
+
+# Script de démarrage au lancement du conteneur
+COPY start.sh /usr/local/bin/start.sh
+RUN chmod +x /usr/local/bin/start.sh
+
+EXPOSE 80
+CMD ["/usr/local/bin/start.sh"]
