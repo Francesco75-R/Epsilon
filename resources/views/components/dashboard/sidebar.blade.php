@@ -378,8 +378,15 @@
         <!-- Pied de sidebar : Carte Utilisateur (avatar, nom, rôle) + liens rapides + Déconnexion -->
         <div class="mt-5 pt-4 border-t client-border-divider space-y-3">
             <div class="p-3 rounded-2xl shell-chip flex items-center gap-2.5">
-                @if($user->photo && file_exists(public_path($user->photo)))
-                    <img src="{{ asset($user->photo) }}" alt="{{ $user->prenom }}" class="w-10 h-10 rounded-full object-cover flex-shrink-0">
+                @php
+                    $userPhotoUrl = $user->photo && str_starts_with($user->photo, 'http')
+                        ? $user->photo
+                        : ($user->photo && \Illuminate\Support\Facades\Storage::disk(config('filesystems.media_disk'))->exists($user->photo)
+                            ? \Illuminate\Support\Facades\Storage::disk(config('filesystems.media_disk'))->url($user->photo)
+                            : null);
+                @endphp
+                @if($userPhotoUrl)
+                    <img src="{{ $userPhotoUrl }}" alt="{{ $user->prenom }}" class="w-10 h-10 rounded-full object-cover flex-shrink-0">
                 @else
                     <div class="w-10 h-10 rounded-full bg-[#047857] text-white font-bold flex items-center justify-center text-xs flex-shrink-0">
                         {{ strtoupper(substr($user->prenom ?? 'U', 0, 1)) }}

@@ -56,7 +56,7 @@
                 @foreach($photos as $index => $photo)
                     @if($photo !== 'photo/default.png')
                         <div class="rounded-xl overflow-hidden border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-800 p-2 space-y-2">
-                            <img src="{{ str_starts_with($photo, 'http') ? $photo : asset(ltrim($photo, '/')) }}" alt="{{ $annonce->titre }}" class="w-full h-28 object-cover rounded-lg">
+                            <img src="{{ $annonce->photoUrl($photo) }}" alt="{{ $annonce->titre }}" class="w-full h-28 object-cover rounded-lg">
                             <label class="flex items-center gap-1 text-[0.8125rem]">
                                 <input type="radio" name="photo_principale" value="{{ $photo }}" @checked($index === 0)>
                                 {{ __('Principale') }}

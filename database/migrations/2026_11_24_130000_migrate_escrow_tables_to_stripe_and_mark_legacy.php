@@ -9,6 +9,28 @@ return new class extends Migration
 {
     private function dropExistingIndexesForColumns(string $table, array $columns): void
     {
+        $driver = DB::getDriverName();
+
+        if ($driver === 'sqlite') {
+            $indexRows = DB::select("PRAGMA index_list(\"{$table}\")");
+
+            foreach ($indexRows as $indexRow) {
+                $indexName = $indexRow->name;
+                $columnRows = DB::select("PRAGMA index_info(\"{$indexName}\")");
+                $indexColumns = array_map(fn ($row) => $row->name, $columnRows);
+
+                if (array_intersect($columns, $indexColumns)) {
+                    DB::statement("DROP INDEX \"{$indexName}\"");
+                }
+            }
+
+            return;
+        }
+
+        if ($driver !== 'mysql') {
+            return;
+        }
+
         $dbName = DB::getDatabaseName();
         $rows = DB::select(
             'SELECT DISTINCT INDEX_NAME FROM information_schema.statistics WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME IN (' . implode(',', array_fill(0, count($columns), '?')) . ') AND INDEX_NAME <> ?',
@@ -23,6 +45,10 @@ return new class extends Migration
 
     private function dropExistingForeignKeysForColumns(string $table, array $columns): void
     {
+        if (DB::getDriverName() !== 'mysql') {
+            return;
+        }
+
         $dbName = DB::getDatabaseName();
         $rows = DB::select(
             'SELECT DISTINCT CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME IN (' . implode(',', array_fill(0, count($columns), '?')) . ') AND REFERENCED_TABLE_NAME IS NOT NULL',
@@ -88,13 +114,17 @@ return new class extends Migration
             }
 
             Schema::table('commandes', function (Blueprint $table) {
-                $dbName = DB::getDatabaseName();
-                $existsIdx = DB::select(
-                    'SELECT 1 FROM information_schema.statistics WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND INDEX_NAME = ?',
-                    [$dbName, 'commandes', 'commandes_client_id_statut_index']
-                );
-                if (empty($existsIdx)) {
+                if (DB::getDriverName() !== 'mysql') {
                     $table->index(['client_id', 'statut'], 'commandes_client_id_statut_index');
+                } else {
+                    $dbName = DB::getDatabaseName();
+                    $existsIdx = DB::select(
+                        'SELECT 1 FROM information_schema.statistics WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND INDEX_NAME = ?',
+                        [$dbName, 'commandes', 'commandes_client_id_statut_index']
+                    );
+                    if (empty($existsIdx)) {
+                        $table->index(['client_id', 'statut'], 'commandes_client_id_statut_index');
+                    }
                 }
             });
         }

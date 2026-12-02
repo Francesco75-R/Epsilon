@@ -68,8 +68,15 @@
                         @php
                             $u = $v->user;
                             $uName = $u ? trim("{$u->prenom} {$u->nom}") : __('Utilisateur') . " #{$v->user_id}";
-                            $selfieUrl = ($v->photo && file_exists(public_path($v->photo))) ? asset($v->photo) : asset('photo/default.png');
-                            $carteUrl = ($v->carte && file_exists(public_path($v->carte))) ? asset($v->carte) : asset('photo/default.png');
+                            $mediaDisk = \Illuminate\Support\Facades\Storage::disk(config('filesystems.media_disk'));
+                            $selfieExists = $v->photo && (str_starts_with($v->photo, 'http') || $mediaDisk->exists($v->photo));
+                            $carteExists = $v->carte && (str_starts_with($v->carte, 'http') || $mediaDisk->exists($v->carte));
+                            $selfieUrl = $selfieExists
+                                ? (str_starts_with($v->photo, 'http') ? $v->photo : $mediaDisk->url($v->photo))
+                                : asset('photo/default.png');
+                            $carteUrl = $carteExists
+                                ? (str_starts_with($v->carte, 'http') ? $v->carte : $mediaDisk->url($v->carte))
+                                : asset('photo/default.png');
                         @endphp
                         <tr class="hover:bg-white/5 transition">
                             <td class="py-3.5 px-3 admin-text-muted whitespace-nowrap">
@@ -80,7 +87,7 @@
                                 <div class="text-[11px] admin-text-muted">{{ $u?->email }} {{ $u?->telephone ? '• ' . $u->telephone : '' }}</div>
                             </td>
                             <td class="py-3.5 px-3">
-                                @if($v->photo && file_exists(public_path($v->photo)))
+                                @if($selfieExists)
                                     <a href="{{ $selfieUrl }}" target="_blank" class="inline-flex items-center gap-1 font-bold text-emerald-400 hover:underline">
                                         <span class="material-symbols-outlined text-[16px]">visibility</span>
                                         <span>{{ __('Selfie') }}</span>
@@ -90,7 +97,7 @@
                                 @endif
                             </td>
                             <td class="py-3.5 px-3">
-                                @if($v->carte && file_exists(public_path($v->carte)))
+                                @if($carteExists)
                                     <a href="{{ $carteUrl }}" target="_blank" class="inline-flex items-center gap-1 font-bold text-blue-400 hover:underline">
                                         <span class="material-symbols-outlined text-[16px]">badge</span>
                                         <span>{{ __('Carte') }}</span>

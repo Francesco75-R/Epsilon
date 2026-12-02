@@ -11,8 +11,16 @@
         if (!$ad) return asset('photo/default.png');
         $photos = is_array($ad->photos) ? $ad->photos : (is_string($ad->photos) ? json_decode($ad->photos, true) ?? [] : []);
         return count($photos) > 0
-            ? (str_starts_with($photos[0], 'http') ? $photos[0] : asset(ltrim($photos[0], '/')))
+            ? $ad->photoUrl($photos[0])
             : asset('photo/default.png');
+    };
+
+    $getUserPhotoUrl = function ($user) {
+        if (!$user || !$user->photo) return null;
+        if (str_starts_with($user->photo, 'http')) return $user->photo;
+
+        $disk = \Illuminate\Support\Facades\Storage::disk(config('filesystems.media_disk'));
+        return $disk->exists($user->photo) ? $disk->url($user->photo) : null;
     };
 @endphp
 
@@ -77,13 +85,14 @@
                             mb_substr((string) $partner->prenom, 0, 1, 'UTF-8')
                             . mb_substr((string) $partner->nom, 0, 1, 'UTF-8')
                         );
+                        $partnerPhotoUrl = $getUserPhotoUrl($partner);
                     @endphp
                     <a href="{{ route('dashboard.messages', ['user' => $partner->id]) }}"
                        data-partner-name="{{ mb_strtolower("{$partner->prenom} {$partner->nom} {$partner->email}", 'UTF-8') }}"
                        class="conv-item flex items-center justify-between gap-3 p-3 rounded-2xl transition-all {{ $isActive ? 'client-nav-active shadow-md' : 'client-glass-subtle hover:border-emerald-400/40' }}">
                         <div class="flex items-center gap-3 min-w-0">
-                            @if($partner->photo && file_exists(public_path($partner->photo)))
-                                <img src="{{ asset($partner->photo) }}" alt="{{ $partner->prenom }}" class="w-10 h-10 rounded-full object-cover flex-shrink-0 ring-2 ring-white/20">
+                            @if($partnerPhotoUrl)
+                                <img src="{{ $partnerPhotoUrl }}" alt="{{ $partner->prenom }}" class="w-10 h-10 rounded-full object-cover flex-shrink-0 ring-2 ring-white/20">
                             @else
                                 <div class="w-10 h-10 rounded-full {{ $isActive ? 'bg-white/20 text-white' : 'bg-emerald-500/20 text-emerald-400' }} flex items-center justify-center font-bold text-xs flex-shrink-0">
                                     {{ $pInit }}
@@ -149,6 +158,7 @@
             @else
                 <!-- En-tête interlocuteur -->
                 @php
+                    $activePartnerPhotoUrl = $getUserPhotoUrl($activePartner);
                     $apInit = strtoupper(
                         mb_substr((string) $activePartner->prenom, 0, 1, 'UTF-8')
                         . mb_substr((string) $activePartner->nom, 0, 1, 'UTF-8')
@@ -181,8 +191,8 @@
                 @endphp
                 <div class="px-4 sm:px-5 py-4 border-b client-border-divider flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
-                        @if($activePartner->photo && file_exists(public_path($activePartner->photo)))
-                            <img src="{{ asset($activePartner->photo) }}" alt="{{ $activePartner->prenom }}" class="w-11 h-11 rounded-full object-cover ring-2 ring-emerald-400/40 flex-shrink-0">
+                        @if($activePartnerPhotoUrl)
+                            <img src="{{ $activePartnerPhotoUrl }}" alt="{{ $activePartner->prenom }}" class="w-11 h-11 rounded-full object-cover ring-2 ring-emerald-400/40 flex-shrink-0">
                         @else
                             <div class="w-11 h-11 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-extrabold text-sm flex-shrink-0">
                                 {{ $apInit }}

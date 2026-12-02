@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class Annonce extends Model
 {
@@ -28,6 +29,19 @@ class Annonce extends Model
         'stock' => 'integer',
         'vues' => 'integer',
     ];
+
+    public function photoUrl(string $path): string
+    {
+        if (str_starts_with($path, 'http')) {
+            return $path;
+        }
+
+        $path = ltrim($path, '/');
+
+        return $path === 'photo/default.png'
+            ? asset($path)
+            : Storage::disk(config('filesystems.media_disk'))->url($path);
+    }
 
     public function user()
     {

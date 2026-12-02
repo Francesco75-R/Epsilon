@@ -60,25 +60,21 @@ class VerificationController extends Controller
         ]);
 
         try {
-            // 1. Sauvegarde du selfie dans public/photo
-            $photoDir = public_path('photo');
-            if (!is_dir($photoDir)) {
-                mkdir($photoDir, 0755, true);
-            }
+            // 1. Sauvegarde du selfie
             $photoFile = $request->file('photo');
             $photoFilename = 'selfie_' . $user->id . '_' . time() . '_' . uniqid() . '.' . $photoFile->getClientOriginalExtension();
-            $photoFile->move($photoDir, $photoFilename);
-            $photoPath = 'photo/' . $photoFilename;
-
-            // 2. Sauvegarde de la carte d'identité dans public/carte
-            $carteDir = public_path('carte');
-            if (!is_dir($carteDir)) {
-                mkdir($carteDir, 0755, true);
+            $photoPath = $photoFile->storeAs('photo', $photoFilename, config('filesystems.media_disk'));
+            if ($photoPath === false) {
+                throw new \RuntimeException('Impossible d’enregistrer le selfie.');
             }
+
+            // 2. Sauvegarde de la carte d'identité
             $carteFile = $request->file('carte');
             $carteFilename = 'carte_' . $user->id . '_' . time() . '_' . uniqid() . '.' . $carteFile->getClientOriginalExtension();
-            $carteFile->move($carteDir, $carteFilename);
-            $cartePath = 'carte/' . $carteFilename;
+            $cartePath = $carteFile->storeAs('carte', $carteFilename, config('filesystems.media_disk'));
+            if ($cartePath === false) {
+                throw new \RuntimeException('Impossible d’enregistrer la carte d’identité.');
+            }
 
             // 3. Enregistrement dans la table `verifications` avec status = "En cours" et verified_at = null
             Verification::create([

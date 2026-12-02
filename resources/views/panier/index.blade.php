@@ -42,7 +42,7 @@
                 $ad = $item->annonce;
                 $photos = is_array($ad->photos) ? $ad->photos : (is_string($ad->photos) ? json_decode($ad->photos, true) ?? [] : []);
                 $firstPhoto = count($photos) > 0
-                    ? (str_starts_with($photos[0], 'http') ? $photos[0] : asset(ltrim($photos[0], '/')))
+                    ? $ad->photoUrl($photos[0])
                     : asset('photo/default.png');
                 $stockDispo = max(0, (int) $ad->stock);
                 $ligneTotal = (int) $item->quantite * (int) $ad->prix;

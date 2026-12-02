@@ -51,8 +51,16 @@
 
         <!-- Avatar Profil Header -->
         <a href="{{ route('page_client') }}" class="flex items-center gap-2 pl-0.5 sm:pl-1 group flex-shrink-0" title="{{ __('Voir ma page client') }}">
-            @if(Auth::user()->photo && file_exists(public_path(Auth::user()->photo)))
-            <img src="{{ asset(Auth::user()->photo) }}" alt="{{ Auth::user()->prenom }}" class="w-8 h-8 rounded-full object-cover ring-2 ring-emerald-400/40">
+            @php
+                $userPhoto = Auth::user()->photo;
+                $userPhotoUrl = $userPhoto && str_starts_with($userPhoto, 'http')
+                    ? $userPhoto
+                    : ($userPhoto && \Illuminate\Support\Facades\Storage::disk(config('filesystems.media_disk'))->exists($userPhoto)
+                        ? \Illuminate\Support\Facades\Storage::disk(config('filesystems.media_disk'))->url($userPhoto)
+                        : null);
+            @endphp
+            @if($userPhotoUrl)
+            <img src="{{ $userPhotoUrl }}" alt="{{ Auth::user()->prenom }}" class="w-8 h-8 rounded-full object-cover ring-2 ring-emerald-400/40">
             @else
             <div class="w-8 h-8 rounded-full bg-emerald-500 text-white font-bold flex items-center justify-center text-xs shadow">
                 {{ strtoupper(substr(Auth::user()->prenom ?? 'U', 0, 1)) }}

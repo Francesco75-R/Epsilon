@@ -25,7 +25,7 @@ $catSlugs[] = 'services';
 $catSlug = implode(' ', array_unique($catSlugs));
 
 $photos = is_array($ad->photos) ? $ad->photos : (is_string($ad->photos) ? json_decode($ad->photos, true) ?? [] : []);
-$photoUrls = array_values(array_map(fn($p) => str_starts_with($p, 'http') ? $p : asset(ltrim($p, '/')), $photos));
+$photoUrls = array_values(array_map(fn($p) => $ad->photoUrl($p), $photos));
 $coverUrl = !empty($photoUrls) ? $photoUrls[0] : asset('photo/default.png');
 $photoCount = count($photoUrls);
 

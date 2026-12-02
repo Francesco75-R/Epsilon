@@ -227,7 +227,7 @@ $regionSousTexte = $regionSousTexte ?? 'Diffusion partout au Togo';
                             <td class="py-3 px-3">
                                 <div class="flex items-center gap-3">
                                     @php
-                                    $cover = is_array($item->photos) && count($item->photos) > 0 ? asset($item->photos[0]) : asset('photo/default.png');
+                                    $cover = is_array($item->photos) && count($item->photos) > 0 ? $item->photoUrl($item->photos[0]) : asset('photo/default.png');
                                     @endphp
                                     <img src="{{ $cover }}" alt="{{ $item->titre }}" class="w-12 h-12 rounded-xl object-cover border border-slate-200/70 flex-shrink-0">
                                     <div class="min-w-0">
@@ -246,7 +246,7 @@ $regionSousTexte = $regionSousTexte ?? 'Diffusion partout au Togo';
                             <td class="py-3 px-3 text-right whitespace-nowrap">
                                 @php
                                 $itemPhotos = is_array($item->photos) ? $item->photos : (is_string($item->photos) ? json_decode($item->photos, true) ?? [] : []);
-                                $itemPhotoUrls = array_values(array_map(fn($p) => str_starts_with($p, 'http') ? $p : asset(ltrim($p, '/')), $itemPhotos));
+                                $itemPhotoUrls = array_values(array_map(fn($p) => $item->photoUrl($p), $itemPhotos));
                                 @endphp
                                 <div class="inline-flex items-center gap-1.5">
                                     <!-- Bouton Photos Modal -->
@@ -699,8 +699,16 @@ $regionSousTexte = $regionSousTexte ?? 'Diffusion partout au Togo';
         <div class="flex flex-col sm:flex-row sm:items-center gap-6 pb-6 border-b border-slate-100">
             <div class="relative w-28 h-28 flex-shrink-0 mx-auto sm:mx-0">
                 <div class="w-28 h-28 rounded-full overflow-hidden ring-4 ring-emerald-500/30 bg-slate-100 shadow-md flex items-center justify-center">
-                    @if(Auth::user()->photo && file_exists(public_path(Auth::user()->photo)))
-                    <img id="profile-preview-img" src="{{ asset(Auth::user()->photo) }}" alt="{{ Auth::user()->prenom }}" class="w-full h-full object-cover">
+                    @php
+                        $profilePhoto = Auth::user()->photo;
+                        $profilePhotoUrl = $profilePhoto && str_starts_with($profilePhoto, 'http')
+                            ? $profilePhoto
+                            : ($profilePhoto && \Illuminate\Support\Facades\Storage::disk(config('filesystems.media_disk'))->exists($profilePhoto)
+                                ? \Illuminate\Support\Facades\Storage::disk(config('filesystems.media_disk'))->url($profilePhoto)
+                                : null);
+                    @endphp
+                    @if($profilePhotoUrl)
+                    <img id="profile-preview-img" src="{{ $profilePhotoUrl }}" alt="{{ Auth::user()->prenom }}" class="w-full h-full object-cover">
                     @else
                     <img id="profile-preview-img" src="" alt="Aperçu" class="w-full h-full object-cover hidden">
                     <div id="profile-avatar-fallback" class="w-full h-full bg-secondary text-white font-extrabold flex items-center justify-center text-3xl">

@@ -129,8 +129,10 @@ class SignalementController extends Controller
                 $file = $request->file('preuve');
                 $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
                 $filename = 'sig_' . $userId . '_' . time() . '_' . uniqid() . '.' . $ext;
-                Storage::disk('public')->makeDirectory('signalements');
-                Storage::disk('public')->putFileAs('signalements', $file, $filename);
+                $storedPath = Storage::disk(config('filesystems.media_disk'))->putFileAs('signalements', $file, $filename);
+                if ($storedPath === false) {
+                    throw new \RuntimeException('Impossible d’enregistrer la preuve du signalement.');
+                }
                 $storedRelative = 'signalements/' . $filename;
                 $preuvePath = 'storage/signalements/' . $filename;
             }
@@ -162,8 +164,8 @@ class SignalementController extends Controller
             return redirect()->back()
                 ->with('success', __('Votre signalement a été envoyé avec succès. Notre équipe va l\'examiner.'));
         } catch (\Throwable $e) {
-            if ($storedRelative && Storage::disk('public')->exists($storedRelative)) {
-                Storage::disk('public')->delete($storedRelative);
+            if ($storedRelative) {
+                Storage::disk(config('filesystems.media_disk'))->delete($storedRelative);
             }
 
             Log::error('Erreur enregistrement signalement : ' . $e->getMessage(), ['exception' => $e]);

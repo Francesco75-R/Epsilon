@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -870,9 +871,8 @@ class AdminDashboardController extends Controller
                 if (str_contains((string) $path, 'default.png')) {
                     continue;
                 }
-                $fullPath = public_path($path);
-                if (file_exists($fullPath) && is_file($fullPath)) {
-                    @unlink($fullPath);
+                if (!str_starts_with((string) $path, 'http')) {
+                    Storage::disk(config('filesystems.media_disk'))->delete(ltrim((string) $path, '/'));
                 }
             }
         }
@@ -884,8 +884,12 @@ class AdminDashboardController extends Controller
 
         $signalements = Signalement::where('annonce_id', $annonce->id)->get();
         foreach ($signalements as $sig) {
-            if ($sig->preuve && file_exists(public_path($sig->preuve)) && is_file(public_path($sig->preuve))) {
-                @unlink(public_path($sig->preuve));
+            if ($sig->preuve && !str_starts_with($sig->preuve, 'http')) {
+                $preuvePath = ltrim($sig->preuve, '/');
+                if (str_starts_with($preuvePath, 'storage/')) {
+                    $preuvePath = substr($preuvePath, strlen('storage/'));
+                }
+                Storage::disk(config('filesystems.media_disk'))->delete($preuvePath);
             }
         }
         Signalement::where('annonce_id', $annonce->id)->delete();

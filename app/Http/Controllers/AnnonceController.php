@@ -14,6 +14,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Exception;
 
 class AnnonceController extends Controller
@@ -137,9 +138,7 @@ class AnnonceController extends Controller
         }
 
         $photos = is_array($annonce->photos) ? $annonce->photos : [];
-        $urls = array_values(array_map(function ($photo) {
-            return str_starts_with($photo, 'http') ? $photo : asset(ltrim($photo, '/'));
-        }, $photos));
+        $urls = array_values(array_map(fn ($photo) => $annonce->photoUrl($photo), $photos));
 
         return response()->json(['photos' => $urls]);
     }
@@ -725,20 +724,17 @@ class AnnonceController extends Controller
         ], $messages);
 
         try {
-            // Création du dossier d'upload s'il n'existe pas
-            $uploadDirectory = public_path('produit');
-            if (!file_exists($uploadDirectory)) {
-                mkdir($uploadDirectory, 0755, true);
-            }
-
             $photoPaths = [];
 
             if ($request->hasFile('photos')) {
                 // Les photos reçues respectent l'ordre ordonné par le glisser-déposer
                 foreach ($request->file('photos') as $photo) {
                     $filename = time() . '_' . uniqid() . '.' . $photo->getClientOriginalExtension();
-                    $photo->move($uploadDirectory, $filename);
-                    $photoPaths[] = 'produit/' . $filename;
+                    $storedPath = $photo->storeAs('produit', $filename, config('filesystems.media_disk'));
+                    if ($storedPath === false) {
+                        throw new \RuntimeException('Impossible d’enregistrer une photo de l’annonce.');
+                    }
+                    $photoPaths[] = $storedPath;
                 }
             }
 
@@ -837,14 +833,13 @@ class AnnonceController extends Controller
             $currentPhotos = array_values(array_filter($currentPhotos, fn ($photo) => !in_array($photo, $removed, true)));
 
             if ($request->hasFile('photos')) {
-                $uploadDirectory = public_path('produit');
-                if (!file_exists($uploadDirectory)) {
-                    mkdir($uploadDirectory, 0755, true);
-                }
                 foreach ($request->file('photos') as $photo) {
                     $filename = time() . '_' . uniqid() . '.' . $photo->getClientOriginalExtension();
-                    $photo->move($uploadDirectory, $filename);
-                    $currentPhotos[] = 'produit/' . $filename;
+                    $storedPath = $photo->storeAs('produit', $filename, config('filesystems.media_disk'));
+                    if ($storedPath === false) {
+                        throw new \RuntimeException('Impossible d’enregistrer une photo de l’annonce.');
+                    }
+                    $currentPhotos[] = $storedPath;
                 }
             }
 
@@ -859,11 +854,8 @@ class AnnonceController extends Controller
             }
 
             foreach ($removed as $removedPhoto) {
-                if ($removedPhoto !== 'photo/default.png') {
-                    $fullPath = public_path($removedPhoto);
-                    if (file_exists($fullPath) && is_file($fullPath)) {
-                        @unlink($fullPath);
-                    }
+                if ($removedPhoto !== 'photo/default.png' && !str_starts_with((string) $removedPhoto, 'http')) {
+                    Storage::disk(config('filesystems.media_disk'))->delete(ltrim((string) $removedPhoto, '/'));
                 }
             }
 
@@ -890,7 +882,7 @@ class AnnonceController extends Controller
             return redirect()->route('dashboard', ['tab' => 'mes-annonces'])
                 ->with('success', 'L\'annonce « ' . $annonce->titre . ' » a été mise à jour avec succès.');
         } catch (\Throwable $e) {
-            Log::error('Erreur modification annonce ID ' . $id . ' : ' . $e->getMessage(), ['exception' => $e]);
+            Log::error('Erreur modification annonce ID ' . $annonce->id . ' : ' . $e->getMessage(), ['exception' => $e]);
 
             if ($request->expectsJson()) {
                 return response()->json([
@@ -977,9 +969,8 @@ class AnnonceController extends Controller
                     if (str_contains((string) $path, 'default.png')) {
                         continue;
                     }
-                    $fullPath = public_path($path);
-                    if (file_exists($fullPath) && is_file($fullPath)) {
-                        @unlink($fullPath);
+                    if (!str_starts_with((string) $path, 'http')) {
+                        Storage::disk(config('filesystems.media_disk'))->delete(ltrim((string) $path, '/'));
                     }
                 }
             }
@@ -990,8 +981,12 @@ class AnnonceController extends Controller
             Message::where('annonce_id', $annonce->id)->update(['annonce_id' => null]);
             $signalementsLies = Signalement::where('annonce_id', $annonce->id)->get();
             foreach ($signalementsLies as $sig) {
-                if ($sig->preuve && file_exists(public_path($sig->preuve)) && is_file(public_path($sig->preuve))) {
-                    @unlink(public_path($sig->preuve));
+                if ($sig->preuve && !str_starts_with($sig->preuve, 'http')) {
+                    $preuvePath = ltrim($sig->preuve, '/');
+                    if (str_starts_with($preuvePath, 'storage/')) {
+                        $preuvePath = substr($preuvePath, strlen('storage/'));
+                    }
+                    Storage::disk(config('filesystems.media_disk'))->delete($preuvePath);
                 }
             }
             Signalement::where('annonce_id', $annonce->id)->delete();

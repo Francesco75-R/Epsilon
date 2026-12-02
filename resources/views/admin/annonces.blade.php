@@ -72,7 +72,7 @@
                     @foreach($annonces as $ad)
                         @php
                             $photos = is_array($ad->photos) ? $ad->photos : (is_string($ad->photos) ? json_decode($ad->photos, true) ?? [] : []);
-                            $thumb = count($photos) > 0 ? (str_starts_with($photos[0], 'http') ? $photos[0] : asset(ltrim($photos[0], '/'))) : asset('photo/default.png');
+                            $thumb = count($photos) > 0 ? $ad->photoUrl($photos[0]) : asset('photo/default.png');
                             $isHighlighted = (int) request('highlight') === (int) $ad->id;
                         @endphp
                         <tr id="annonce-{{ $ad->id }}" class="transition {{ $isHighlighted ? 'bg-amber-500/15 ring-2 ring-inset ring-amber-400/75 shadow-lg' : 'hover:bg-white/5' }}">

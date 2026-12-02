@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Annonce;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class AuthController extends Controller
 {
@@ -219,19 +220,17 @@ class AuthController extends Controller
 
         // Upload et remplacement de la photo de profil dans public/photo
         if ($request->hasFile('photo')) {
-            $photoDir = public_path('photo');
-            if (!file_exists($photoDir)) {
-                mkdir($photoDir, 0755, true);
-            }
-
             // Supprimer l'ancienne photo physique si existante et non par défaut
-            if ($user->photo && file_exists(public_path($user->photo)) && !str_contains($user->photo, 'default.png')) {
-                @unlink(public_path($user->photo));
+            if ($user->photo && !str_starts_with($user->photo, 'http') && !str_contains($user->photo, 'default.png')) {
+                Storage::disk(config('filesystems.media_disk'))->delete(ltrim($user->photo, '/'));
             }
 
             $filename = time() . '_photo_' . uniqid() . '.' . $request->file('photo')->getClientOriginalExtension();
-            $request->file('photo')->move($photoDir, $filename);
-            $user->photo = 'photo/' . $filename;
+            $storedPath = $request->file('photo')->storeAs('photo', $filename, config('filesystems.media_disk'));
+            if ($storedPath === false) {
+                throw new \RuntimeException('Impossible d’enregistrer la photo de profil.');
+            }
+            $user->photo = $storedPath;
         }
 
         $user->save();

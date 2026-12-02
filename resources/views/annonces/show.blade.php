@@ -2,7 +2,7 @@
 
 @php
     $photos = is_array($annonce->photos) ? $annonce->photos : (is_string($annonce->photos) ? json_decode($annonce->photos, true) ?? [] : []);
-    $photoUrls = array_values(array_map(fn ($p) => str_starts_with($p, 'http') ? $p : asset(ltrim($p, '/')), $photos));
+    $photoUrls = array_values(array_map(fn ($p) => $annonce->photoUrl($p), $photos));
     $coverUrl = !empty($photoUrls) ? $photoUrls[0] : asset('photo/default.png');
     $stockDispo = max(0, (int) ($annonce->stock ?? 1));
     $isOwner = Auth::check() && ((int) Auth::id() === (int) $annonce->user_id);

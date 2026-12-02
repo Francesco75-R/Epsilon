@@ -1,6 +1,18 @@
+FROM node:20 AS assets
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY vite.config.js ./
+COPY resources ./resources
+
+RUN npm run build
+
 FROM php:8.2-apache
 
-# Installation des dépendances système et de Node.js (pour Vite/CSS/JS)
+# Installation des dépendances système
 RUN apt-get update && apt-get install -y \
     git \
     curl \
@@ -10,8 +22,6 @@ RUN apt-get update && apt-get install -y \
     libzip-dev \
     zip \
     unzip \
-    nodejs \
-    npm \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Installation des extensions PHP requises par Laravel et MySQL/TiDB
@@ -37,8 +47,7 @@ COPY . .
 # Installation des dépendances PHP (Composer)
 RUN composer install --no-dev --optimize-autoloader --no-interaction
 
-# Compilation des assets front-end (si un package.json existe)
-RUN if [ -f package.json ]; then npm install && npm run build; fi
+COPY --from=assets /app/public/build ./public/build
 
 # Attribution des permissions à Apache sur storage et cache
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Signalement déposé par un utilisateur (lié à une annonce ou général).
@@ -71,11 +72,12 @@ class Signalement extends Model
         if (str_starts_with($this->preuve, 'http')) {
             return $this->preuve;
         }
-        $rel = ltrim((string) $this->preuve, '/');
-        if (str_starts_with($rel, 'signalements/') && !file_exists(public_path($rel))) {
-            $rel = 'storage/' . $rel;
+        $path = ltrim((string) $this->preuve, '/');
+        if (str_starts_with($path, 'storage/')) {
+            $path = substr($path, strlen('storage/'));
         }
-        return asset($rel);
+
+        return Storage::disk(config('filesystems.media_disk'))->url($path);
     }
 
     /**

@@ -291,8 +291,15 @@
                                 mb_substr((string) ($vUser->prenom ?? 'U'), 0, 1, 'UTF-8')
                                 . mb_substr((string) ($vUser->nom ?? 'S'), 0, 1, 'UTF-8')
                             );
-                            $selfieUrl = ($v->photo && file_exists(public_path($v->photo))) ? asset($v->photo) : asset('photo/default.png');
-                            $carteUrl = ($v->carte && file_exists(public_path($v->carte))) ? asset($v->carte) : asset('photo/default.png');
+                            $mediaDisk = \Illuminate\Support\Facades\Storage::disk(config('filesystems.media_disk'));
+                            $selfieExists = $v->photo && (str_starts_with($v->photo, 'http') || $mediaDisk->exists($v->photo));
+                            $carteExists = $v->carte && (str_starts_with($v->carte, 'http') || $mediaDisk->exists($v->carte));
+                            $selfieUrl = $selfieExists
+                                ? (str_starts_with($v->photo, 'http') ? $v->photo : $mediaDisk->url($v->photo))
+                                : asset('photo/default.png');
+                            $carteUrl = $carteExists
+                                ? (str_starts_with($v->carte, 'http') ? $v->carte : $mediaDisk->url($v->carte))
+                                : asset('photo/default.png');
                         @endphp
                         <div class="p-2.5 rounded-xl admin-glass-subtle transition flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
                             <div class="flex items-center gap-3 min-w-0">

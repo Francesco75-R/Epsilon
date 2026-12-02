@@ -9,6 +9,7 @@ sed -i "s/80/$PORT/g" /etc/apache2/ports.conf /etc/apache2/sites-available/000-d
 php artisan storage:link --force || true
 
 # Optimisation des caches Laravel en production
+php artisan config:clear
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache

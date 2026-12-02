@@ -127,13 +127,21 @@ $unreadMessagesCount = Auth::check()
             @php
             $clientId = Auth::id();
             $client = $client ?? ($clientId ? \App\Models\User::find($clientId) : null);
+            $clientPhotoUrl = null;
+            if ($client?->photo) {
+                $clientPhotoUrl = str_starts_with($client->photo, 'http')
+                    ? $client->photo
+                    : (\Illuminate\Support\Facades\Storage::disk(config('filesystems.media_disk'))->exists($client->photo)
+                        ? \Illuminate\Support\Facades\Storage::disk(config('filesystems.media_disk'))->url($client->photo)
+                        : null);
+            }
             @endphp
 
             @if($client)
             <div class="relative group flex-shrink-0" id="user-menu-wrapper">
                 <button type="button" class="flex items-center gap-1 sm:gap-2 pl-0.5 sm:pl-1 group cursor-pointer focus:outline-none" onclick="document.getElementById('user-dropdown-menu').classList.toggle('hidden')" aria-label="{{ __('Menu Mon Compte') }}">
-                    @if($client->photo && file_exists(public_path($client->photo)))
-                    <img src="{{ asset($client->photo) }}" alt="{{ $client->prenom }}" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover shadow-sm ring-2 ring-secondary group-hover:ring-secondary/70 transition-all">
+                    @if($clientPhotoUrl)
+                    <img src="{{ $clientPhotoUrl }}" alt="{{ $client->prenom }}" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover shadow-sm ring-2 ring-secondary group-hover:ring-secondary/70 transition-all">
                     @else
                     <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-secondary flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow-sm ring-2 ring-slate-100 group-hover:ring-secondary/40 transition-all">
                         {{ strtoupper(substr($client->prenom ?? 'U', 0, 1)) }}
@@ -146,8 +154,8 @@ $unreadMessagesCount = Auth::check()
                 <!-- Dropdown Profil -->
                 <div id="user-dropdown-menu" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-50 transition-all">
                     <div class="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
-                        @if($client->photo && file_exists(public_path($client->photo)))
-                        <img src="{{ asset($client->photo) }}" alt="{{ $client->prenom }}" class="w-10 h-10 rounded-full object-cover ring-2 ring-secondary/30">
+                        @if($clientPhotoUrl)
+                        <img src="{{ $clientPhotoUrl }}" alt="{{ $client->prenom }}" class="w-10 h-10 rounded-full object-cover ring-2 ring-secondary/30">
                         @else
                         <div class="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-white font-bold text-base">
                             {{ strtoupper(substr($client->prenom ?? 'U', 0, 1)) }}

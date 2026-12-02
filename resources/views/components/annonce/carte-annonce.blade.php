@@ -3,7 +3,7 @@
 @php
     $ad = $annonce;
     $photos = is_array($ad->photos) ? $ad->photos : (is_string($ad->photos) ? json_decode($ad->photos, true) ?? [] : []);
-    $photoUrls = array_values(array_map(fn ($photo) => str_starts_with($photo, 'http') ? $photo : asset(ltrim($photo, '/')), $photos));
+    $photoUrls = array_values(array_map(fn ($photo) => $ad->photoUrl($photo), $photos));
     $coverUrl = $photoUrls[0] ?? asset('photo/default.png');
     $nbPhotos = count($photoUrls);
     $stock = max(0, (int) ($ad->stock ?? 1));
