@@ -14,7 +14,7 @@ $unreadMessagesCount = Auth::check()
         <!-- 1. GAUCHE: Logo officiel Epsilon & Navigation desktop -->
         <div class="flex items-center gap-3 lg:gap-6 flex-shrink-0 min-w-0">
             <!-- Logo & Marque -->
-            <a class="flex items-center gap-2 sm:gap-3 group flex-shrink-0" href="{{ route('home') }}" aria-label="{{ __('Epsilon Accueil') }}">
+            <a class="flex items-center gap-2 sm:gap-3 group flex-shrink-0 public-header-logo" href="{{ route('home') }}" aria-label="{{ __('Epsilon Accueil') }}">
                 <svg class="h-8 w-8 flex-shrink-0 object-contain" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <rect width="100" height="100" rx="24" fill="#0A1128" />
                     <path d="M30 35H66C66 35 66 35 66 35C66 37.7614 63.7614 40 61 40H44V49H57C59.7614 49 62 51.2386 62 54C62 56.7614 59.7614 59 57 59H44V68H66C68.7614 68 71 70.2386 71 73C71 75.7614 68.7614 78 66 78H35C31.134 78 28 74.866 28 71V40C28 37.2386 30 35 30 35Z" fill="#FFFFFF" />
@@ -92,7 +92,7 @@ $unreadMessagesCount = Auth::check()
         </form>
 
         <!-- 3. DROITE: Actions utilisateur, Favoris, Panier, Messagerie, Langue & Connexion -->
-        <div class="flex items-center gap-0 md:gap-0.5 lg:gap-2 flex-shrink-0">
+        <div class="flex items-center lg:gap-2 flex-shrink-0 public-header-icons">
             <!-- Bouton recherche sur mobile (déploie la barre mobile) -->
             <button class="md:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-xl hover:bg-slate-100 text-slate-700 transition-colors flex items-center justify-center flex-shrink-0 cursor-pointer" type="button" onclick="toggleMobileSearch()" aria-label="{{ __('Ouvrir la recherche mobile') }}">
                 <span class="material-symbols-outlined text-[20px] sm:text-[21px]">search</span>

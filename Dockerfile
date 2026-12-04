@@ -47,6 +47,9 @@ COPY . .
 # Installation des dépendances PHP (Composer)
 RUN composer install --no-dev --optimize-autoloader --no-interaction
 
+COPY docker/php-uploads.ini /usr/local/etc/php/conf.d/uploads.ini
+RUN php -r 'foreach (["upload_max_filesize"=>"12M","post_max_size"=>"35M","max_file_uploads"=>"20"] as $k=>$v) { if (trim((string) ini_get($k)) !== $v) { fwrite(STDERR, "PHP ini $k = ".ini_get($k)." (attendu $v)\n"); exit(1); } }'
+
 COPY --from=assets /app/public/build ./public/build
 
 # Attribution des permissions à Apache sur storage et cache

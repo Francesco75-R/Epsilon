@@ -190,6 +190,44 @@
         }
     }
 
+    @media (max-width: 1023.98px) {
+        html.sidebar-drawer-open .epsilon-shell-perspective {
+            perspective: none;
+        }
+
+        html.sidebar-drawer-open .epsilon-glass-shell {
+            transform: none !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+
+        .shell-sidebar-panel {
+            position: fixed;
+            top: calc(env(safe-area-inset-top, 0px) + .75rem);
+            left: .75rem;
+            right: auto;
+            bottom: auto;
+            width: min(20rem, calc(100vw - 1.5rem));
+            height: auto;
+            min-height: 0;
+            max-height: calc(100vh - 1.5rem);
+            max-height: calc(100dvh - 1.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .shell-sidebar-panel > div:last-child {
+            margin-top: .75rem;
+        }
+
+        #sidebar-backdrop,
+        #admin-sidebar-backdrop {
+            position: fixed;
+            inset: 0;
+        }
+    }
+
     .shell-header-bar {
         background: var(--card-bg);
         border: 1px solid var(--card-border);

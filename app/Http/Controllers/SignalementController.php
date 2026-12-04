@@ -69,7 +69,7 @@ class SignalementController extends Controller
             'reported_user_id' => 'nullable|integer|exists:users,id',
             'motif' => 'required|string|max:100',
             'description' => 'required|string|min:10|max:2000',
-            'preuve' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'preuve' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:10240',
         ], [
             'annonce_id.integer' => 'L\'identifiant de l\'annonce est invalide.',
             'annonce_id.exists' => 'L\'annonce sélectionnée est introuvable ou a été supprimée.',

@@ -1202,5 +1202,7 @@
     "Supprimer l'annonce": "Eliminar anuncio",
     "Cette annonce ne peut pas être supprimée pendant une commande en cours.": "Este anuncio no puede eliminarse mientras haya un pedido en curso.",
     "Le prix ne peut pas être modifié pendant une commande en cours.": "El precio no puede modificarse mientras haya un pedido en curso.",
-    "Photos actuelles": "Fotos actuales"
+    "Photos actuelles": "Fotos actuales",
+    "La taille totale des photos dépasse 30 Mo.": "El tamaño total de las fotos supera los 30 MB.",
+    "Une des photos n'a pas pu être réduite et dépasse 10 Mo.": "No se pudo reducir una de las fotos por debajo de 10 MB."
 }

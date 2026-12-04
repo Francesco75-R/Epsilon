@@ -369,6 +369,14 @@
         setupImagePreview('input-photo', 'preview-photo', 'placeholder-photo', 'error-photo-js');
         setupImagePreview('input-carte', 'preview-carte', 'placeholder-carte', 'error-carte-js');
     </script>
+    <script src="{{ asset('js/langue.js') }}"></script>
+    <script>
+        window.T = Object.assign(window.T || {}, {
+            'La taille totale des photos dépasse 30 Mo.': @js(__('La taille totale des photos dépasse 30 Mo.')),
+            "Une des photos n'a pas pu être réduite et dépasse 10 Mo.": @js(__("Une des photos n'a pas pu être réduite et dépasse 10 Mo."))
+        });
+    </script>
+    <script src="{{ asset('js/compresser-images.js') }}" defer></script>
 </body>
 
 </html>

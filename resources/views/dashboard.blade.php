@@ -1222,7 +1222,7 @@ $regionSousTexte = $regionSousTexte ?? 'Diffusion partout au Togo';
         }
     }
 
-    function processFiles(files) {
+    async function processFiles(files) {
         const maxAllowed = 5;
         const remaining = maxAllowed - uploadedPhotos.length;
 
@@ -1242,8 +1242,10 @@ $regionSousTexte = $regionSousTexte ?? 'Diffusion partout au Togo';
         }
 
         const toAdd = incoming.slice(0, remaining);
+        const compressedFiles = await window.compressImages(toAdd, uploadedPhotos.map(photo => photo.file));
+        if (!compressedFiles) return;
 
-        toAdd.forEach(file => {
+        compressedFiles.forEach(file => {
             const reader = new FileReader();
             reader.onload = (e) => {
                 uploadedPhotos.push({
@@ -1647,4 +1649,5 @@ $regionSousTexte = $regionSousTexte ?? 'Diffusion partout au Togo';
         }
     });
 </script>
+<script src="{{ asset('js/compresser-images.js') }}" defer></script>
 @endpush

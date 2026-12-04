@@ -116,6 +116,21 @@ body {
     }
 }
 
+@media (max-width: 1023.98px) {
+    .public-header-icons {
+        display: flex;
+        align-items: center;
+        margin-left: auto;
+        gap: clamp(.375rem, 2.8vw, 1.125rem);
+        min-width: 0;
+        flex-wrap: nowrap;
+    }
+
+    .public-header-logo {
+        flex-shrink: 0;
+    }
+}
+
 .header-nav-container .header-sm-icon,
 .header-nav-container .header-lg-icon {
     display: none;

@@ -22,6 +22,8 @@
                     <p class="text-xs text-red-100/90">{{ __('Aidez-nous à maintenir Epsilon Marketplace sûr') }}</p>
                 </div>
             </div>
+
+
             <button type="button" onclick="closeSignalementModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer" title="{{ __('Fermer') }}">
                 <span class="material-symbols-outlined text-[20px]">close</span>
             </button>
@@ -86,3 +88,7 @@
         </form>
     </div>
 </div>
+
+@push('scripts')
+<script src="{{ asset('js/compresser-images.js') }}" defer></script>
+@endpush

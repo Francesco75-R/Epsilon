@@ -513,7 +513,10 @@
         function toggleAdminSidebar() {
             var sidebar = document.getElementById('admin-sidebar');
             var backdrop = document.getElementById('admin-sidebar-backdrop');
-            if (sidebar) sidebar.classList.toggle('-translate-x-[115%]');
+            if (sidebar) {
+                var isClosed = sidebar.classList.toggle('-translate-x-[115%]');
+                document.documentElement.classList.toggle('sidebar-drawer-open', !isClosed);
+            }
             if (backdrop) backdrop.classList.toggle('hidden');
         }
 
@@ -545,6 +548,10 @@
             } else if (e.key === 'Escape') {
                 closeAssignVendeurModal();
                 closeKycModal();
+                var sidebar = document.getElementById('admin-sidebar');
+                if (sidebar && window.innerWidth < 1024 && !sidebar.classList.contains('-translate-x-[115%]')) {
+                    toggleAdminSidebar();
+                }
             }
         });
 

@@ -21,7 +21,7 @@
     <div id="admin-sidebar-backdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 hidden lg:hidden" onclick="toggleAdminSidebar()"></div>
 
     <aside id="admin-sidebar"
-           class="shell-sidebar-panel fixed lg:sticky top-3 lg:top-5 bottom-3 lg:bottom-auto lg:h-[calc(100vh-3.5rem)] left-3 lg:left-auto z-50 w-[264px] flex-shrink-0 flex flex-col justify-between rounded-[22px] p-4 sm:p-5 transition-transform duration-300 -translate-x-[115%] lg:translate-x-0 overflow-y-auto no-scrollbar">
+           class="shell-sidebar-panel fixed lg:sticky lg:top-5 lg:bottom-auto lg:h-[calc(100vh-3.5rem)] lg:left-auto z-50 lg:w-[264px] flex-shrink-0 flex flex-col justify-start lg:justify-between rounded-[22px] p-4 sm:p-5 transition-transform duration-300 -translate-x-[115%] lg:translate-x-0 overflow-y-auto no-scrollbar">
         <div class="space-y-5">
             <!-- Marque Epsilon Admin -->
             <div class="flex items-center justify-between gap-2 pb-3 border-b admin-border-divider">
@@ -195,7 +195,7 @@
     <div class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 hidden lg:hidden" id="sidebar-backdrop" onclick="toggleSidebar()"></div>
 
     <aside id="member-sidebar"
-           class="shell-sidebar-panel fixed lg:sticky top-3 lg:top-5 bottom-3 lg:bottom-auto lg:min-h-[calc(100vh-3.5rem)] lg:max-h-[calc(100vh-2.5rem)] left-3 lg:left-auto z-50 w-[264px] flex-shrink-0 flex flex-col justify-between rounded-[22px] p-4 transition-transform duration-300 -translate-x-[115%] lg:translate-x-0 overflow-y-auto no-scrollbar">
+           class="shell-sidebar-panel fixed lg:sticky lg:top-5 lg:bottom-auto lg:min-h-[calc(100vh-3.5rem)] lg:max-h-[calc(100vh-2.5rem)] lg:left-auto z-50 lg:w-[264px] flex-shrink-0 flex flex-col justify-start lg:justify-between rounded-[22px] p-4 transition-transform duration-300 -translate-x-[115%] lg:translate-x-0 overflow-y-auto no-scrollbar">
         <div class="flex flex-col space-y-3">
             <div class="pb-3 border-b client-border-divider flex items-center justify-between">
                 <a href="{{ route('home') }}" class="flex items-center gap-2.5 group">

@@ -717,7 +717,7 @@ class AnnonceController extends Controller
             'etat' => 'required|string',
             'lieu' => 'required|string|max:100',
             'photos' => 'required|array|min:1|max:5',
-            'photos.*' => 'image|mimes:jpeg,jpg,png,webp|max:5120',
+            'photos.*' => 'image|mimes:jpeg,jpg,png,webp|max:10240',
             'prix' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:1',
             'description' => 'required|string|min:10',
@@ -798,7 +798,7 @@ class AnnonceController extends Controller
             'stock' => 'required|integer|min:1',
             'description' => 'required|string|min:10',
             'photos' => 'nullable|array|max:5',
-            'photos.*' => 'image|mimes:jpeg,jpg,png,webp|max:5120',
+            'photos.*' => 'image|mimes:jpeg,jpg,png,webp|max:10240',
             'supprimer_photos' => 'nullable|array',
             'photo_principale' => 'nullable|string',
         ], [

@@ -9,6 +9,8 @@
         'Fermer' => __('Fermer'),
         'Photo précédente' => __('Photo précédente'),
         'Photo suivante' => __('Photo suivante'),
+        'La taille totale des photos dépasse 30 Mo.' => __('La taille totale des photos dépasse 30 Mo.'),
+        "Une des photos n'a pas pu être réduite et dépasse 10 Mo." => __("Une des photos n'a pas pu être réduite et dépasse 10 Mo."),
     ];
 @endphp
 <!DOCTYPE html>
@@ -525,9 +527,19 @@
         function toggleSidebar() {
             const sidebar = document.getElementById('member-sidebar');
             const backdrop = document.getElementById('sidebar-backdrop');
-            if (sidebar) sidebar.classList.toggle('-translate-x-[115%]');
+            if (sidebar) {
+                const isClosed = sidebar.classList.toggle('-translate-x-[115%]');
+                document.documentElement.classList.toggle('sidebar-drawer-open', !isClosed);
+            }
             if (backdrop) backdrop.classList.toggle('hidden');
         }
+
+        document.addEventListener('keydown', function (event) {
+            const sidebar = document.getElementById('member-sidebar');
+            if (event.key === 'Escape' && window.innerWidth < 1024 && sidebar && !sidebar.classList.contains('-translate-x-[115%]')) {
+                toggleSidebar();
+            }
+        });
 
         function applyClientThemeButtons(mode) {
             const lightBtn = document.getElementById('btn-client-theme-light');

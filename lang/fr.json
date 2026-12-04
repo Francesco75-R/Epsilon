@@ -1202,5 +1202,7 @@
     "Supprimer l'annonce": "Supprimer l'annonce",
     "Cette annonce ne peut pas être supprimée pendant une commande en cours.": "Cette annonce ne peut pas être supprimée pendant une commande en cours.",
     "Le prix ne peut pas être modifié pendant une commande en cours.": "Le prix ne peut pas être modifié pendant une commande en cours.",
-    "Photos actuelles": "Photos actuelles"
+    "Photos actuelles": "Photos actuelles",
+    "La taille totale des photos dépasse 30 Mo.": "La taille totale des photos dépasse 30 Mo.",
+    "Une des photos n'a pas pu être réduite et dépasse 10 Mo.": "Une des photos n'a pas pu être réduite et dépasse 10 Mo."
 }

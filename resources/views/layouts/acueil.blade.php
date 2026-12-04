@@ -11,6 +11,8 @@
             'Fermer' => __('Fermer'),
             'Photo précédente' => __('Photo précédente'),
             'Photo suivante' => __('Photo suivante'),
+            'La taille totale des photos dépasse 30 Mo.' => __('La taille totale des photos dépasse 30 Mo.'),
+            "Une des photos n'a pas pu être réduite et dépasse 10 Mo." => __("Une des photos n'a pas pu être réduite et dépasse 10 Mo."),
         ];
     @endphp
     <meta charset="utf-8">

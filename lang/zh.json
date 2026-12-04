@@ -1202,5 +1202,7 @@
     "Supprimer l'annonce": "删除商品",
     "Cette annonce ne peut pas être supprimée pendant une commande en cours.": "订单进行中时无法删除此商品。",
     "Le prix ne peut pas être modifié pendant une commande en cours.": "订单进行中时无法修改价格。",
-    "Photos actuelles": "当前照片"
+    "Photos actuelles": "当前照片",
+    "La taille totale des photos dépasse 30 Mo.": "照片总大小超过 30 MB。",
+    "Une des photos n'a pas pu être réduite et dépasse 10 Mo.": "其中一张照片无法压缩到 10 MB 以下。"
 }

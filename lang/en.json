@@ -1202,5 +1202,7 @@
     "Supprimer l'annonce": "Delete listing",
     "Cette annonce ne peut pas être supprimée pendant une commande en cours.": "This listing cannot be deleted while an order is in progress.",
     "Le prix ne peut pas être modifié pendant une commande en cours.": "The price cannot be changed while an order is in progress.",
-    "Photos actuelles": "Current photos"
+    "Photos actuelles": "Current photos",
+    "La taille totale des photos dépasse 30 Mo.": "The combined photo size exceeds 30 MB.",
+    "Une des photos n'a pas pu être réduite et dépasse 10 Mo.": "One of the photos could not be reduced below 10 MB."
 }

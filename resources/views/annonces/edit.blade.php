@@ -93,3 +93,7 @@
     </form>
 </div>
 @endsection
+
+@push('scripts')
+<script src="{{ asset('js/compresser-images.js') }}" defer></script>
+@endpush

@@ -209,7 +209,7 @@ class AuthController extends Controller
             'telephone' => 'required|string|max:35',
             'adresse' => 'required|string|max:255',
             'genre' => 'required|string|in:Masculin,Féminin,Homme,Femme',
-            'photo' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:5120',
+            'photo' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:10240',
         ], $messages);
 
         $user->nom = trim($request->nom);
