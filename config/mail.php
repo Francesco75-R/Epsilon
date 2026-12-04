@@ -37,6 +37,8 @@ return [
 
     'mailers' => [
 
+        'appsscript' => ['transport' => 'appsscript'],
+
         'smtp' => [
             'transport' => 'smtp',
             'scheme' => env('MAIL_SCHEME'),

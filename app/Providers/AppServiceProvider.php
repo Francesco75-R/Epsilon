@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Mail\AppsScriptTransport;
 use App\Models\Annonce;
 use App\Policies\AnnoncePolicy;
 use App\Models\Favori;
@@ -25,6 +26,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
@@ -46,6 +48,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Mail::extend('appsscript', function (array $config) {
+            return new AppsScriptTransport(
+                (string) config('services.apps_script.url'),
+                (string) config('services.apps_script.secret'),
+                max(25, (int) config('services.apps_script.timeout', 10)),
+                (string) config('mail.from.name', 'Epsilon'),
+            );
+        });
+
         if ($this->app->environment('production') || str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');
         }
