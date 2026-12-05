@@ -1778,7 +1778,6 @@
     "États-Unis": "Estados Unidos",
     "Canada": "Canadá",
     "Pays du numéro de téléphone": "País del número de teléfono",
-    "Choisissez le pays, puis entrez votre numéro sans indicatif.": "Elige el país y introduce tu número sin el prefijo.",
     "Entrez un numéro de téléphone, pas une adresse e-mail.": "Introduce un número de teléfono, no una dirección de correo electrónico.",
     "Le numéro ne doit contenir que des chiffres.": "El número solo puede contener dígitos.",
     "Numéro de téléphone invalide pour le pays choisi.": "Número de teléfono no válido para el país seleccionado.",
@@ -1786,5 +1785,14 @@
     "Choisissez le pays dans la liste, puis entrez le numéro sans indicatif.": "Elige el país de la lista y introduce el número sin el prefijo.",
     "Entrez les 6 chiffres ou scannez le QR Code pour activer la validation.": "Introduce los 6 dígitos o escanea el código QR para activar la validación.",
     "Saisissez les 6 chiffres du code, ou scannez le QR Code du client.": "Introduce los 6 dígitos del código o escanea el código QR del cliente.",
-    "Le code doit contenir exactement 6 chiffres.": "El código debe contener exactamente 6 dígitos."
+    "Le code doit contenir exactement 6 chiffres.": "El código debe contener exactamente 6 dígitos.",
+    "Identifiants incorrects. Veuillez v?rifier votre adresse email / t?l?phone ou mot de passe.": "Credenciales incorrectas. Verifique su direcci?n de correo electr?nico / tel?fono o contrase?a.",
+    "Succ?s": "?xito",
+    "Ce vendeur n'a aucune annonce pour le moment.": "Este vendedor no tiene anuncios por el momento.",
+    "Voitures, motos, pièces...": "Coches, motocicletas, piezas...",
+    "Maisons, terrains, appartements...": "Casas, terrenos, apartamentos...",
+    "TV, téléphone, électroménager...": "TV, teléfonos, electrodomésticos...",
+    "Vêtements, chaussures, accessoires...": "Ropa, zapatos, accesorios...",
+    "Meubles, décoration, literie...": "Muebles, decoración, ropa de cama...",
+    "Dépannage, cours, prestations...": "Reparaciones, cursos, servicios..."
 }

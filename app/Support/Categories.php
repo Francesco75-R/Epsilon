@@ -7,7 +7,7 @@ use Illuminate\Support\Str;
 
 class Categories
 {
-    private static ?array $comptes = null;
+    private static array $comptes = [];
 
     public static function liste(): array
     {
@@ -69,12 +69,17 @@ class Categories
         return $requete->whereIn('categorie', $slug ? self::valeursBrutes($slug) : [$valeur]);
     }
 
-    public static function comptes(): array
+    public static function comptes(?int $vendeurId = null): array
     {
-        if (self::$comptes !== null) {
-            return self::$comptes;
+        $cle = $vendeurId ?? 0;
+        if (isset(self::$comptes[$cle])) {
+            return self::$comptes[$cle];
         }
-        $brut = Annonce::query()
+        $requete = Annonce::query();
+        if ($vendeurId !== null) {
+            $requete->where('user_id', $vendeurId);
+        }
+        $brut = $requete
             ->selectRaw('categorie as valeur, COUNT(*) as n')
             ->groupBy('categorie')
             ->pluck('n', 'valeur');
@@ -87,6 +92,6 @@ class Categories
             $c[$slug ?? '_autres'] += (int) $n;
             $c['_total'] += (int) $n;
         }
-        return self::$comptes = $c;
+        return self::$comptes[$cle] = $c;
     }
 }

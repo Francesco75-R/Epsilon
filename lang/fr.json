@@ -1781,10 +1781,18 @@
     "Guinée": "Guinée",
     "États-Unis": "États-Unis",
     "Pays du numéro de téléphone": "Pays du numéro de téléphone",
-    "Choisissez le pays, puis entrez votre numéro sans indicatif.": "Choisissez le pays, puis entrez votre numéro sans indicatif.",
     "Entrez un numéro de téléphone, pas une adresse e-mail.": "Entrez un numéro de téléphone, pas une adresse e-mail.",
     "Le numéro ne doit contenir que des chiffres.": "Le numéro ne doit contenir que des chiffres.",
     "Numéro de téléphone invalide pour le pays choisi.": "Numéro de téléphone invalide pour le pays choisi.",
     "Numéro trop court.": "Numéro trop court.",
-    "Choisissez le pays dans la liste, puis entrez le numéro sans indicatif.": "Choisissez le pays dans la liste, puis entrez le numéro sans indicatif."
+    "Choisissez le pays dans la liste, puis entrez le numéro sans indicatif.": "Choisissez le pays dans la liste, puis entrez le numéro sans indicatif.",
+    "Identifiants incorrects. Veuillez v?rifier votre adresse email / t?l?phone ou mot de passe.": "Identifiants incorrects. Veuillez v?rifier votre adresse email / t?l?phone ou mot de passe.",
+    "Succ?s": "Succ?s",
+    "Ce vendeur n'a aucune annonce pour le moment.": "Ce vendeur n'a aucune annonce pour le moment.",
+    "Voitures, motos, pièces...": "Voitures, motos, pièces...",
+    "Maisons, terrains, appartements...": "Maisons, terrains, appartements...",
+    "TV, téléphone, électroménager...": "TV, téléphone, électroménager...",
+    "Vêtements, chaussures, accessoires...": "Vêtements, chaussures, accessoires...",
+    "Meubles, décoration, literie...": "Meubles, décoration, literie...",
+    "Dépannage, cours, prestations...": "Dépannage, cours, prestations..."
 }

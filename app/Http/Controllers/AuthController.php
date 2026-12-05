@@ -159,7 +159,7 @@ class AuthController extends Controller
 
         return redirect()->route('login', $request->only('annonce_id', 'cart_login_prompt', 'quantite'))
             ->withInput($request->only('login', 'remember'))
-            ->with('error', 'Identifiants incorrects. Veuillez vérifier votre adresse email / téléphone ou mot de passe.')
+            ->with('error', __('Identifiants incorrects. Veuillez vérifier votre adresse email / téléphone ou mot de passe.'))
             ->with('active_tab', 'login');
     }
 

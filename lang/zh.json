@@ -1778,7 +1778,6 @@
     "Canada": "加拿大",
     "Chine": "中国",
     "Pays du numéro de téléphone": "电话号码国家",
-    "Choisissez le pays, puis entrez votre numéro sans indicatif.": "请选择国家，然后输入不含区号的号码。",
     "Entrez un numéro de téléphone, pas une adresse e-mail.": "请输入电话号码，不要输入电子邮件地址。",
     "Le numéro ne doit contenir que des chiffres.": "号码只能包含数字。",
     "Numéro de téléphone invalide pour le pays choisi.": "所选国家的电话号码无效。",
@@ -1786,5 +1785,14 @@
     "Choisissez le pays dans la liste, puis entrez le numéro sans indicatif.": "请从列表中选择国家，然后输入不含区号的号码。",
     "Entrez les 6 chiffres ou scannez le QR Code pour activer la validation.": "输入 6 位数字或扫描二维码以启用确认。",
     "Saisissez les 6 chiffres du code, ou scannez le QR Code du client.": "请输入 6 位代码，或扫描客户二维码。",
-    "Le code doit contenir exactement 6 chiffres.": "代码必须恰好包含 6 位数字。"
+    "Le code doit contenir exactement 6 chiffres.": "代码必须恰好包含 6 位数字。",
+    "Identifiants incorrects. Veuillez v?rifier votre adresse email / t?l?phone ou mot de passe.": "???????????????????/????????",
+    "Succ?s": "??",
+    "Ce vendeur n'a aucune annonce pour le moment.": "??????????",
+    "Voitures, motos, pièces...": "汽车、摩托车、配件...",
+    "Maisons, terrains, appartements...": "房屋、土地、公寓...",
+    "TV, téléphone, électroménager...": "电视、手机、家用电器...",
+    "Vêtements, chaussures, accessoires...": "服装、鞋子、配件...",
+    "Meubles, décoration, literie...": "家具、装饰、床上用品...",
+    "Dépannage, cours, prestations...": "维修、课程、服务..."
 }

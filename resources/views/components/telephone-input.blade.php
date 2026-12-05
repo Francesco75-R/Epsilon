@@ -26,7 +26,6 @@
                class="{{ $classeChamp }}" data-tel-numero inputmode="tel" autocomplete="tel-national" maxlength="20"
                placeholder="{{ \App\Support\Telephone::exemple($pays) }}" aria-describedby="{{ $idNumero }}-aide" @if($requis) required @endif>
     </div>
-    <p id="{{ $idNumero }}-aide" data-tel-erreur class="text-xs text-slate-500 mt-1.5">{{ __('Choisissez le pays, puis entrez votre numéro sans indicatif.') }}</p>
     @error($nomNumero)
         <p class="text-xs text-red-600 mt-1" role="alert">{{ $message }}</p>
     @enderror

@@ -250,7 +250,28 @@ class AnnonceController extends Controller
 
         if ($isVendorShop) {
             $client = User::findOrFail($id);
+            abort_unless($client->profil === 'vendeur', 404);
             $vendorId = (int) $client->id;
+            $base = Annonce::with('user')->where('user_id', $vendorId);
+
+            Categories::filtrer($base, $request->input('categorie'));
+
+            $q = trim((string) $request->input('q', ''));
+            if ($q !== '') {
+                $base->where(function ($sous) use ($q) {
+                    $sous->where('titre', 'like', '%' . $q . '%')
+                        ->orWhere('description', 'like', '%' . $q . '%');
+                });
+            }
+
+            $annonces = $base->latest()->paginate(12)->withQueryString();
+            $comptes = Categories::comptes($vendorId);
+
+            return view('boutique', [
+                'vendeur' => $client,
+                'annonces' => $annonces,
+                'comptes' => $comptes,
+            ]);
         } elseif (Auth::check()) {
             $client = Auth::user();
             $vendorId = null;

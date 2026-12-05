@@ -68,6 +68,7 @@
 
 /* Mode vendeur */
 .ac-actions{margin-top:auto;position:relative;z-index:2;display:flex;justify-content:flex-end;gap:.5rem}
+.ac[data-mode="vendeur"]{cursor:default}
 .ac-icon{width:2.75rem;height:2.75rem;display:inline-flex;align-items:center;justify-content:center;
     border-radius:12px;border:1px solid var(--ac-line);background:transparent;color:var(--ac-green);cursor:pointer}
 .ac-icon--danger{color:#dc2626}
@@ -78,10 +79,12 @@
 </style>
 @endonce
 
-<article class="ac" data-annonce-id="{{ $ad->id }}" data-image="{{ $coverUrl }}">
-    <button type="button" class="ac-preview-trigger" data-apercu-trigger
-            aria-label="{{ __('Ouvrir l\'aperçu de :annonce', ['annonce' => $ad->titre]) }}"
-            aria-haspopup="dialog" aria-controls="epsilon-apercu-{{ $ad->id }}"></button>
+<article class="ac" data-mode="{{ $mode }}" data-annonce-id="{{ $ad->id }}" data-image="{{ $coverUrl }}">
+    @if($mode !== 'vendeur')
+        <button type="button" class="ac-preview-trigger" data-apercu-trigger
+                aria-label="{{ __('Ouvrir l\'aperçu de :annonce', ['annonce' => $ad->titre]) }}"
+                aria-haspopup="dialog" aria-controls="epsilon-apercu-{{ $ad->id }}"></button>
+    @endif
     <div class="ac-photo">
         <div class="ac-photo-link">
             <img src="{{ $coverUrl }}" alt="{{ $ad->titre }}" loading="lazy">
@@ -92,6 +95,7 @@
             <span class="ac-badge ac-badge--etat">{{ __($ad->etat) }}</span>
         </div>
 
+        @if($mode !== 'vendeur')
         <button type="button" class="ac-fav fav-btn {{ $isFav ? 'active text-red-500' : 'text-slate-500' }}"
                 data-ad-id="{{ $ad->id }}"
                 aria-label="{{ $isFav ? __('Retirer des favoris') : __('Ajouter aux favoris') }}"
@@ -99,6 +103,7 @@
                 onclick="event.stopPropagation(); toggleFav(this)">
             <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
         </button>
+        @endif
 
         @if($nbPhotos >= 2)
             <button type="button" class="ac-photos" data-galerie-badge
@@ -165,6 +170,8 @@
 @once
 <script>
 document.addEventListener('click', function (e) {
+    var carte = e.target.closest('[data-mode="vendeur"]');
+    if (carte && !e.target.closest('[data-galerie-badge]')) { return; }
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (!(e.target instanceof Element)) return;
     const trigger = e.target.closest('[data-apercu-trigger]');

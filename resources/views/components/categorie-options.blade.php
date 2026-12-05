@@ -9,5 +9,7 @@
     <option value="" disabled @selected(! $choisi)>{{ __($placeholder) }}</option>
 @endif
 @foreach(\App\Support\Categories::liste() as $slug => $c)
-    <option value="{{ $slug }}" @selected($choisi === $slug)>{{ __($c['label']) }} ({{ $comptes[$slug] }})</option>
+    <option value="{{ $slug }}" @selected($choisi === $slug)>
+        {{ __($c['label']) }} ({{ $toutes ? $comptes[$slug] : __($c['exemples']) }})
+    </option>
 @endforeach

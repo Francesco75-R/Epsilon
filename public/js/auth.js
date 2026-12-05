@@ -223,6 +223,7 @@ function verifpassword(event) {
 
 // Système de notification Toast moderne avec animations et barre de progression
 function showToast(type, title, message) {
+    title = window.t ? window.t(title) : title;
     const container = document.getElementById('toast-container');
     if (!container) return;
 
@@ -240,7 +241,7 @@ function showToast(type, title, message) {
             <div class="toast-title">${title}</div>
             <div class="toast-desc">${message}</div>
         </div>
-        <button type="button" class="toast-close" aria-label="Fermer la notification">✕</button>
+        <button type="button" class="toast-close" aria-label="${window.t ? window.t('Fermer') : 'Fermer'}">✕</button>
         <div class="toast-progress"><div class="toast-progress-bar"></div></div>
     `;
 
@@ -300,15 +301,15 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 
     if (successElement && successElement.dataset.message) {
-        showToast('success', 'Succès !', successElement.dataset.message);
+        showToast('success', window.t('Succès'), successElement.dataset.message);
     }
 
     if (errorElement && errorElement.dataset.message) {
-        showToast('error', 'Attention', errorElement.dataset.message);
+        showToast('error', window.t('Attention'), errorElement.dataset.message);
     }
 
     if (infoElement && infoElement.dataset.message) {
-        showToast('info', 'Information', infoElement.dataset.message);
+        showToast('info', window.t('Information'), infoElement.dataset.message);
     }
 
     if (validationErrorsElement && validationErrorsElement.dataset.errors) {
@@ -318,7 +319,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 // Affiche chaque erreur avec un léger décalage visuel
                 errors.forEach((err, idx) => {
                     setTimeout(() => {
-                        showToast('error', 'Erreur de validation', err);
+                        showToast('error', window.t('Erreur'), err);
                     }, idx * 250);
                 });
             }

@@ -1781,10 +1781,18 @@
     "Guinée": "Guinea",
     "États-Unis": "United States",
     "Pays du numéro de téléphone": "Phone number country",
-    "Choisissez le pays, puis entrez votre numéro sans indicatif.": "Choose the country, then enter your number without the dial code.",
     "Entrez un numéro de téléphone, pas une adresse e-mail.": "Enter a phone number, not an email address.",
     "Le numéro ne doit contenir que des chiffres.": "The number must contain only digits.",
     "Numéro de téléphone invalide pour le pays choisi.": "Invalid phone number for the selected country.",
     "Numéro trop court.": "Number is too short.",
-    "Choisissez le pays dans la liste, puis entrez le numéro sans indicatif.": "Choose the country from the list, then enter the number without the dial code."
+    "Choisissez le pays dans la liste, puis entrez le numéro sans indicatif.": "Choose the country from the list, then enter the number without the dial code.",
+    "Identifiants incorrects. Veuillez v?rifier votre adresse email / t?l?phone ou mot de passe.": "Incorrect credentials. Please check your email address / phone number or password.",
+    "Succ?s": "Success",
+    "Ce vendeur n'a aucune annonce pour le moment.": "This seller has no listings at the moment.",
+    "Voitures, motos, pièces...": "Cars, motorcycles, parts...",
+    "Maisons, terrains, appartements...": "Houses, land, apartments...",
+    "TV, téléphone, électroménager...": "TV, phones, appliances...",
+    "Vêtements, chaussures, accessoires...": "Clothing, shoes, accessories...",
+    "Meubles, décoration, literie...": "Furniture, decor, bedding...",
+    "Dépannage, cours, prestations...": "Repairs, classes, services..."
 }

@@ -1780,11 +1780,19 @@
     "Royaume-Uni": "Vereinigtes Königreich",
     "États-Unis": "Vereinigte Staaten",
     "Pays du numéro de téléphone": "Land der Telefonnummer",
-    "Choisissez le pays, puis entrez votre numéro sans indicatif.": "Wählen Sie das Land aus und geben Sie Ihre Nummer ohne Landesvorwahl ein.",
     "Entrez un numéro de téléphone, pas une adresse e-mail.": "Geben Sie eine Telefonnummer ein, keine E-Mail-Adresse.",
     "Le numéro ne doit contenir que des chiffres.": "Die Nummer darf nur Ziffern enthalten.",
     "Numéro de téléphone invalide pour le pays choisi.": "Ungültige Telefonnummer für das gewählte Land.",
     "Numéro trop court.": "Die Nummer ist zu kurz.",
     "Choisissez le pays dans la liste, puis entrez le numéro sans indicatif.": "Wählen Sie das Land aus der Liste und geben Sie die Nummer ohne Landesvorwahl ein.",
-    "Entrez les 6 chiffres ou scannez le QR Code pour activer la validation.": "Geben Sie die 6 Ziffern ein oder scannen Sie den QR-Code, um die Bestätigung zu aktivieren."
+    "Entrez les 6 chiffres ou scannez le QR Code pour activer la validation.": "Geben Sie die 6 Ziffern ein oder scannen Sie den QR-Code, um die Bestätigung zu aktivieren.",
+    "Identifiants incorrects. Veuillez v?rifier votre adresse email / t?l?phone ou mot de passe.": "Falsche Zugangsdaten. Bitte pr?fen Sie Ihre E-Mail-Adresse/Telefonnummer oder Ihr Passwort.",
+    "Succ?s": "Erfolg",
+    "Ce vendeur n'a aucune annonce pour le moment.": "Dieser Verk?ufer hat derzeit keine Anzeigen.",
+    "Voitures, motos, pièces...": "Autos, Motorräder, Ersatzteile...",
+    "Maisons, terrains, appartements...": "Häuser, Grundstücke, Wohnungen...",
+    "TV, téléphone, électroménager...": "TV, Telefone, Haushaltsgeräte...",
+    "Vêtements, chaussures, accessoires...": "Kleidung, Schuhe, Accessoires...",
+    "Meubles, décoration, literie...": "Möbel, Dekoration, Bettwaren...",
+    "Dépannage, cours, prestations...": "Reparaturen, Kurse, Dienstleistungen..."
 }

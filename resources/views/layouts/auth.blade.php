@@ -12,6 +12,24 @@
     
     <!-- CSS Epsilon -->
     <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
+    <script>
+        window.T = Object.assign(window.T || {}, {
+            'Attention': @js(__('Attention')),
+            'Succès': @js(__('Succès')),
+            'Erreur': @js(__('Erreur')),
+            'Information': @js(__('Information')),
+            'Fermer': @js(__('Fermer'))
+        });
+        window.t = window.t || function (cle, params) {
+            var texte = (window.T && window.T[cle]) || cle;
+            if (params) {
+                Object.keys(params).forEach(function (k) {
+                    texte = texte.split(':' + k).join(params[k]);
+                });
+            }
+            return texte;
+        };
+    </script>
 </head>
 <body>
 
