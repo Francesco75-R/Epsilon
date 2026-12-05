@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Exception;
+use App\Support\Telephone;
+use App\Rules\TelephoneValide;
+use Illuminate\Validation\Rule;
 
 class insert_users extends Controller
 {
@@ -28,9 +31,11 @@ class insert_users extends Controller
             'email.unique' => 'Cet email existe déjà dans notre système. Veuillez vous connecter ou utiliser un autre email.',
             'email.max' => 'L\'email ne peut pas dépasser 90 caractères.',
 
-            'phone.required' => 'Le numéro de téléphone est obligatoire.',
-            'phone.string' => 'Le numéro de téléphone n\'est pas valide.',
-            'phone.max' => 'Le numéro de téléphone ne peut pas dépasser 35 caractères.',
+            'telephone_pays.required' => 'Le pays du numéro de téléphone est obligatoire.',
+            'telephone_pays.in' => 'Veuillez choisir un pays valide.',
+            'telephone_numero.required' => 'Le numéro de téléphone est obligatoire.',
+            'telephone_numero.string' => 'Le numéro de téléphone n\'est pas valide.',
+            'telephone_numero.max' => 'Le numéro de téléphone ne peut pas dépasser 20 caractères.',
 
             'password.required' => 'Le mot de passe est obligatoire.',
             'password.string' => 'Le mot de passe doit être valide.',
@@ -42,9 +47,17 @@ class insert_users extends Controller
             'nom' => 'required|string|max:60',
             'prenom' => 'required|string|max:60',
             'email' => 'required|email|max:90|unique:users,email',
-            'phone' => 'required|string|max:35',
+            'telephone_pays' => ['required', Rule::in(array_keys(Telephone::PAYS))],
+            'telephone_numero' => ['required', 'string', 'max:20', new TelephoneValide($request->input('telephone_pays'))],
             'password' => 'required|string|min:8|confirmed',
         ], $messages);
+
+        $telephone = Telephone::e164($request->input('telephone_pays'), $request->input('telephone_numero'));
+        if ($telephone === null) {
+            return back()->withInput()->withErrors([
+                'telephone_numero' => __('Numéro de téléphone invalide pour le pays choisi.'),
+            ]);
+        }
 
         try {
             // Génération d'un code OTP à 6 chiffres pour la vérification obligatoire du compte
@@ -53,7 +66,7 @@ class insert_users extends Controller
             $nom = trim($request->nom);
             $prenom = trim($request->prenom);
             $email = strtolower(trim($request->email));
-            $phone = trim($request->phone);
+            $phone = $telephone;
             $hashedPassword = Hash::make($request->password);
 
             // Mémorisation en session : Le compte N'EST PAS ENREGISTRÉ en base de données tant que le code n'est pas validé

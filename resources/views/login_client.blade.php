@@ -137,7 +137,7 @@
             <div id="flash-info-message" data-message="{{ session('info') }}" style="display:none;"></div>
             @endif
             @if(isset($errors) && $errors->any())
-            <div id="flash-validation-errors" data-errors="{{ e(json_encode($errors->all())) }}" data-tab="{{ session('active_tab', ($errors->has('nom') || $errors->has('prenom') || $errors->has('phone') || $errors->has('carte') || $errors->has('profil') || $errors->has('password_confirmation') || old('nom') || old('prenom') ? 'signup' : 'login')) }}" style="display:none;"></div>
+            <div id="flash-validation-errors" data-errors="{{ e(json_encode($errors->all())) }}" data-tab="{{ session('active_tab', ($errors->has('nom') || $errors->has('prenom') || $errors->has('telephone_numero') || $errors->has('telephone_pays') || $errors->has('phone') || $errors->has('carte') || $errors->has('profil') || $errors->has('password_confirmation') || old('nom') || old('prenom') ? 'signup' : 'login')) }}" style="display:none;"></div>
             @endif
             @if(session('active_tab'))
             <div id="flash-active-tab" data-tab="{{ session('active_tab') }}" style="display:none;"></div>
@@ -253,10 +253,7 @@
 
                             <div class="form-group">
                                 <label class="form-label" for="signup-phone">{{ __('Numéro de Téléphone') }}</label>
-                                <div class="input-wrapper">
-                                    <span class="input-icon">📞</span>
-                                    <input class="form-input with-icon" id="signup-phone" name="phone" type="tel" placeholder="+228 90 00 00 00" value="{{ old('phone') }}" required>
-                                </div>
+                                <x-telephone-input classeChamp="form-input" nomPays="telephone_pays" nomNumero="telephone_numero" idNumero="signup-phone" />
                             </div>
 
                             <div class="form-row">
@@ -303,6 +300,13 @@
         </div>
     </div>
 </div>
+<style>
+.tel { display: flex; gap: .5rem; align-items: stretch; }
+.tel select { flex: 0 0 9.5rem; min-width: 0; text-overflow: ellipsis; }
+.tel input { flex: 1 1 auto; min-width: 0; }
+@media (max-width: 420px) { .tel select { flex-basis: 8.5rem; } }
+</style>
+<script src="{{ asset('js/telephone.js') }}" defer></script>
 <script>
     window.epsilonAuthI18n = {
         signupHeading: @js(__('Créer un compte Epsilon')),

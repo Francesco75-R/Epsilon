@@ -66,6 +66,13 @@ class StripeService
 
         $session = Session::create([
             'mode' => 'payment',
+            'locale' => match (app()->getLocale()) {
+                'de' => 'de',
+                'es' => 'es',
+                'zh' => 'zh',
+                'en' => 'en',
+                default => 'fr',
+            },
             'allowed_payment_method_types' => ['card'],
             'line_items' => $lineItems,
             'customer_email' => $user->email,

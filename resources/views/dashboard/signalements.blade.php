@@ -86,7 +86,7 @@
                         <option value="">{{ __('-- Signalement général (sans annonce précise) --') }}</option>
                         @foreach($annoncesDisponibles ?? [] as $adOption)
                             <option value="{{ $adOption->id }}" {{ $selectedAdId === (string) $adOption->id ? 'selected' : '' }}>
-                                {{ $adOption->titre }} ({{ __($adOption->categorie) }} • {{ $adOption->lieu }})
+                                {{ $adOption->titre }} ({{ \App\Support\Categories::libelle($adOption->categorie) }} • {{ $adOption->lieu }})
                             </option>
                         @endforeach
                     </select>
@@ -208,7 +208,7 @@
                             @if($ad)
                                 <img src="{{ $adPhoto }}" alt="{{ $ad->titre }}" class="w-12 h-12 rounded-lg object-cover border border-slate-100 flex-shrink-0">
                                 <div class="min-w-0 flex-1">
-                                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 block">{{ __($ad->categorie) }} • {{ $ad->lieu }}</span>
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 block">{{ \App\Support\Categories::libelle($ad->categorie) }} • {{ $ad->lieu }}</span>
                                     <a href="{{ route('page_client', ['id' => $ad->user_id]) }}" class="text-sm font-bold text-slate-900 hover:text-emerald-700 truncate block">
                                         {{ $ad->titre }}
                                     </a>

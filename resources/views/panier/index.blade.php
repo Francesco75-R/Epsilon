@@ -66,7 +66,7 @@
                         <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-1.5 mb-1">
                                 <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
-                                    {{ __($ad->categorie) }}
+                                    {{ \App\Support\Categories::libelle($ad->categorie) }}
                                 </span>
                                 <span class="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">
                                     {{ __($ad->etat) }}
@@ -204,7 +204,7 @@
 @push('scripts')
 <script>
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-    const formatFcfa = (num) => new Intl.NumberFormat('fr-FR').format(num);
+    const formatFcfa = (num) => new Intl.NumberFormat(document.documentElement.lang || 'fr', { maximumFractionDigits: 0 }).format(num);
     const i18nCart = {
         articleUnit: @js(__('article(s)')),
         maxStockTitle: @js(__('Stock maximum atteint')),

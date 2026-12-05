@@ -17,7 +17,7 @@
     <nav class="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500">
         <a href="{{ route('home') }}" class="hover:text-secondary transition-colors">{{ __('Accueil') }}</a>
         <span>/</span>
-        <a href="{{ route('home', ['categorie' => $annonce->categorie]) }}#listing-feed" class="hover:text-secondary transition-colors">{{ __($annonce->categorie) }}</a>
+        <a href="{{ route('home', ['categorie' => \App\Support\Categories::slugPour($annonce->categorie)]) }}#listing-feed" class="hover:text-secondary transition-colors">{{ \App\Support\Categories::libelle($annonce->categorie) }}</a>
         <span>/</span>
         <span class="text-primary font-bold truncate max-w-xs">{{ $annonce->titre }}</span>
     </nav>
@@ -29,7 +29,7 @@
                 <img id="show-main-photo" src="{{ $coverUrl }}" alt="{{ $annonce->titre }}" class="w-full h-full object-cover">
 
                 <div class="absolute top-4 left-4 flex flex-wrap gap-2">
-                    <span class="bg-secondary text-white px-3 py-1 rounded-xl text-xs font-bold shadow">{{ __($annonce->categorie) }}</span>
+                    <span class="bg-secondary text-white px-3 py-1 rounded-xl text-xs font-bold shadow">{{ \App\Support\Categories::libelle($annonce->categorie) }}</span>
                     <span class="bg-white/95 text-primary px-3 py-1 rounded-xl text-xs font-bold shadow">{{ __($annonce->etat) }}</span>
                 </div>
 
@@ -59,7 +59,7 @@
         <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-7 space-y-5">
             <div class="space-y-2">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="text-xs font-bold uppercase tracking-wider text-secondary">{{ __($annonce->categorie) }}</span>
+                    <span class="text-xs font-bold uppercase tracking-wider text-secondary">{{ \App\Support\Categories::libelle($annonce->categorie) }}</span>
                     <div class="flex items-center gap-2">
                         <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 inline-flex items-center gap-1">
                             <span class="material-symbols-outlined text-[14px]">visibility</span>

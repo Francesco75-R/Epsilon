@@ -44,7 +44,7 @@ $isFav = in_array((int) $ad->id, $userFavoriIds ?? [], true);
     data-ad-photo="{{ $coverUrl }}"
     data-ad-lieu="{{ $ad->lieu }}"
     data-ad-etat="{{ __($ad->etat) }}"
-    data-ad-categorie="{{ __($ad->categorie) }}"
+    data-ad-categorie="{{ \App\Support\Categories::libelle($ad->categorie) }}"
     data-ad-description="{{ $ad->description }}"
     onclick="handleAdCardClick(this)">
     <!-- Image / Vignette (Uniquement photos[0]) -->
@@ -56,7 +56,7 @@ $isFav = in_array((int) $ad->id, $userFavoriIds ?? [], true);
 
         <div class="absolute top-3 left-3 flex flex-wrap gap-1.5 pointer-events-none">
             <span class="bg-secondary text-white px-2.5 py-1 rounded-lg text-xs font-bold shadow-sm flex items-center gap-1">
-                {{ __($ad->categorie) }}
+                {{ \App\Support\Categories::libelle($ad->categorie) }}
             </span>
             <span class="bg-white/95 backdrop-blur-md text-primary px-2.5 py-1 rounded-lg text-xs font-semibold shadow-sm">
                 {{ __($ad->etat) }}
@@ -88,7 +88,7 @@ $isFav = in_array((int) $ad->id, $userFavoriIds ?? [], true);
         <div>
             <div class="flex items-center justify-between gap-2 mb-1">
                 <span class="text-xs font-semibold text-secondary uppercase tracking-wider truncate">
-                    {{ __($ad->categorie) }}
+                    {{ \App\Support\Categories::libelle($ad->categorie) }}
                 </span>
                 <span class="text-[11px] font-bold px-2 py-0.5 rounded-md {{ $stockDispo > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700' }}">
                     {{ __('Stock') }} : {{ $stockDispo }}

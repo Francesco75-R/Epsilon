@@ -325,7 +325,7 @@
                                 <img src="{{ $mAdThumb }}" alt="{{ $mAd->titre }}" class="w-10 h-10 rounded-lg object-cover flex-shrink-0">
                                 <div class="min-w-0 flex-1">
                                     <div class="text-xs font-bold client-text-main truncate">{{ $mAd->titre }}</div>
-                                    <div class="text-[11px] font-bold text-emerald-400">{{ number_format($mAd->prix, 0, ',', ' ') }} FCFA • {{ __($mAd->categorie) }}</div>
+                                    <div class="text-[11px] font-bold text-emerald-400">{{ number_format($mAd->prix, 0, ',', ' ') }} FCFA • {{ \App\Support\Categories::libelle($mAd->categorie) }}</div>
                                 </div>
                             </button>
                         @empty

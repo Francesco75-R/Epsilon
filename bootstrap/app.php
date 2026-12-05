@@ -22,6 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
+        $middleware->encryptCookies(except: ['locale']);
+        $middleware->prepend(\App\Http\Middleware\LangueCookie::class);
 
         $middleware->web(append: [
             \App\Http\Middleware\SetLocale::class,

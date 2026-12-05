@@ -686,7 +686,7 @@ class AdminDashboardController extends Controller
                     'icon' => 'inventory_2',
                     'accent' => 'blue',
                     'title' => __('Publication') . " : {$a->titre}",
-                    'detail' => __((string) $a->categorie) . " • " . number_format($a->prix, 0, ',', ' ') . " FCFA • " . __('par') . " {$auteur}",
+                    'detail' => \App\Support\Categories::libelle((string) $a->categorie) . " • " . number_format($a->prix, 0, ',', ' ') . " FCFA • " . __('par') . " {$auteur}",
                     'timestamp' => $a->created_at,
                 ]);
             });

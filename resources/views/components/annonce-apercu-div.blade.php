@@ -170,7 +170,7 @@
             <img class="apercu-img" data-apercu-img alt="" width="88" height="88" decoding="async">
             <div>
                 <div class="ep-prev-meta-top">
-                    <span class="ep-prev-cat">{{ $annonce->categorie->nom ?? $annonce->categorie }}</span>
+                    <span class="ep-prev-cat">{{ \App\Support\Categories::libelle($annonce->categorie->nom ?? $annonce->categorie) }}</span>
                     <span class="ep-prev-etat">{{ $annonce->etat }}</span>
                 </div>
                 <div class="ep-prev-lieu">{{ $annonce->lieu }}</div>

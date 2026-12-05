@@ -392,7 +392,7 @@ function openCartPreview() {
 }
 
 function formatNumber(num) {
-    return new Intl.NumberFormat('fr-FR').format(num);
+    return new Intl.NumberFormat(document.documentElement.lang || 'fr', { maximumFractionDigits: 0 }).format(num);
 }
 
 // -------------------------------------------------------------

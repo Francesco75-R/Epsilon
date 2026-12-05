@@ -162,7 +162,7 @@
                             </span>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <span>{{ __($ad->categorie) }} • {{ __('Vendeur :') }}</span>
+                            <span>{{ \App\Support\Categories::libelle($ad->categorie) }} • {{ __('Vendeur :') }}</span>
                             @if($vendeur)
                                 <a href="{{ route('admin.users.index', ['highlight' => $vendeur->id]) }}#user-{{ $vendeur->id }}"
                                    class="font-bold admin-text-main hover:text-emerald-400 underline-offset-2 hover:underline">

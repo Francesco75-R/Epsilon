@@ -281,6 +281,7 @@
         if (typeof activeOptions.onCode === 'function') {
             activeOptions.onCode(cleaned);
         }
+        document.dispatchEvent(new CustomEvent('epsilon:code-scanne'));
 
         if (mode === 'confirm') {
             document.getElementById('eps-scanner-confirm-title').textContent = t('detectedTitle');

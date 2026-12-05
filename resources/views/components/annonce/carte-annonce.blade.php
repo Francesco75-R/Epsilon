@@ -88,7 +88,7 @@
         </div>
 
         <div class="ac-badges">
-            <span class="ac-badge ac-badge--cat">{{ __($ad->categorie) }}</span>
+            <span class="ac-badge ac-badge--cat">{{ \App\Support\Categories::libelle($ad->categorie) }}</span>
             <span class="ac-badge ac-badge--etat">{{ __($ad->etat) }}</span>
         </div>
 

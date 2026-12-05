@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Http\Request;
 use App\Http\Controllers\insert_users;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AnnonceController;
@@ -45,21 +46,22 @@ Route::get('/', [AnnonceController::class, 'index'])
     ->name('home');
 
 // Changement de langue global (fr, en, de, es, zh)
-Route::get('/lang/{locale}', function (string $locale) {
-    if (!in_array($locale, ['fr', 'en', 'de', 'es', 'zh'], true)) {
+Route::get('/lang/{locale}', function (Request $request, string $locale) {
+    if (!in_array($locale, \App\Http\Middleware\SetLocale::SUPPORTED_LOCALES, true)) {
         abort(404);
     }
 
-    Session::put('locale', $locale);
+    $request->session()->put('locale', $locale);
     App::setLocale($locale);
 
-    if (Auth::check()) {
-        /** @var \App\Models\User $user */
-        $user = Auth::user();
+    $user = Auth::user();
+    if ($user instanceof \App\Models\User) {
         $user->update(['langue' => $locale]);
     }
 
-    return back()->withCookie(cookie('locale', $locale, 60 * 24 * 365));
+    return redirect()->back(fallback: url('/'))->withCookie(
+        cookie('locale', $locale, 60 * 24 * 365, '/', null, $request->isSecure(), true, false, 'Lax')
+    );
 })->name('lang.switch');
 
 // 2. Authentification (Connexion & Déconnexion)

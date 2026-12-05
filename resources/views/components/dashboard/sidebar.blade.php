@@ -125,7 +125,7 @@
                         </a>
                         @foreach($sidebarCategories as $catRow)
                             <a href="{{ route('admin.annonces.index', ['categorie' => $catRow->categorie]) }}" class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-xs transition {{ request('categorie') === $catRow->categorie ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-bold' : 'admin-text-muted hover:admin-text-main' }}">
-                                <span class="truncate">{{ __($catRow->categorie) }}</span>
+                                <span class="truncate">{{ \App\Support\Categories::libelle($catRow->categorie) }}</span>
                                 <span class="text-[10px] font-bold flex-shrink-0">{{ $catRow->total }}</span>
                             </a>
                         @endforeach

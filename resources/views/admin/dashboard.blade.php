@@ -227,7 +227,7 @@
                         <div class="flex justify-between text-xs font-semibold mb-1 gap-2">
                             <a href="{{ route('admin.annonces.index', ['categorie' => $catItem['categorie']]) }}" class="admin-text-sub hover:text-emerald-400 flex items-center gap-1.5 truncate">
                                 <span class="w-2 h-2 rounded-full flex-shrink-0" style="background: {{ $catItem['color'] }};"></span>
-                                <span class="truncate">{{ __($catItem['categorie']) }}</span>
+                                <span class="truncate">{{ \App\Support\Categories::libelle($catItem['categorie']) }}</span>
                             </a>
                             <span class="admin-text-main font-bold whitespace-nowrap">{{ $catItem['percentage'] }}% <span class="admin-text-muted font-normal">({{ $catItem['total'] }})</span></span>
                         </div>
@@ -391,7 +391,7 @@
     const currentMonthIndex = {{ (int) $currentMonthIndex }};
     const vendeursCountVal = {{ (int) $vendeursCount }};
     const clientsCountVal = {{ (int) $clientsCount }};
-    const categoryChartLabels = @json($categoriesBreakdown->pluck('categorie')->map(fn($c) => __($c))->values());
+    const categoryChartLabels = @json($categoriesBreakdown->pluck('categorie')->map(fn($c) => \App\Support\Categories::libelle($c))->values());
     const categoryChartCounts = @json($categoriesBreakdown->pluck('total')->values());
     const categoryChartColors = @json($categoriesBreakdown->pluck('color')->values());
     const labelAnnoncesPubliees = @js(__('Annonces publiées'));

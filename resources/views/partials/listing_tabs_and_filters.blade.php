@@ -3,23 +3,24 @@
     $activeTabSlug = match(true) {
         $reqCatLower === '' || $reqCatLower === 'all' || str_contains($reqCatLower, 'toutes') => 'all',
         str_contains($reqCatLower, 'véhicule') || str_contains($reqCatLower, 'vehicule') || str_contains($reqCatLower, 'auto') || str_contains($reqCatLower, 'moto') => 'vehicules',
-        str_contains($reqCatLower, 'immo') => 'immo',
-        str_contains($reqCatLower, 'tech') || str_contains($reqCatLower, 'électro') || str_contains($reqCatLower, 'electro') || str_contains($reqCatLower, 'smartphone') => 'tech',
-        str_contains($reqCatLower, 'mode') && !str_contains($reqCatLower, 'maison') => 'mode',
+        str_contains($reqCatLower, 'immo') => 'immobilier',
+        str_contains($reqCatLower, 'tech') || str_contains($reqCatLower, 'électro') || str_contains($reqCatLower, 'electro') || str_contains($reqCatLower, 'smartphone') => 'electronique',
+        str_contains($reqCatLower, 'mode') && !str_contains($reqCatLower, 'maison') => 'mode-beaute',
         str_contains($reqCatLower, 'maison') => 'maison',
         str_contains($reqCatLower, 'service') || str_contains($reqCatLower, 'emploi') => 'services',
         default => 'all',
     };
 
-    $filterTabs = [
-        ['slug' => 'all', 'label' => 'Tout', 'query' => '', 'count' => $categoryCounts['total'] ?? $totalCount],
-        ['slug' => 'vehicules', 'label' => 'Véhicules', 'query' => 'Véhicules', 'count' => $categoryCounts['vehicules'] ?? 0],
-        ['slug' => 'immo', 'label' => 'Immobilier', 'query' => 'Immobilier', 'count' => $categoryCounts['immo'] ?? 0],
-        ['slug' => 'tech', 'label' => 'High-Tech', 'query' => 'Smartphones & Tech', 'count' => $categoryCounts['tech'] ?? 0],
-        ['slug' => 'mode', 'label' => 'Mode & Beauté', 'query' => 'Mode & Beauté', 'count' => $categoryCounts['mode'] ?? 0],
-        ['slug' => 'maison', 'label' => 'Maison', 'query' => 'Maison', 'count' => $categoryCounts['maison'] ?? 0],
-        ['slug' => 'services', 'label' => 'Emploi & Services', 'query' => 'Emploi & Services', 'count' => $categoryCounts['services'] ?? 0],
-    ];
+    $categoryComptes = \App\Support\Categories::comptes();
+    $filterTabs = [['slug' => 'all', 'label' => 'Tout', 'query' => '', 'count' => $categoryComptes['_total'] ?? $totalCount]];
+    foreach (\App\Support\Categories::liste() as $slug => $categorie) {
+        $filterTabs[] = [
+            'slug' => $slug,
+            'label' => $categorie['label'],
+            'query' => $slug,
+            'count' => $categoryComptes[$slug] ?? 0,
+        ];
+    }
 @endphp
 
 <!-- En-tête des annonces & Onglets de filtrage -->
@@ -86,7 +87,7 @@
         @endif
         @if(request()->filled('categorie'))
             <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 font-semibold">
-                {{ __('Catégorie') }} : {{ __(request('categorie')) }}
+                {{ __('Catégorie') }} : {{ \App\Support\Categories::libelle(request('categorie')) }}
             </span>
         @endif
         @if(request()->filled('lieu'))

@@ -14,6 +14,7 @@ class ReceiptPdfService
     public static function renderBinary(Commande $commande): string
     {
         $commande->loadMissing(['client', 'sousCommandes.vendeur', 'sousCommandes.items.annonce']);
+        $locale = app()->getLocale();
 
         $client = $commande->client;
         $clientName = htmlspecialchars(trim(($client?->prenom ?? '') . ' ' . ($client?->nom ?? '')));
@@ -21,6 +22,20 @@ class ReceiptPdfService
         $cardLabel = htmlspecialchars($commande->maskedCardLabel());
         $totalFmt = number_format((int) $commande->montant_total, 0, ',', ' ');
         $payeeDate = $commande->payee_at?->format('d/m/Y à H:i') ?? now()->format('d/m/Y à H:i');
+        $secureBadge = __('Paiement sécurisé sous séquestre Stripe');
+        $receiptTitle = __('Reçu de Paiement • Epsilon Marketplace');
+        $referenceLabel = __('Référence commande');
+        $dateLabel = __('Date');
+        $customerLabel = __('Client');
+        $paymentLabel = __('Moyen de paiement');
+        $escrowLabel = __('Protection séquestre active jusqu\'à livraison signée');
+        $articleLabel = __('Article & Vendeur');
+        $quantityLabel = __('Qté');
+        $unitLabel = __('Prix unitaire');
+        $totalLabel = __('Total');
+        $sellerSubtotal = __('Sous-total vendeur');
+        $totalPaidLabel = __('MONTANT TOTAL PAYÉ');
+        $pdfFooter = __('Epsilon Marketplace • Les codes de livraison à 6 chiffres et QR Codes figurent dans votre e-mail et dans votre espace « Mes commandes ».');
 
         $rowsHtml = '';
         foreach ($commande->sousCommandes as $sc) {
@@ -50,7 +65,7 @@ class ReceiptPdfService
             $rowsHtml .= "
             <tr style=\"background:#f8fafc;\">
                 <td colspan=\"3\" style=\"padding:6px 10px;border-bottom:1px solid #cbd5e1;font-size:10px;color:#475569;text-align:right;\">
-                    Sous-total vendeur {$vendeurName} ({$commande->reference}) :
+                    {$sellerSubtotal} {$vendeurName} ({$commande->reference}) :
                 </td>
                 <td style=\"padding:6px 10px;border-bottom:1px solid #cbd5e1;font-size:10.5px;font-weight:bold;color:#065f46;text-align:right;\">
                     {$scTotal} FCFA
@@ -60,7 +75,7 @@ class ReceiptPdfService
 
         $html = <<<HTML
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{$locale}">
 <head>
 <meta charset="UTF-8">
 <style>
@@ -106,22 +121,22 @@ class ReceiptPdfService
 </head>
 <body>
     <div class="header">
-        <span class="badge">Paiement sécurisé sous séquestre Stripe</span>
-        <h1 style="margin:10px 0 4px 0;font-size:20px;">Reçu de Paiement • Epsilon Marketplace</h1>
-        <p style="margin:0;font-size:11px;color:#cbd5e1;">Référence commande : <strong>{$commande->reference}</strong> • Date : {$payeeDate}</p>
+        <span class="badge">{$secureBadge}</span>
+        <h1 style="margin:10px 0 4px 0;font-size:20px;">{$receiptTitle}</h1>
+        <p style="margin:0;font-size:11px;color:#cbd5e1;">{$referenceLabel} : <strong>{$commande->reference}</strong> • {$dateLabel} : {$payeeDate}</p>
     </div>
 
     <table style="margin-bottom:16px;">
         <tr>
             <td style="width:50%;vertical-align:top;padding:10px;background:#f8fafc;border:1px solid #e2e8f0;">
-                <strong style="font-size:10px;color:#64748b;text-transform:uppercase;">Client</strong><br/>
+                <strong style="font-size:10px;color:#64748b;text-transform:uppercase;">{$customerLabel}</strong><br/>
                 <span style="font-size:12px;font-weight:bold;">{$clientName}</span><br/>
                 <span style="font-size:11px;color:#475569;">{$clientEmail}</span>
             </td>
             <td style="width:50%;vertical-align:top;padding:10px;background:#f8fafc;border:1px solid #e2e8f0;">
-                <strong style="font-size:10px;color:#64748b;text-transform:uppercase;">Moyen de paiement</strong><br/>
+                <strong style="font-size:10px;color:#64748b;text-transform:uppercase;">{$paymentLabel}</strong><br/>
                 <span style="font-size:12px;font-weight:bold;">{$cardLabel}</span><br/>
-                <span style="font-size:10px;color:#047857;">Protection séquestre active jusqu'à livraison signée</span>
+                <span style="font-size:10px;color:#047857;">{$escrowLabel}</span>
             </td>
         </tr>
     </table>
@@ -129,10 +144,10 @@ class ReceiptPdfService
     <table>
         <thead>
             <tr>
-                <th>Article & Vendeur</th>
-                <th style="text-align:center;">Qté</th>
-                <th style="text-align:right;">Prix unitaire</th>
-                <th style="text-align:right;">Total</th>
+                <th>{$articleLabel}</th>
+                <th style="text-align:center;">{$quantityLabel}</th>
+                <th style="text-align:right;">{$unitLabel}</th>
+                <th style="text-align:right;">{$totalLabel}</th>
             </tr>
         </thead>
         <tbody>
@@ -141,12 +156,12 @@ class ReceiptPdfService
     </table>
 
     <div style="margin-top:18px;padding:14px 18px;background:#0A1128;color:#ffffff;border-radius:8px;text-align:right;">
-        <span style="font-size:11px;color:#cbd5e1;margin-right:12px;">MONTANT TOTAL PAYÉ :</span>
+        <span style="font-size:11px;color:#cbd5e1;margin-right:12px;">{$totalPaidLabel} :</span>
         <span style="font-size:18px;font-weight:bold;color:#10B981;">{$totalFmt} FCFA</span>
     </div>
 
     <p style="margin-top:20px;font-size:10px;color:#64748b;text-align:center;">
-        Epsilon Marketplace • Les codes de livraison à 6 chiffres et QR Codes figurent dans votre e-mail et dans votre espace « Mes commandes ».
+        {$pdfFooter}
     </p>
 </body>
 </html>

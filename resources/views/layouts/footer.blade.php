@@ -71,9 +71,9 @@
                 <ul class="space-y-3">
                     <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="#listing-feed" onclick="filterCategory('vehicules', document.querySelectorAll('.tab-btn')[1])">{{ __('Véhicules d\'occasion') }}</a></li>
                     <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="#listing-feed" onclick="filterCategory('immo', document.querySelectorAll('.tab-btn')[2])">{{ __('Immobilier & Terrains') }}</a></li>
-                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="#listing-feed" onclick="filterCategory('tech', document.querySelectorAll('.tab-btn')[3])">{{ __('Smartphones & Tech') }}</a></li>
-                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="#listing-feed" onclick="filterCategory('maison', document.querySelectorAll('.tab-btn')[4])">{{ __('Mode & Équipement Maison') }}</a></li>
-                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="#listing-feed">{{ __('Offres d\'emploi & Services') }}</a></li>
+                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="?categorie=electronique#listing-feed">{{ __('Électronique') }}</a></li>
+                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="?categorie=mode-beaute#listing-feed">{{ __('Mode & Beauté') }}</a></li>
+                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="?categorie=services#listing-feed">{{ __('Services') }}</a></li>
                 </ul>
             </div>
 

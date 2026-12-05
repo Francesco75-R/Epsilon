@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Exception;
+use App\Support\Categories;
+use Illuminate\Validation\Rule;
 
 class AnnonceController extends Controller
 {
@@ -352,9 +354,7 @@ class AnnonceController extends Controller
         $catLower = mb_strtolower($cat, 'UTF-8');
         if ($cat !== '' && $catLower !== 'all' && !str_contains($catLower, 'toutes')) {
             $hasActiveFilters = true;
-            $query->where(function ($q) use ($cat) {
-                $this->applyCategoryConstraint($q, $cat);
-            });
+            Categories::filtrer($query, $cat);
         }
 
         // 3. Filtrage par localisation / ville
@@ -589,35 +589,27 @@ class AnnonceController extends Controller
     private function getCategoryCounts(?int $vendorId = null): array
     {
         $base = fn () => $vendorId !== null ? Annonce::where('user_id', $vendorId) : Annonce::query();
+        $rows = $base()
+            ->selectRaw('categorie as valeur, COUNT(*) as n')
+            ->groupBy('categorie')
+            ->pluck('n', 'valeur');
 
-        $countWhere = function (callable $constraint) use ($base): int {
-            $q = $base();
-            $q->where(function ($inner) use ($constraint) {
-                $constraint($inner);
-            });
-            return $q->count();
-        };
-
-        $modeCount = $countWhere(fn ($q) => $this->applyCategoryConstraint($q, 'mode'));
-        $maisonCount = $countWhere(fn ($q) => $this->applyCategoryConstraint($q, 'maison'));
-
-        return [
-            'Véhicules' => $base()->where('categorie', 'Véhicules')->count(),
-            'Immobilier' => $base()->where('categorie', 'Immobilier')->count(),
-            'Smartphones & Tech' => $base()->where('categorie', 'Smartphones & Tech')->count(),
-            'Mode & Beauté' => $modeCount,
-            'Maison' => $maisonCount,
-            'Mode & Maison' => $base()->where('categorie', 'Mode & Maison')->count(),
-            'Emploi & Services' => $base()->where('categorie', 'Emploi & Services')->count(),
-            'vehicules' => $countWhere(fn ($q) => $this->applyCategoryConstraint($q, 'vehicules')),
-            'immo' => $countWhere(fn ($q) => $this->applyCategoryConstraint($q, 'immo')),
-            'tech' => $countWhere(fn ($q) => $this->applyCategoryConstraint($q, 'tech')),
-            'mode' => $modeCount,
-            'maison' => $maisonCount,
-            'mode_maison' => $countWhere(fn ($q) => $this->applyCategoryConstraint($q, 'Mode & Maison')),
-            'services' => $countWhere(fn ($q) => $this->applyCategoryConstraint($q, 'services')),
-            'total' => $base()->count(),
-        ];
+        $counts = array_fill_keys(Categories::slugs(), 0);
+        $counts['_autres'] = 0;
+        $counts['_total'] = 0;
+        foreach ($rows as $valeur => $n) {
+            $slug = Categories::slugPour((string) $valeur);
+            $counts[$slug ?? '_autres'] += (int) $n;
+            $counts['_total'] += (int) $n;
+        }
+        $counts['total'] = $counts['_total'];
+        $counts['vehicules'] = $counts['vehicules'];
+        $counts['immo'] = $counts['immobilier'];
+        $counts['tech'] = $counts['electronique'];
+        $counts['mode'] = $counts['mode-beaute'];
+        $counts['maison'] = $counts['maison'];
+        $counts['services'] = $counts['services'];
+        return $counts;
     }
 
     /**
@@ -713,7 +705,7 @@ class AnnonceController extends Controller
 
         $request->validate([
             'titre' => 'required|string|max:150',
-            'categorie' => 'required|string',
+            'categorie' => ['required', Rule::in(Categories::slugs())],
             'etat' => 'required|string',
             'lieu' => 'required|string|max:100',
             'photos' => 'required|array|min:1|max:5',
@@ -744,7 +736,7 @@ class AnnonceController extends Controller
             $annonce = Annonce::create([
                 'user_id' => Auth::id(),
                 'titre' => trim($request->titre),
-                'categorie' => trim($request->categorie),
+                'categorie' => Categories::valeurStockee($request->string('categorie')->toString()),
                 'etat' => $etat,
                 'lieu' => trim($request->lieu),
                 'photos' => $photoPaths,
@@ -791,7 +783,7 @@ class AnnonceController extends Controller
 
         $request->validate([
             'titre' => 'required|string|max:150',
-            'categorie' => 'required|string',
+            'categorie' => ['required', Rule::in(Categories::slugs())],
             'etat' => 'required|string',
             'lieu' => 'required|string|max:100',
             'prix' => 'required|numeric|min:0',
@@ -861,7 +853,7 @@ class AnnonceController extends Controller
 
             $annonce->update([
                 'titre' => trim($request->titre),
-                'categorie' => trim($request->categorie),
+                'categorie' => Categories::valeurStockee($request->string('categorie')->toString()),
                 'etat' => $this->normalizeEtat($request->etat),
                 'lieu' => trim($request->lieu),
                 'prix' => (int) $request->prix,

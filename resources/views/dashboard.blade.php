@@ -236,7 +236,7 @@ $regionSousTexte = $regionSousTexte ?? 'Diffusion partout au Togo';
                                     </div>
                                 </div>
                             </td>
-                            <td class="py-3 px-3 text-xs text-slate-600 font-medium">{{ __($item->categorie) }}</td>
+                            <td class="py-3 px-3 text-xs text-slate-600 font-medium">{{ \App\Support\Categories::libelle($item->categorie) }}</td>
                             <td class="py-3 px-3 font-extrabold text-emerald-700 whitespace-nowrap">{{ number_format($item->prix, 0, ',', ' ') }} FCFA</td>
                             <td class="py-3 px-3">
                                 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">
@@ -447,14 +447,7 @@ $regionSousTexte = $regionSousTexte ?? 'Diffusion partout au Togo';
                                         {{ __('Catégorie') }} <span class="text-red-500">*</span>
                                     </label>
                                     <select id="input-categorie" name="categorie" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-all cursor-pointer" required>
-                                        <option value="" disabled selected>{{ __('Sélectionner une catégorie') }}</option>
-                                        <option value="Véhicules" {{ old('categorie') == 'Véhicules' ? 'selected' : '' }}>{{ __('Véhicules') }}</option>
-                                        <option value="Immobilier" {{ old('categorie') == 'Immobilier' ? 'selected' : '' }}>{{ __('Immobilier') }}</option>
-                                        <option value="Smartphones & Tech" {{ old('categorie') == 'Smartphones & Tech' ? 'selected' : '' }}>{{ __('Smartphones & High-Tech') }}</option>
-                                        <option value="Mode & Beauté" {{ old('categorie') == 'Mode & Beauté' ? 'selected' : '' }}>{{ __('Mode & Beauté') }}</option>
-                                        <option value="Maison" {{ old('categorie') == 'Maison' ? 'selected' : '' }}>{{ __('Maison') }}</option>
-                                        <option value="Mode & Maison" {{ old('categorie') == 'Mode & Maison' ? 'selected' : '' }}>{{ __('Mode, Beauté & Maison') }}</option>
-                                        <option value="Emploi & Services" {{ old('categorie') == 'Emploi & Services' ? 'selected' : '' }}>{{ __('Emploi & Services') }}</option>
+                                        <x-categorie-options :selected="old('categorie')" placeholder="Sélectionner une catégorie" />
                                     </select>
                                 </div>
 
@@ -760,12 +753,12 @@ $regionSousTexte = $regionSousTexte ?? 'Diffusion partout au Togo';
                 <label for="profile_telephone" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
                     {{ __('Numéro de téléphone') }} <span class="text-red-500">*</span>
                 </label>
-                <div class="relative">
-                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none flex items-center">
-                        <span class="material-symbols-outlined text-[18px]">call</span>
-                    </span>
-                    <input type="tel" id="profile_telephone" name="telephone" value="{{ old('telephone', Auth::user()->telephone) }}" required maxlength="35" class="w-full pl-11 pr-4 py-3 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm font-medium transition-all text-slate-800 bg-slate-50/50 focus:bg-white" placeholder="Ex: +228 90 00 00 00">
-                </div>
+                @php
+                    $telephoneActuel = (string) Auth::user()->telephone;
+                    $telephonePays = \App\Support\Telephone::paysPourE164($telephoneActuel) ?: 'TG';
+                    $telephoneNumero = \App\Support\Telephone::numeroNational($telephoneActuel, $telephonePays);
+                @endphp
+                <x-telephone-input :pays="$telephonePays" :numero="$telephoneNumero" classeChamp="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm font-medium transition-all text-slate-800 bg-slate-50/50 focus:bg-white" nomPays="telephone_pays" nomNumero="telephone_numero" idNumero="profile_telephone" />
             </div>
 
             <div class="space-y-1.5">
@@ -930,13 +923,7 @@ $regionSousTexte = $regionSousTexte ?? 'Diffusion partout au Togo';
                 <div>
                     <label for="edit-categorie" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">{{ __('Catégorie') }} *</label>
                     <select id="edit-categorie" name="categorie" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600">
-                        <option value="Véhicules">{{ __('Véhicules') }}</option>
-                        <option value="Immobilier">{{ __('Immobilier') }}</option>
-                        <option value="Smartphones & Tech">{{ __('Smartphones & High-Tech') }}</option>
-                        <option value="Mode & Beauté">{{ __('Mode & Beauté') }}</option>
-                        <option value="Maison">{{ __('Maison') }}</option>
-                        <option value="Mode & Maison">{{ __('Mode, Beauté & Maison') }}</option>
-                        <option value="Emploi & Services">{{ __('Emploi & Services') }}</option>
+                        <x-categorie-options :selected="old('categorie')" placeholder="Sélectionner une catégorie" />
                     </select>
                 </div>
                 <div>
@@ -1385,7 +1372,7 @@ $regionSousTexte = $regionSousTexte ?? 'Diffusion partout au Togo';
         document.getElementById('recap-location').innerText = lieu || '-';
 
         if (prix) {
-            document.getElementById('recap-price').innerText = new Intl.NumberFormat('fr-FR').format(prix) + ' FCFA';
+            document.getElementById('recap-price').innerText = new Intl.NumberFormat(document.documentElement.lang || 'fr', { maximumFractionDigits: 0 }).format(prix) + ' FCFA';
         } else {
             document.getElementById('recap-price').innerText = '0 FCFA';
         }
@@ -1449,7 +1436,7 @@ $regionSousTexte = $regionSousTexte ?? 'Diffusion partout au Togo';
         document.getElementById('modal-categorie-badge').innerText = cat;
         document.getElementById('modal-etat-badge').innerText = etatVal;
         document.getElementById('modal-location').innerText = lieu;
-        document.getElementById('modal-price').innerText = new Intl.NumberFormat('fr-FR').format(prix);
+        document.getElementById('modal-price').innerText = new Intl.NumberFormat(document.documentElement.lang || 'fr', { maximumFractionDigits: 0 }).format(prix);
         const modalStock = document.getElementById('modal-stock');
         if (modalStock) modalStock.innerText = `Stock : ${stock}`;
         document.getElementById('modal-description').innerText = desc;
@@ -1649,5 +1636,6 @@ $regionSousTexte = $regionSousTexte ?? 'Diffusion partout au Togo';
         }
     });
 </script>
+<script src="{{ asset('js/telephone.js') }}" defer></script>
 <script src="{{ asset('js/compresser-images.js') }}" defer></script>
 @endpush

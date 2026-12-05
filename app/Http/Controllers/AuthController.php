@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Annonce;
+use App\Rules\TelephoneValide;
+use App\Support\Telephone;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
@@ -192,8 +195,10 @@ class AuthController extends Controller
             'nom.max' => 'Le nom ne peut pas dépasser 60 caractères.',
             'prenom.required' => 'Le prénom est obligatoire.',
             'prenom.max' => 'Le prénom ne peut pas dépasser 60 caractères.',
-            'telephone.required' => 'Le numéro de téléphone est obligatoire.',
-            'telephone.max' => 'Le téléphone ne peut pas dépasser 35 caractères.',
+            'telephone_pays.required' => 'Le pays du numéro de téléphone est obligatoire.',
+            'telephone_pays.in' => 'Veuillez choisir un pays valide.',
+            'telephone_numero.required' => 'Le numéro de téléphone est obligatoire.',
+            'telephone_numero.max' => 'Le téléphone ne peut pas dépasser 20 caractères.',
             'adresse.required' => 'L\'adresse de résidence est obligatoire.',
             'adresse.max' => 'L\'adresse ne peut pas dépasser 255 caractères.',
             'genre.required' => 'Veuillez sélectionner votre genre.',
@@ -206,7 +211,8 @@ class AuthController extends Controller
         $request->validate([
             'nom' => 'required|string|max:60',
             'prenom' => 'required|string|max:60',
-            'telephone' => 'required|string|max:35',
+            'telephone_pays' => ['required', Rule::in(array_keys(Telephone::PAYS))],
+            'telephone_numero' => ['required', 'string', 'max:20', new TelephoneValide($request->input('telephone_pays'))],
             'adresse' => 'required|string|max:255',
             'genre' => 'required|string|in:Masculin,Féminin,Homme,Femme',
             'photo' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:10240',
@@ -214,7 +220,13 @@ class AuthController extends Controller
 
         $user->nom = trim($request->nom);
         $user->prenom = trim($request->prenom);
-        $user->telephone = trim($request->telephone);
+        $telephone = Telephone::e164($request->input('telephone_pays'), $request->input('telephone_numero'));
+        if ($telephone === null) {
+            return back()->withInput()->withErrors([
+                'telephone_numero' => __('Numéro de téléphone invalide pour le pays choisi.'),
+            ]);
+        }
+        $user->telephone = $telephone;
         $user->adresse = trim($request->adresse);
         $user->genre = trim($request->genre);
 

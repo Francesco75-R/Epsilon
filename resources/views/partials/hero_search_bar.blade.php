@@ -33,13 +33,7 @@
         <div class="flex items-center w-full md:w-auto px-1.5 py-2 flex-shrink-0">
             <span class="material-symbols-outlined text-outline text-[18px] mr-1">category</span>
             <select name="categorie" class="bg-transparent outline-none font-medium text-xs text-on-surface cursor-pointer pr-1" aria-label="{{ __('Toutes catégories') }}">
-                <option value="">{{ __('Toutes catégories') }}</option>
-                @foreach($categoriesOptions as $optValue => $optLabel)
-                    @php
-                        $isCatSelected = ($reqCategorie == $optValue) || ($optValue === 'Mode & Beauté' && $reqCategorie === 'Mode & Maison');
-                    @endphp
-                    <option value="{{ $optValue }}" {{ $isCatSelected ? 'selected' : '' }}>{{ __($optLabel) }}</option>
-                @endforeach
+                <x-categorie-options :selected="request('categorie')" toutes />
             </select>
         </div>
 

@@ -21,7 +21,9 @@
             </label>
             <label class="space-y-1.5">
                 <span class="text-[0.8125rem] font-bold">{{ __('Catégorie') }}</span>
-                <input name="categorie" value="{{ old('categorie', $annonce->categorie) }}" required class="w-full rounded-xl border border-slate-200 px-3 py-3">
+                <select name="categorie" required class="w-full rounded-xl border border-slate-200 px-3 py-3">
+                    <x-categorie-options :selected="old('categorie', $annonce->categorie)" placeholder="Sélectionner une catégorie" />
+                </select>
             </label>
             <label class="space-y-1.5">
                 <span class="text-[0.8125rem] font-bold">{{ __('État') }}</span>

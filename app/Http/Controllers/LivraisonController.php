@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 
 class LivraisonController extends Controller
 {
@@ -39,12 +41,19 @@ class LivraisonController extends Controller
      */
     public function validateCode(Request $request, string $delivery_token)
     {
-        $validated = $request->validate([
-            'code' => ['required', 'string', 'regex:/^\d{6}$/'],
-        ], [
-            'code.required' => __('Veuillez saisir les 6 chiffres du code de livraison.'),
-            'code.regex' => __('Le code de livraison doit contenir exactement 6 chiffres.'),
+        $validator = Validator::make($request->all(), [
+            'code' => ['required', 'regex:/^\d{6}$/'],
         ]);
+        if ($validator->fails()) {
+            throw (ValidationException::withMessages([
+                'code' => $validator->errors()->has('code')
+                    ? ($request->input('code') === null || $request->input('code') === ''
+                        ? __('Saisissez les 6 chiffres du code, ou scannez le QR Code du client.')
+                        : __('Le code doit contenir exactement 6 chiffres.'))
+                    : __('Saisissez les 6 chiffres du code, ou scannez le QR Code du client.')
+            ]))->redirectTo(route('livraison.show', ['delivery_token' => $delivery_token]));
+        }
+        $validated = $validator->validated();
 
         $submittedCode = trim((string) $validated['code']);
         $maxAttempts = max(1, (int) config('epsilon.max_tentatives_code', 5));

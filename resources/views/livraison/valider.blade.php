@@ -44,6 +44,13 @@
         .otp-digit:focus { border-color: #10B981; outline: none; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25); }
         ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
         ::view-transition-new(root) { z-index: 9999; }
+        [data-valider]:disabled,
+        [data-valider][aria-disabled="true"] {
+          filter: grayscale(1);
+          opacity: .5;
+          cursor: not-allowed;
+          box-shadow: none;
+        }
     </style>
 </head>
 <body class="p-4 sm:p-6 flex items-center justify-center">
@@ -69,6 +76,12 @@
         <div class="glass-panel rounded-2xl p-4 border-l-4 border-rose-500 flex items-start gap-3">
             <span class="material-symbols-outlined text-rose-500 text-[22px] mt-0.5">error</span>
             <p class="text-xs sm:text-sm font-bold text-rose-600 dark:text-rose-300">{{ session('error') }}</p>
+        </div>
+        @endif
+        @if($errors->any())
+        <div class="glass-panel rounded-2xl p-4 border-l-4 border-rose-500 flex items-start gap-3" role="alert">
+            <span class="material-symbols-outlined text-rose-500 text-[22px] mt-0.5">error</span>
+            <p class="text-xs sm:text-sm font-bold text-rose-600 dark:text-rose-300">{{ $errors->first('code') }}</p>
         </div>
         @endif
 
@@ -173,11 +186,12 @@
                         </p>
                     </div>
 
-                    <button type="submit" id="btn-submit-delivery-code"
+                    <button type="submit" id="btn-submit-delivery-code" data-valider disabled aria-disabled="true"
                             class="w-full py-3.5 px-4 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white font-extrabold text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer transition min-h-[48px]">
                         <span class="material-symbols-outlined text-[20px]">check_circle</span>
                         <span>{{ __('Valider la livraison et libérer les fonds') }}</span>
                     </button>
+                    <p data-valider-aide class="text-[11px]" style="color: var(--text-sub);">{{ __('Entrez les 6 chiffres ou scannez le QR Code pour activer la validation.') }}</p>
                 </form>
             @endif
         </div>
@@ -249,6 +263,47 @@
                     digits.slice(0, 6).split('').forEach((d, k) => {
                         if (otpInputs[k]) otpInputs[k].value = d;
                     });
+
+                    (function () {
+                      var form = document.querySelector('#form-validate-delivery');
+                      if (!form) return;
+                      var cases = Array.prototype.slice.call(form.querySelectorAll('.otp-digit'));
+                      var bouton = form.querySelector('[data-valider]');
+                      var aide = form.querySelector('[data-valider-aide]');
+                      if (!bouton || !cases.length) return;
+                      var verrou = false;
+
+                      function code() {
+                        return cases.map(function (c) { return (c.value || '').replace(/\D/g, ''); }).join('');
+                      }
+                      function maj() {
+                        var ok = /^\d{6}$/.test(code()) && !verrou;
+                        bouton.disabled = !ok;
+                        bouton.setAttribute('aria-disabled', ok ? 'false' : 'true');
+                        if (aide) aide.hidden = ok;
+                      }
+
+                      cases.forEach(function (c) {
+                        ['input', 'change', 'keyup', 'paste'].forEach(function (ev) { c.addEventListener(ev, function () { setTimeout(maj, 0); }); });
+                      });
+                      document.addEventListener('epsilon:code-scanne', maj);
+
+                      form.addEventListener('submit', function (e) {
+                        if (!/^\d{6}$/.test(code()) || verrou) {
+                          e.preventDefault();
+                          var vide = cases.filter(function (c) { return !c.value; })[0];
+                          (vide || cases[0]).focus();
+                          return;
+                        }
+                        verrou = true;
+                        bouton.disabled = true;
+                        bouton.setAttribute('aria-busy', 'true');
+                        setTimeout(function () { verrou = false; bouton.removeAttribute('aria-busy'); maj(); }, 8000);
+                      });
+
+                      window.addEventListener('pageshow', function () { verrou = false; bouton.removeAttribute('aria-busy'); maj(); });
+                      maj();
+                    })();
                     syncHiddenCode();
                     otpInputs[Math.min(5, digits.length - 1)]?.focus();
                     return;

@@ -29,12 +29,7 @@
 
         <div class="sm:col-span-5">
             <select name="categorie" onchange="this.form.submit()" class="admin-glass-input w-full rounded-xl px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-emerald-400 cursor-pointer">
-                <option value="">{{ __('Toutes les catégories') }}</option>
-                @foreach($categoriesDisponibles as $catOption)
-                    <option value="{{ $catOption }}" {{ $categorieFilter === $catOption ? 'selected' : '' }}>
-                        {{ __($catOption) }}
-                    </option>
-                @endforeach
+                <x-categorie-options :selected="$categorieFilter" toutes />
             </select>
         </div>
 
@@ -87,7 +82,7 @@
                             </td>
                             <td class="py-3.5 px-3">
                                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">
-                                    {{ __($ad->categorie) }}
+                                    {{ \App\Support\Categories::libelle($ad->categorie) }}
                                 </span>
                             </td>
                             <td class="py-3.5 px-3">

@@ -59,13 +59,7 @@ $unreadMessagesCount = Auth::check()
             <div class="flex items-center px-1 lg:px-2 shrink min-w-0">
                 <span class="material-symbols-outlined header-lg-icon text-slate-500 text-[17px] mr-1 flex-shrink-0 hidden lg:inline-flex">category</span>
                 <select name="categorie" class="min-w-0 bg-transparent border-none outline-none text-xs font-medium text-slate-700 cursor-pointer pr-1 hover:text-primary transition-colors max-w-[96px] lg:max-w-[112px] xl:max-w-[140px] truncate" aria-label="{{ __('Catégories') }}">
-                    <option value="">{{ __('Toutes catégories') }}</option>
-                    <option value="Véhicules" {{ request('categorie') == 'Véhicules' ? 'selected' : '' }}>{{ __('Véhicules') }}</option>
-                    <option value="Immobilier" {{ request('categorie') == 'Immobilier' ? 'selected' : '' }}>{{ __('Immobilier') }}</option>
-                    <option value="Smartphones & Tech" {{ request('categorie') == 'Smartphones & Tech' ? 'selected' : '' }}>{{ __('High-Tech') }}</option>
-                    <option value="Mode & Beauté" {{ request('categorie') == 'Mode & Beauté' ? 'selected' : '' }}>{{ __('Mode & Beauté') }}</option>
-                    <option value="Maison" {{ request('categorie') == 'Maison' ? 'selected' : '' }}>{{ __('Maison') }}</option>
-                    <option value="Emploi & Services" {{ request('categorie') == 'Emploi & Services' ? 'selected' : '' }}>{{ __('Emploi & Services') }}</option>
+                    <x-categorie-options :selected="request('categorie')" toutes />
                 </select>
             </div>
 
