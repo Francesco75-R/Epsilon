@@ -190,11 +190,6 @@
                     <span class="material-symbols-outlined text-[17px]">receipt_long</span>
                     <span>{{ __('Voir mes commandes & codes QR') }}</span>
                 </a>
-
-                <a href="{{ route('home') }}" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition-all flex items-center justify-center gap-2">
-                    <span class="material-symbols-outlined text-[18px]">explore</span>
-                    <span>{{ __('Poursuivre mes achats') }}</span>
-                </a>
                 <button type="button" onclick="clearWholeCart()" class="w-full py-2.5 px-4 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
                     <span class="material-symbols-outlined text-[17px]">delete_sweep</span>
                     <span>{{ __('Vider le panier') }}</span>
