@@ -281,6 +281,12 @@
         if (typeof activeOptions.onCode === 'function') {
             activeOptions.onCode(cleaned);
         }
+        document.querySelectorAll('.otp-digit').forEach(function (caseEl, index) {
+            if (!caseEl.value && cleaned[index]) {
+                caseEl.value = cleaned[index];
+            }
+            caseEl.dispatchEvent(new Event('input', { bubbles: true }));
+        });
         document.dispatchEvent(new CustomEvent('epsilon:code-scanne'));
 
         if (mode === 'confirm') {

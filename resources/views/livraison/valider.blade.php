@@ -186,7 +186,7 @@
                         </p>
                     </div>
 
-                    <button type="submit" id="btn-submit-delivery-code" data-valider disabled aria-disabled="true"
+                    <button type="submit" id="btn-submit-delivery-code" data-valider aria-disabled="true"
                             class="w-full py-3.5 px-4 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white font-extrabold text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer transition min-h-[48px]">
                         <span class="material-symbols-outlined text-[20px]">check_circle</span>
                         <span>{{ __('Valider la livraison et libérer les fonds') }}</span>
@@ -224,6 +224,7 @@
     </script>
     <script src="{{ asset('js/qr-decoder.js') }}?v={{ @filemtime(public_path('js/qr-decoder.js')) }}" defer></script>
     <script src="{{ asset('js/scanner.js') }}?v={{ @filemtime(public_path('js/scanner.js')) }}" defer></script>
+    <script src="{{ asset('js/delivery-validation.js') }}?v={{ @filemtime(public_path('js/delivery-validation.js')) }}" defer></script>
     <script>
         function toggleCourierTheme(event) {
             const apply = () => {
@@ -263,47 +264,6 @@
                     digits.slice(0, 6).split('').forEach((d, k) => {
                         if (otpInputs[k]) otpInputs[k].value = d;
                     });
-
-                    (function () {
-                      var form = document.querySelector('#form-validate-delivery');
-                      if (!form) return;
-                      var cases = Array.prototype.slice.call(form.querySelectorAll('.otp-digit'));
-                      var bouton = form.querySelector('[data-valider]');
-                      var aide = form.querySelector('[data-valider-aide]');
-                      if (!bouton || !cases.length) return;
-                      var verrou = false;
-
-                      function code() {
-                        return cases.map(function (c) { return (c.value || '').replace(/\D/g, ''); }).join('');
-                      }
-                      function maj() {
-                        var ok = /^\d{6}$/.test(code()) && !verrou;
-                        bouton.disabled = !ok;
-                        bouton.setAttribute('aria-disabled', ok ? 'false' : 'true');
-                        if (aide) aide.hidden = ok;
-                      }
-
-                      cases.forEach(function (c) {
-                        ['input', 'change', 'keyup', 'paste'].forEach(function (ev) { c.addEventListener(ev, function () { setTimeout(maj, 0); }); });
-                      });
-                      document.addEventListener('epsilon:code-scanne', maj);
-
-                      form.addEventListener('submit', function (e) {
-                        if (!/^\d{6}$/.test(code()) || verrou) {
-                          e.preventDefault();
-                          var vide = cases.filter(function (c) { return !c.value; })[0];
-                          (vide || cases[0]).focus();
-                          return;
-                        }
-                        verrou = true;
-                        bouton.disabled = true;
-                        bouton.setAttribute('aria-busy', 'true');
-                        setTimeout(function () { verrou = false; bouton.removeAttribute('aria-busy'); maj(); }, 8000);
-                      });
-
-                      window.addEventListener('pageshow', function () { verrou = false; bouton.removeAttribute('aria-busy'); maj(); });
-                      maj();
-                    })();
                     syncHiddenCode();
                     otpInputs[Math.min(5, digits.length - 1)]?.focus();
                     return;
