@@ -216,6 +216,10 @@
 
         <a href="{{ route('annonces.show', $annonce) }}" class="ep-prev-detail-link">{{ __('Plus de détails sur l\'article') }}</a>
 
-        <button type="button" class="ep-prev-report" data-signaler-annonce>{{ __('Signaler cette annonce') }}</button>
+        @guest
+            <a href="{{ route('annonces.connexion-requise', [$annonce, 'signaler']) }}" class="ep-prev-report" data-signaler>{{ __('Signaler cette annonce') }}</a>
+        @else
+            <a href="{{ route('annonces.show', $annonce) }}#signaler" class="ep-prev-report" data-signaler>{{ __('Signaler cette annonce') }}</a>
+        @endguest
     </div>
 </div>

@@ -50,10 +50,7 @@ async function toggleFav(btn) {
 
     // Si le visiteur n'est pas connecté, redirection immédiate vers la page de connexion client
     if (!window.isUserLoggedIn) {
-        showToast("Veuillez vous connecter pour ajouter cette annonce à vos favoris.", "error");
-        setTimeout(() => {
-            window.location.href = window.loginUrl || '/login';
-        }, 800);
+        window.location.href = btn.dataset.connexion || window.loginUrl || '/login';
         return;
     }
 
@@ -61,22 +58,28 @@ async function toggleFav(btn) {
     const annonceId = btn.getAttribute('data-ad-id') || (card ? card.getAttribute('data-ad-id') : '');
     if (!annonceId) return;
 
-    const endpoint = (window.marketplaceRoutes && window.marketplaceRoutes.favToggle) || '/favoris/toggle';
+    const endpoint = btn.dataset.url || (window.marketplaceRoutes && window.marketplaceRoutes.favToggle) || '/favoris/toggle';
 
     try {
         btn.disabled = true;
         const response = await fetch(endpoint, {
             method: 'POST',
+            credentials: 'same-origin',
             headers: {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
                 'X-CSRF-TOKEN': getCsrfToken(),
             },
             body: JSON.stringify({ annonce_id: parseInt(annonceId, 10) }),
         });
 
         if (response.status === 401) {
-            window.location.href = window.loginUrl || '/login';
+            window.location.href = btn.dataset.connexion || window.loginUrl || '/login';
+            return;
+        }
+        if (response.status === 419) {
+            showToast(window.T && window.T['Votre session a expiré. Rechargez la page puis réessayez.'] || "Votre session a expiré. Rechargez la page puis réessayez.", "error");
             return;
         }
 
@@ -90,11 +93,13 @@ async function toggleFav(btn) {
         if (data.is_favorite) {
             btn.classList.add('text-red-500', 'active');
             btn.classList.remove('text-slate-500', 'text-on-surface-variant');
+            btn.setAttribute('aria-pressed', 'true');
             btn.title = 'Retirer des favoris';
             if (icon) icon.style.fontVariationSettings = "'FILL' 1";
         } else {
             btn.classList.remove('text-red-500', 'text-error', 'active');
             btn.classList.add('text-slate-500');
+            btn.setAttribute('aria-pressed', 'false');
             btn.title = 'Ajouter aux favoris';
             if (icon) icon.style.fontVariationSettings = "'FILL' 0";
         }

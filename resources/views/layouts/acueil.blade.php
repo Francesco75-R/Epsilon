@@ -13,6 +13,8 @@
             'Photo suivante' => __('Photo suivante'),
             'La taille totale des photos dépasse 30 Mo.' => __('La taille totale des photos dépasse 30 Mo.'),
             "Une des photos n'a pas pu être réduite et dépasse 10 Mo." => __("Une des photos n'a pas pu être réduite et dépasse 10 Mo."),
+            'Votre session a expiré. Rechargez la page puis réessayez.' => __('Votre session a expiré. Rechargez la page puis réessayez.'),
+            'Impossible de mettre à jour vos favoris. Réessayez.' => __('Impossible de mettre à jour vos favoris. Réessayez.'),
         ];
     @endphp
     <meta charset="utf-8">

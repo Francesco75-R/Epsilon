@@ -125,6 +125,26 @@ class AnnonceController extends Controller
         return view('annonces.show', compact('annonce'));
     }
 
+    public function connexionRequise(Request $request, Annonce $annonce, string $action)
+    {
+        abort_unless(Annonce::whereKey($annonce->getKey())->exists(), 404);
+
+        $fiche = route('annonces.show', $annonce);
+
+        if (Auth::check()) {
+            return redirect($fiche);
+        }
+
+        $request->session()->put('url.intended', $fiche);
+
+        $messages = [
+            'favori' => __('Connectez-vous pour ajouter cette annonce à vos favoris.'),
+            'signaler' => __('Connectez-vous pour signaler cette annonce.'),
+        ];
+
+        return redirect()->route('login')->with('info', $messages[$action]);
+    }
+
     public function edit(Annonce $annonce)
     {
         Gate::authorize('update', $annonce);

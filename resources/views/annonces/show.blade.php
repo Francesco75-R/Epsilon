@@ -126,8 +126,13 @@
 
                     <button type="button"
                             data-ad-id="{{ $annonce->id }}"
+                            data-favori
+                            data-url="{{ route('favoris.toggle') }}"
+                            data-connexion="{{ Auth::check() ? route('annonces.connexion-requise', [$annonce, 'favori']) : route('annonces.connexion-requise', [$annonce, 'favori']) }}"
                             onclick="toggleFav(this)"
                             class="fav-btn {{ $isFav ? 'active text-red-500 border-red-200 bg-red-50' : 'text-slate-600 border-slate-200 bg-white' }} p-3 rounded-xl border hover:text-red-500 transition cursor-pointer"
+                            aria-pressed="{{ $isFav ? 'true' : 'false' }}"
+                            aria-label="{{ $isFav ? __('Retirer des favoris') : __('Ajouter aux favoris') }}"
                             title="{{ $isFav ? __('Retirer des favoris') : __('Ajouter aux favoris') }}">
                         <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' {{ $isFav ? '1' : '0' }};">favorite</span>
                     </button>
@@ -163,6 +168,11 @@
 
 @push('scripts')
 <script>
+    if (location.hash === '#signaler') {
+        var reportButton = document.querySelector('[data-signaler]') || document.querySelector('[onclick*="openSignalementForSingleAd"]');
+        if (reportButton) reportButton.click();
+    }
+
     function openSignalementForSingleAd(id, titre, photoUrl) {
         if (!window.isUserLoggedIn) {
             showToast(@js(__('Veuillez vous connecter pour signaler cette annonce.')), "info");

@@ -82,6 +82,7 @@
 <article class="ac" data-mode="{{ $mode }}" data-annonce-id="{{ $ad->id }}" data-image="{{ $coverUrl }}">
     @if($mode !== 'vendeur')
         <button type="button" class="ac-preview-trigger" data-apercu-trigger
+                @guest data-invite-signaler="{{ route('annonces.connexion-requise', [$ad, 'signaler']) }}" @endguest
                 aria-label="{{ __('Ouvrir l\'aperçu de :annonce', ['annonce' => $ad->titre]) }}"
                 aria-haspopup="dialog" aria-controls="epsilon-apercu-{{ $ad->id }}"></button>
     @endif
@@ -96,13 +97,27 @@
         </div>
 
         @if($mode !== 'vendeur')
-        <button type="button" class="ac-fav fav-btn {{ $isFav ? 'active text-red-500' : 'text-slate-500' }}"
-                data-ad-id="{{ $ad->id }}"
-                aria-label="{{ $isFav ? __('Retirer des favoris') : __('Ajouter aux favoris') }}"
-                title="{{ $isFav ? __('Retirer des favoris') : __('Ajouter aux favoris') }}"
-                onclick="event.stopPropagation(); toggleFav(this)">
-            <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
-        </button>
+        @guest
+            <a href="{{ route('annonces.connexion-requise', [$ad, 'favori']) }}"
+               class="ac-fav fav-btn {{ $isFav ? 'active text-red-500' : 'text-slate-500' }}"
+               data-favori-invite data-ad-id="{{ $ad->id }}"
+               aria-label="{{ __('Se connecter pour ajouter aux favoris') }}"
+               title="{{ __('Se connecter pour ajouter aux favoris') }}"
+               onclick="event.stopPropagation();">
+                <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+            </a>
+        @else
+            <button type="button" class="ac-fav fav-btn {{ $isFav ? 'active text-red-500' : 'text-slate-500' }}"
+                    data-favori data-ad-id="{{ $ad->id }}"
+                    data-url="{{ route('favoris.toggle') }}"
+                    data-connexion="{{ route('annonces.connexion-requise', [$ad, 'favori']) }}"
+                    aria-pressed="{{ $isFav ? 'true' : 'false' }}"
+                    aria-label="{{ $isFav ? __('Retirer des favoris') : __('Ajouter aux favoris') }}"
+                    title="{{ $isFav ? __('Retirer des favoris') : __('Ajouter aux favoris') }}"
+                    onclick="event.stopPropagation();">
+                <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+            </button>
+        @endguest
         @endif
 
         @if($nbPhotos >= 2)
@@ -170,6 +185,7 @@
 @once
 <script>
 document.addEventListener('click', function (e) {
+    if (e.target instanceof Element && e.target.closest('[data-favori], [data-favori-invite]')) return;
     var carte = e.target.closest('[data-mode="vendeur"]');
     if (carte && !e.target.closest('[data-galerie-badge]')) { return; }
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

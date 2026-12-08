@@ -232,6 +232,11 @@ Route::get('/livraison/valider/{delivery_token}', [LivraisonController::class, '
 Route::post('/livraison/valider/{delivery_token}', [LivraisonController::class, 'validateCode'])->middleware('throttle:delivery-code')->name('livraison.validate');
 
 // Fiche publique d'annonce & comptage des vues anti-spam
+Route::get('/annonces/{annonce}/connexion-requise/{action}', [AnnonceController::class, 'connexionRequise'])
+    ->whereNumber('annonce')
+    ->whereIn('action', ['favori', 'signaler'])
+    ->middleware('throttle:30,1')
+    ->name('annonces.connexion-requise');
 Route::get('/annonces/{id}', [AnnonceController::class, 'show'])->whereNumber('id')->name('annonces.show');
 Route::get('/annonces/{annonce}/photos', [AnnonceController::class, 'photos'])->whereNumber('annonce')->name('annonces.photos');
 Route::post('/annonces/{id}/vue', [AnnonceController::class, 'recordView'])->whereNumber('id')->name('annonces.view');

@@ -66,6 +66,11 @@ $isFav = in_array((int) $ad->id, $userFavoriIds ?? [], true);
         <!-- Bouton Favoris -->
         <button type="button"
             data-ad-id="{{ $ad->id }}"
+            data-favori
+            data-url="{{ route('favoris.toggle') }}"
+            data-connexion="{{ route('annonces.connexion-requise', [$ad, 'favori']) }}"
+            aria-pressed="{{ $isFav ? 'true' : 'false' }}"
+            aria-label="{{ $isFav ? __('Retirer des favoris') : __('Ajouter aux favoris') }}"
             class="fav-btn {{ $isFav ? 'active text-red-500' : 'text-slate-500 hover:text-red-500' }} absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur-md hover:bg-white flex items-center justify-center transition-all shadow-sm cursor-pointer z-10"
             onclick="event.stopPropagation(); toggleFav(this);"
             title="{{ $isFav ? __('Retirer des favoris') : __('Ajouter aux favoris') }}">
