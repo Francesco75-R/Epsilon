@@ -57,6 +57,11 @@ class SousCommande extends Model
         return $this->hasMany(CommandeItem::class, 'sous_commande_id');
     }
 
+    public function avisVendeur(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(\App\Models\AvisVendeur::class, 'sous_commande_id');
+    }
+
     public function remboursements()
     {
         return $this->hasMany(Remboursement::class, 'sous_commande_id');

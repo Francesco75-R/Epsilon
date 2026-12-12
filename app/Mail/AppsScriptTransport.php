@@ -52,24 +52,34 @@ class AppsScriptTransport extends AbstractTransport
         }
 
         $replyTo = $email->getReplyTo()[0] ?? null;
+        $replyToAddress = $replyTo?->getAddress();
 
         foreach ($message->getEnvelope()->getRecipients() as $recipient) {
             try {
+                $payload = [
+                    'secret'       => $this->secret,
+                    'to'           => $recipient->getAddress(),
+                    'subject'      => (string) $email->getSubject(),
+                    'html'         => $html,
+                    'text'         => $text,
+                    'fromName'     => $this->fromName,
+                    'attachments'  => $attachments,
+                    'inlineImages' => $inline,
+                ];
+
+                if (trim($text) !== '') {
+                    $payload['textBody'] = $text;
+                }
+
+                if (is_string($replyToAddress) && trim($replyToAddress) !== '') {
+                    $payload['replyTo'] = $replyToAddress;
+                }
+
                 $response = Http::timeout($this->timeout)
                     ->connectTimeout(5)
                     ->asJson()
                     ->acceptJson()
-                    ->post($this->url, [
-                        'secret'       => $this->secret,
-                        'to'           => $recipient->getAddress(),
-                        'subject'      => (string) $email->getSubject(),
-                        'html'         => $html,
-                        'text'         => $text,
-                        'fromName'     => $this->fromName,
-                        'replyTo'      => $replyTo?->getAddress(),
-                        'attachments'  => $attachments,
-                        'inlineImages' => $inline,
-                    ]);
+                    ->post($this->url, $payload);
             } catch (ConnectionException) {
                 throw new TransportException('AppsScript : échec de connexion au service.');
             }

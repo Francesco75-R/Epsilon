@@ -143,7 +143,7 @@
                     <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl admin-text-sub min-w-0">
                         <div class="flex items-center gap-2.5 min-w-0">
                             <span class="material-symbols-outlined text-[19px] admin-text-muted flex-shrink-0">routine</span>
-                            <span class="text-[12px] font-medium truncate">{{ __('Luminosité') }}</span>
+                            <span class="text-[12px] font-medium truncate">{{ __('Mode') }}</span>
                         </div>
                         <div class="flex items-center p-0.5 rounded-full shell-chip flex-shrink-0">
                             <button id="btn-theme-light" onclick="setAdminTheme('light', event)" class="w-8 h-8 flex items-center justify-center rounded-full transition cursor-pointer" title="{{ __('Mode clair') }}" aria-label="{{ __('Mode clair') }}" type="button">
@@ -361,7 +361,7 @@
                 <div class="flex items-center justify-between gap-2 px-3 py-2 mt-1 rounded-xl client-text-sub min-w-0">
                     <div class="flex items-center gap-2.5 min-w-0">
                         <span class="material-symbols-outlined text-[19px] client-text-muted flex-shrink-0">routine</span>
-                        <span class="text-[12px] font-medium truncate">{{ __('Luminosité') }}</span>
+                        <span class="text-[12px] font-medium truncate">{{ __('Mode') }}</span>
                     </div>
                     <div class="flex items-center p-0.5 rounded-full shell-chip flex-shrink-0">
                         <button id="btn-client-theme-light" onclick="setClientTheme('light', event)" class="w-8 h-8 flex items-center justify-center rounded-full transition cursor-pointer" title="{{ __('Mode clair') }}" aria-label="{{ __('Mode clair') }}" type="button">

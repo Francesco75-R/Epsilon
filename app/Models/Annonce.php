@@ -28,6 +28,9 @@ class Annonce extends Model
         'prix' => 'integer',
         'stock' => 'integer',
         'vues' => 'integer',
+        'avis_count' => 'integer',
+        'avis_moyenne' => 'float',
+        'score_classement' => 'float',
     ];
 
     public function photoUrl(string $path): string
@@ -94,6 +97,14 @@ class Annonce extends Model
     public function commandeItems()
     {
         return $this->hasMany(CommandeItem::class, 'annonce_id');
+    }
+
+    /**
+     * Avis associés à cette annonce.
+     */
+    public function avis()
+    {
+        return $this->hasMany(AvisAnnonce::class, 'annonce_id');
     }
 
     /**

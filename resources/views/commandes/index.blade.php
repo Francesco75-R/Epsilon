@@ -3,6 +3,7 @@
 @section('title', __('Mes commandes') . ' - Epsilon Marketplace')
 
 @section('content')
+@php($avisService = app(\App\Services\AvisService::class))
 <div class="space-y-5">
     @if(session('warning'))
     <x-dashboard.card class="border-l-4 border-amber-500 flex items-start gap-3" padding="p-4">
@@ -192,6 +193,141 @@
                                     <span class="material-symbols-outlined text-[16px]">verified</span>
                                     <span>{{ __('Livraison validée le :date • Fonds libérés au vendeur.', ['date' => $sc->livree_at?->format('d/m/Y à H:i') ?? '-']) }}</span>
                                 </p>
+                            @endif
+
+                            @php
+                                $avisVendeur = $sc->avisVendeur;
+                                $peutModifierAvis = $avisVendeur
+                                    && $avisService->raisonRefusModification(auth()->user(), $sc, $avisVendeur) === null;
+                                $peutNoterCommande = ! $avisVendeur
+                                    && $avisService->raisonRefus(auth()->user(), $sc) === null;
+                                $avisFormHasErrors = $errors->has('avis')
+                                    || $errors->has('vendeur_note')
+                                    || $errors->has('items')
+                                    || $sc->items->contains(fn ($item) => $errors->has("items.{$item->id}.note"));
+                            @endphp
+                            @if($avisFormHasErrors)
+                                <div class="space-y-1">
+                                    @error('avis')
+                                        <p class="text-xs font-semibold text-rose-700 dark:text-rose-300">{{ $message }}</p>
+                                    @enderror
+                                    @error('vendeur_note')
+                                        <p class="text-xs font-semibold text-rose-700 dark:text-rose-300">{{ $message }}</p>
+                                    @enderror
+                                    @error('items')
+                                        <p class="text-xs font-semibold text-rose-700 dark:text-rose-300">{{ $message }}</p>
+                                    @enderror
+                                    @foreach($sc->items as $item)
+                                        @error("items.{$item->id}.note")
+                                            <p class="text-xs font-semibold text-rose-700 dark:text-rose-300">{{ $message }}</p>
+                                        @enderror
+                                    @endforeach
+                                </div>
+                            @endif
+                            @if($avisVendeur)
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <x-dashboard.badge tone="emerald" icon="star">
+                                        {{ __('Avis publié') }} — {{ $avisVendeur->note }}/5
+                                    </x-dashboard.badge>
+                                    @if($peutModifierAvis)
+                                        <button type="button" popovertarget="avis-form-{{ $sc->id }}"
+                                                class="px-3.5 min-h-[44px] rounded-xl shell-chip client-text-main text-xs font-bold transition">
+                                            {{ __('Modifier mon avis') }}
+                                        </button>
+                                    @endif
+                                </div>
+                            @elseif($peutNoterCommande)
+                                <button type="button" popovertarget="avis-form-{{ $sc->id }}"
+                                        class="px-3.5 min-h-[44px] rounded-xl shell-chip client-text-main text-xs font-bold transition">
+                                    {{ __('Noter cette commande') }}
+                                </button>
+                            @endif
+
+                            @if($peutModifierAvis || $peutNoterCommande)
+                                <div id="avis-form-{{ $sc->id }}" popover="auto"
+                                     class="shell-chip rounded-2xl p-4 space-y-4">
+                                    <div class="flex items-center justify-between gap-3">
+                                        <h3 class="text-sm font-extrabold client-text-main">
+                                            {{ $avisVendeur ? __('Modifier mon avis') : __('Noter cette commande') }}
+                                        </h3>
+                                        <button type="button" popovertarget="avis-form-{{ $sc->id }}" popovertargetaction="hide"
+                                                class="px-3 min-h-[44px] rounded-xl shell-chip client-text-main text-xs font-bold">
+                                            {{ __('Fermer') }}
+                                        </button>
+                                    </div>
+                                    <form action="{{ route($avisVendeur ? 'avis.update' : 'avis.store', $sc) }}" method="POST" class="space-y-4">
+                                        @csrf
+                                        @if($avisVendeur)
+                                            @method('PUT')
+                                        @endif
+
+                                        @error('avis')
+                                            <p class="text-xs font-semibold text-rose-700 dark:text-rose-300">{{ $message }}</p>
+                                        @enderror
+                                        @error('items')
+                                            <p class="text-xs font-semibold text-rose-700 dark:text-rose-300">{{ $message }}</p>
+                                        @enderror
+
+                                        <div class="space-y-2">
+                                            <label class="block text-xs font-bold client-text-main">{{ __('Votre avis sur le vendeur (optionnel)') }}</label>
+                                            <div class="flex items-center gap-2">
+                                                @for($star = 1; $star <= 5; $star++)
+                                                    <label class="cursor-pointer text-amber-500">
+                                                        <input type="radio" name="vendeur_note" value="{{ $star }}" required
+                                                               @checked((string) old('vendeur_note', $avisVendeur?->note) === (string) $star)
+                                                               aria-label="{{ $star }}/5">
+                                                        <span aria-hidden="true">★</span>
+                                                    </label>
+                                                @endfor
+                                            </div>
+                                            @error('vendeur_note')
+                                                <p class="text-xs font-semibold text-rose-700 dark:text-rose-300">{{ $message }}</p>
+                                            @enderror
+                                            <textarea name="vendeur_commentaire" rows="3" maxlength="{{ config('avis.commentaire_max', 1000) }}"
+                                                      placeholder="{{ __('Votre avis sur le vendeur (optionnel)') }}"
+                                                      class="shell-input w-full rounded-xl px-3 py-2 text-xs outline-none">{{ old('vendeur_commentaire', $avisVendeur?->commentaire) }}</textarea>
+                                        </div>
+
+                                        @foreach($sc->items as $item)
+                                            @php
+                                                $noteArticle = old("items.{$item->id}.note", $item->avisAnnonce?->note);
+                                                $commentaireArticle = old("items.{$item->id}.commentaire", $item->avisAnnonce?->commentaire);
+                                            @endphp
+                                            <div class="space-y-2 border-t client-border-divider pt-3">
+                                                <p class="text-xs font-bold client-text-main">
+                                                    {{ $item->annonce?->titre ?? __('Article indisponible') }}
+                                                </p>
+                                                <div class="flex items-center gap-2">
+                                                    <label class="cursor-pointer client-text-muted">
+                                                        <input type="radio" name="items[{{ $item->id }}][note]" value=""
+                                                               @checked($noteArticle === null || $noteArticle === '')>
+                                                        <span aria-label="×">×</span>
+                                                    </label>
+                                                    @for($star = 1; $star <= 5; $star++)
+                                                        <label class="cursor-pointer text-amber-500">
+                                                            <input type="radio" name="items[{{ $item->id }}][note]" value="{{ $star }}"
+                                                                   @checked((string) $noteArticle === (string) $star)
+                                                                   aria-label="{{ $star }}/5">
+                                                            <span aria-hidden="true">★</span>
+                                                        </label>
+                                                    @endfor
+                                                </div>
+                                                @error("items.{$item->id}.note")
+                                                    <p class="text-xs font-semibold text-rose-700 dark:text-rose-300">{{ $message }}</p>
+                                                @enderror
+                                                <textarea name="items[{{ $item->id }}][commentaire]" rows="3"
+                                                          maxlength="{{ config('avis.commentaire_max', 1000) }}"
+                                                          placeholder="{{ __('Votre avis sur cet article (optionnel)') }}"
+                                                          class="shell-input w-full rounded-xl px-3 py-2 text-xs outline-none">{{ $commentaireArticle }}</textarea>
+                                            </div>
+                                        @endforeach
+
+                                        <button type="submit"
+                                                class="px-4 min-h-[44px] py-2 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white text-xs font-bold transition">
+                                            {{ __('Publier mon avis') }}
+                                        </button>
+                                    </form>
+                                </div>
                             @endif
                         </div>
                     @endforeach

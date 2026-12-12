@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\insert_users;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AnnonceController;
+use App\Http\Controllers\AvisController;
 use App\Http\Controllers\FavoriController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\PanierController;
@@ -195,6 +196,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/checkout/stripe/cancel/{commande?}', [CheckoutController::class, 'stripeCancel'])->whereNumber('commande')->name('checkout.stripe.cancel');
     Route::get('/dashboard/commandes', [CheckoutController::class, 'index'])->name('commandes.index');
     Route::get('/dashboard/commandes/{commande}/recu', [CheckoutController::class, 'downloadReceipt'])->whereNumber('commande')->name('commandes.receipt');
+    Route::post('/sous-commandes/{sousCommande}/avis', [AvisController::class, 'store'])->name('avis.store');
+    Route::put('/sous-commandes/{sousCommande}/avis', [AvisController::class, 'update'])->name('avis.update');
     Route::post('/dashboard/commandes/sous-commande/{id}/expedier', [LivraisonController::class, 'markInDelivery'])->whereNumber('id')->middleware('throttle:listings-write')->name('livraison.mark-shipping');
     Route::post('/dashboard/commandes/sous-commande/{id}/litige', [LivraisonController::class, 'openDispute'])->whereNumber('id')->middleware('throttle:listings-write')->name('sous_commandes.litige');
 

@@ -27,7 +27,9 @@ class CheckoutController extends Controller
 
         $commandes = Commande::with([
             'sousCommandes.vendeur',
+            'sousCommandes.avisVendeur',
             'sousCommandes.items.annonce',
+            'sousCommandes.items.avisAnnonce',
             'sousCommandes.remboursements',
             'sousCommandes.litiges',
         ])

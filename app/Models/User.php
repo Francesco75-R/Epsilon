@@ -58,6 +58,9 @@ class User extends Authenticatable
             'password' => 'hashed',
             'solde_en_attente' => 'decimal:2',
             'solde_disponible' => 'decimal:2',
+            'vendeur_avis_count' => 'integer',
+            'vendeur_avis_moyenne' => 'float',
+            'vendeur_score' => 'float',
         ];
     }
 
@@ -171,6 +174,14 @@ class User extends Authenticatable
     public function sousCommandesVendeur()
     {
         return $this->hasMany(SousCommande::class, 'vendeur_id');
+    }
+
+    /**
+     * Avis vendeur reçus par cet utilisateur.
+     */
+    public function avisRecus()
+    {
+        return $this->hasMany(AvisVendeur::class, 'vendeur_id');
     }
 
     /**

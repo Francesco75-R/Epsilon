@@ -32,4 +32,9 @@ class CommandeItem extends Model
     {
         return $this->belongsTo(Annonce::class, 'annonce_id');
     }
+
+    public function avisAnnonce(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(\App\Models\AvisAnnonce::class, 'commande_item_id');
+    }
 }
