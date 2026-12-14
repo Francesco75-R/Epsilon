@@ -3,7 +3,9 @@
 @section('title', __('Mes commandes') . ' - Epsilon Marketplace')
 
 @section('content')
-@php($avisService = app(\App\Services\AvisService::class))
+@php
+    $avisService = app(\App\Services\AvisService::class);
+@endphp
 <div class="space-y-5">
     @if(session('warning'))
     <x-dashboard.card class="border-l-4 border-amber-500 flex items-start gap-3" padding="p-4">
