@@ -30,6 +30,7 @@ use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminForgotPasswordController;
 use App\Http\Controllers\AdminResetPasswordController;
 use App\Http\Controllers\admin;
+use App\Http\Controllers\PageInfoController;
 
 /*
 |--------------------------------------------------------------------------
@@ -45,6 +46,10 @@ use App\Http\Controllers\admin;
 Route::get('/', [AnnonceController::class, 'index'])
     ->middleware('throttle:search')
     ->name('home');
+
+// Pages institutionnelles du footer (À propos & Sécurité / Conseils)
+Route::get('/a-propos', [PageInfoController::class, 'aPropos'])->name('pages.a-propos');
+Route::get('/securite-conseils', [PageInfoController::class, 'securiteConseils'])->name('pages.securite-conseils');
 
 // Changement de langue global (fr, en, de, es, zh)
 Route::get('/lang/{locale}', function (Request $request, string $locale) {

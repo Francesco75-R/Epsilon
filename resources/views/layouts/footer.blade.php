@@ -45,23 +45,27 @@
 
             <!-- Colonne 2 : À propos -->
             <div>
-                <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-4">{{ __('À propos') }}</h4>
+                <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-4">
+                    <a class="hover:text-emerald-400 transition-colors" href="{{ route('pages.a-propos') }}">{{ __('À propos') }}</a>
+                </h4>
                 <ul class="space-y-3">
-                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="#">{{ __('Qui sommes-nous ?') }}</a></li>
-                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="#">{{ __('Carrières & Recrutement') }}</a></li>
-                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="#">{{ __('Espace Presse') }}</a></li>
-                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="#">{{ __('Engagements RSE & Éthique') }}</a></li>
+                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="{{ route('pages.a-propos') }}#qui-sommes-nous">{{ __('Qui sommes-nous ?') }}</a></li>
+                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="{{ route('pages.a-propos') }}#carrieres-recrutement">{{ __('Carrières & Recrutement') }}</a></li>
+                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="{{ route('pages.a-propos') }}#espace-presse">{{ __('Espace Presse') }}</a></li>
+                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="{{ route('pages.a-propos') }}#engagements-rse">{{ __('Engagements RSE & Éthique') }}</a></li>
                 </ul>
             </div>
 
             <!-- Colonne 3 : Sécurité & Conseils -->
             <div>
-                <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-4">{{ __('Sécurité & Conseils') }}</h4>
+                <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-4">
+                    <a class="hover:text-emerald-400 transition-colors" href="{{ route('pages.securite-conseils') }}">{{ __('Sécurité & Conseils') }}</a>
+                </h4>
                 <ul class="space-y-3">
-                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="#">{{ __('Conseils d\'achat sécurisé') }}</a></li>
-                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="#">{{ __('Éviter les arnaques') }}</a></li>
-                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="#">{{ __('Garantie de paiement') }}</a></li>
-                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="#">{{ __('Centre d\'aide & FAQ') }}</a></li>
+                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="{{ route('pages.securite-conseils') }}#conseils-achat">{{ __('Conseils d\'achat sécurisé') }}</a></li>
+                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="{{ route('pages.securite-conseils') }}#eviter-arnaques">{{ __('Éviter les arnaques') }}</a></li>
+                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="{{ route('pages.securite-conseils') }}#garantie-paiement">{{ __('Garantie de paiement') }}</a></li>
+                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="{{ route('pages.securite-conseils') }}#centre-aide-faq">{{ __('Centre d\'aide & FAQ') }}</a></li>
                 </ul>
             </div>
 
@@ -69,11 +73,11 @@
             <div>
                 <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-4">{{ __('Catégories Populaires') }}</h4>
                 <ul class="space-y-3">
-                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="#listing-feed" onclick="filterCategory('vehicules', document.querySelectorAll('.tab-btn')[1])">{{ __('Véhicules d\'occasion') }}</a></li>
-                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="#listing-feed" onclick="filterCategory('immo', document.querySelectorAll('.tab-btn')[2])">{{ __('Immobilier & Terrains') }}</a></li>
-                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="?categorie=electronique#listing-feed">{{ __('Électronique') }}</a></li>
-                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="?categorie=mode-beaute#listing-feed">{{ __('Mode & Beauté') }}</a></li>
-                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="?categorie=services#listing-feed">{{ __('Services') }}</a></li>
+                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="{{ route('home', ['categorie' => 'vehicules']) }}#listing-feed">{{ __('Véhicules d\'occasion') }}</a></li>
+                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="{{ route('home', ['categorie' => 'immobilier']) }}#listing-feed">{{ __('Immobilier & Terrains') }}</a></li>
+                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="{{ route('home', ['categorie' => 'electronique']) }}#listing-feed">{{ __('Électronique') }}</a></li>
+                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="{{ route('home', ['categorie' => 'mode-beaute']) }}#listing-feed">{{ __('Mode & Beauté') }}</a></li>
+                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="{{ route('home', ['categorie' => 'services']) }}#listing-feed">{{ __('Services') }}</a></li>
                 </ul>
             </div>
 
@@ -81,9 +85,9 @@
             <div>
                 <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-4">{{ __('Assistance & Confiance') }}</h4>
                 <ul class="space-y-3 mb-6">
-                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="#">{{ __('Support client 7j/7') }}</a></li>
-                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="#">{{ __('Signaler un abus') }}</a></li>
-                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="#">{{ __('Nous contacter') }}</a></li>
+                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="{{ route('pages.securite-conseils') }}#centre-aide-faq">{{ __('Support client 7j/7') }}</a></li>
+                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="https://wa.me/22870756785?text={{ rawurlencode(__('Bonjour Epsilon, je souhaite vous proposer une idée de développement : ')) }}" target="_blank" rel="noopener noreferrer">{{ __('Nous fournir des idées de développement') }}</a></li>
+                    <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors" href="https://wa.me/22870756785" target="_blank" rel="noopener noreferrer">{{ __('Nous contacter') }}</a></li>
                     <li><a class="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors flex items-center gap-1.5" href="{{ route('admin.login') }}" title="{{ __('Connexion sécurisée administration') }}">
                             <span class="material-symbols-outlined text-[20px]">key</span>
                             <span>{{ __('Connexion sécurisée') }}</span>
