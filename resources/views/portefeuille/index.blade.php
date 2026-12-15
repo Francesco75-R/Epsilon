@@ -16,8 +16,8 @@
         <div class="flex items-start gap-3">
             <span class="material-symbols-outlined text-amber-500 text-[22px] mt-0.5">warning</span>
             <div class="text-xs space-y-0.5">
-                <p class="font-extrabold client-text-main">{{ __('RIB manquant ⚠️ — Aucun virement automatique configuré') }}</p>
-                <p class="client-text-sub">{{ __('Ajoutez votre compte bancaire dans « Mes infos » pour déclencher les virements automatiques après livraison.') }}</p>
+                <p class="font-extrabold client-text-main">{{ __('RIB manquant ⚠️') }}</p>
+                <p class="client-text-sub">{{ __('Ajoutez votre compte bancaire dans « Mes infos » pour pouvoir demander un virement après livraison.') }}</p>
             </div>
         </div>
         <a href="{{ route('mes-infos.index') }}" class="px-4 min-h-[44px] py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs inline-flex items-center justify-center gap-1.5 flex-shrink-0">

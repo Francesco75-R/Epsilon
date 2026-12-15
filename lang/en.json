@@ -79,7 +79,7 @@
     "Ajouter dans Mes infos": "Add in My details",
     "Ajouter mon RIB dans Mes infos": "Add my bank details in My details",
     "Ajoutez jusqu'à 5 photos réelles sous plusieurs angles et placez la photo la plus lumineuse en 1ère position (Couverture) grâce au glisser-déposer.": "Add up to 5 real photos from different angles and place the brightest one in 1st position (Cover) using drag & drop.",
-    "Ajoutez votre compte bancaire dans « Mes infos » pour déclencher les virements automatiques après livraison.": "Add your bank account in \"My details\" to trigger automatic payouts after delivery.",
+    "Ajoutez votre compte bancaire dans « Mes infos » pour pouvoir demander un virement après livraison.": "Add your bank account in \"My details\" to request a payout after delivery.",
     "Ajoutez votre RIB ci-dessous pour recevoir vos virements automatiquement après chaque livraison confirmée.": "Add your bank account below to automatically receive payouts after each confirmed delivery.",
     "Ajustez vos quantités dans la limite du stock disponible indiqué par chaque vendeur.": "Adjust your quantities within the available stock specified by each seller.",
     "alerte(s)": "alert(s)",
@@ -1829,5 +1829,8 @@
     "Votre avis sur le vendeur (optionnel)": "Your review of the seller (optional)",
     "Votre avis sur cet article (optionnel)": "Your review of this item (optional)",
     "Publier mon avis": "Submit my review",
-    "Article indisponible": "Item unavailable"
+    "Article indisponible": "Item unavailable",
+    "Note :note sur 5": "Rated :note out of 5",
+    ":count avis|:count avis": ":count review|:count reviews",
+    "Pas encore d'avis": "No reviews yet"
 }

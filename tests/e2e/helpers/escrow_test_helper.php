@@ -72,6 +72,7 @@ function cleanupTestEntities(): array
     }
 
     if (!empty($testUserIds)) {
+        DB::table('favoris')->whereIn('user_id', $testUserIds)->delete();
         DB::table('payouts')->whereIn('user_id', $testUserIds)->delete();
         DB::table('vendeur_comptes_bancaires')->whereIn('user_id', $testUserIds)->delete();
         DB::table('paniers')->whereIn('user_id', $testUserIds)->delete();
@@ -452,6 +453,138 @@ try {
 
         case 'reconcile':
             echo json_encode(LedgerService::reconcileReport(), JSON_THROW_ON_ERROR) . PHP_EOL;
+            break;
+
+        case 'etoiles-setup':
+            $defaultConn = (string) config('database.default');
+            $defaultHost = (string) config("database.connections.{$defaultConn}.host");
+            if ($defaultConn !== 'sqlite' && !in_array($defaultHost, ['127.0.0.1', 'localhost'], true)) {
+                echo json_encode(['skip' => 'Base non locale : test ignoré'], JSON_THROW_ON_ERROR) . PHP_EOL;
+                exit(0);
+            }
+
+            if (
+                !\Illuminate\Support\Facades\Schema::hasColumn('annonces', 'avis_count')
+                || !\Illuminate\Support\Facades\Schema::hasColumn('users', 'vendeur_avis_count')
+            ) {
+                echo json_encode(['skip' => 'Colonnes du lot 1 absentes'], JSON_THROW_ON_ERROR) . PHP_EOL;
+                exit(0);
+            }
+
+            cleanupTestEntities();
+
+            $suffix = uniqid();
+            $passwordPlain = 'TestPassword123!';
+            $hash = Hash::make($passwordPlain);
+
+            $vendeurA = User::create([
+                'nom' => 'Alpha',
+                'prenom' => 'Kofi',
+                'email' => "pw_escrow_etoiles_a_{$suffix}@epsilon.test",
+                'telephone' => '+2289061' . random_int(1000, 9999),
+                'password' => $hash,
+                'profil' => 'vendeur',
+                'email_verified_at' => now(),
+                'statut_verification' => 'verifie',
+            ]);
+            DB::table('users')->where('id', $vendeurA->id)->update([
+                'vendeur_avis_count' => 8,
+                'vendeur_avis_moyenne' => 4.60,
+            ]);
+
+            $vendeurB = User::create([
+                'nom' => 'Beta',
+                'prenom' => 'Ama',
+                'email' => "pw_escrow_etoiles_b_{$suffix}@epsilon.test",
+                'telephone' => '+2289062' . random_int(1000, 9999),
+                'password' => $hash,
+                'profil' => 'vendeur',
+                'email_verified_at' => now(),
+                'statut_verification' => 'verifie',
+            ]);
+            DB::table('users')->where('id', $vendeurB->id)->update([
+                'vendeur_avis_count' => 12,
+                'vendeur_avis_moyenne' => 4.20,
+            ]);
+
+            $acheteur = User::create([
+                'nom' => 'Acheteur',
+                'prenom' => 'Paul',
+                'email' => "pw_escrow_etoiles_buyer_{$suffix}@epsilon.test",
+                'telephone' => '+2289063' . random_int(1000, 9999),
+                'password' => $hash,
+                'profil' => 'client',
+                'email_verified_at' => now(),
+                'statut_verification' => 'verifie',
+            ]);
+
+            $annonceNotee = Annonce::create([
+                'user_id' => $vendeurA->id,
+                'titre' => "Article Etoiles {$suffix}",
+                'categorie' => 'Electronique',
+                'etat' => 'Neuf',
+                'lieu' => 'Lomé',
+                'photos' => [],
+                'prix' => 25000,
+                'stock' => 4,
+                'description' => 'Annonce notée pour test E2E étoiles.',
+            ]);
+            DB::table('annonces')->where('id', $annonceNotee->id)->update([
+                'avis_count' => 53,
+                'avis_moyenne' => 3.50,
+            ]);
+
+            $annonceSansAvis = Annonce::create([
+                'user_id' => $vendeurA->id,
+                'titre' => "Article Sans Avis {$suffix}",
+                'categorie' => 'Electronique',
+                'etat' => 'Neuf',
+                'lieu' => 'Lomé',
+                'photos' => [],
+                'prix' => 12000,
+                'stock' => 2,
+                'description' => 'Annonce sans avis pour test E2E étoiles.',
+            ]);
+
+            $annonceB = Annonce::create([
+                'user_id' => $vendeurB->id,
+                'titre' => "Article Beta {$suffix}",
+                'categorie' => 'Electronique',
+                'etat' => 'Neuf',
+                'lieu' => 'Lomé',
+                'photos' => [],
+                'prix' => 15000,
+                'stock' => 3,
+                'description' => 'Annonce vendeur B pour test E2E étoiles.',
+            ]);
+
+            DB::table('favoris')->insert([
+                'user_id' => $acheteur->id,
+                'annonce_id' => $annonceNotee->id,
+                'vu' => true,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            echo json_encode([
+                'password' => $passwordPlain,
+                'vendeurA' => ['id' => $vendeurA->id, 'email' => $vendeurA->email],
+                'vendeurB' => ['id' => $vendeurB->id, 'email' => $vendeurB->email],
+                'acheteur' => ['id' => $acheteur->id, 'email' => $acheteur->email],
+                'annonceNotee' => ['id' => $annonceNotee->id, 'titre' => $annonceNotee->titre],
+                'annonceSansAvis' => ['id' => $annonceSansAvis->id, 'titre' => $annonceSansAvis->titre],
+                'annonceB' => ['id' => $annonceB->id, 'titre' => $annonceB->titre],
+            ], JSON_THROW_ON_ERROR) . PHP_EOL;
+            break;
+
+        case 'etoiles-cleanup':
+            $defaultConn = (string) config('database.default');
+            $defaultHost = (string) config("database.connections.{$defaultConn}.host");
+            if ($defaultConn !== 'sqlite' && !in_array($defaultHost, ['127.0.0.1', 'localhost'], true)) {
+                echo json_encode(['skip' => 'Base non locale : nettoyage ignoré'], JSON_THROW_ON_ERROR) . PHP_EOL;
+                exit(0);
+            }
+            echo json_encode(cleanupTestEntities(), JSON_THROW_ON_ERROR) . PHP_EOL;
             break;
 
         case 'cleanup':

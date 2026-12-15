@@ -6,7 +6,10 @@
 <div class="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-14 space-y-8">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-            <p class="text-sm font-bold text-secondary">{{ __('Boutique de') }} {{ $vendeur->prenom }} {{ $vendeur->nom }}</p>
+            <div class="boutique-ligne">
+                <p class="text-sm font-bold text-secondary">{{ __('Boutique de') }} {{ $vendeur->prenom }} {{ $vendeur->nom }}</p>
+                <x-avis.etoiles :moyenne="$vendeur->vendeur_avis_moyenne" :nombre="$vendeur->vendeur_avis_count" taille="md" />
+            </div>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-primary mt-1">{{ __('Annonces du vendeur') }}</h1>
         </div>
         <p class="text-sm font-semibold text-on-surface-variant">

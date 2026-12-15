@@ -69,7 +69,7 @@
     "Ajouter dans Mes infos": "在我的信息中添加",
     "Ajouter mon RIB dans Mes infos": "前往“我的信息”添加银行卡",
     "Ajoutez jusqu'à 5 photos réelles sous plusieurs angles et placez la photo la plus lumineuse en 1ère position (Couverture) grâce au glisser-déposer.": "最多添加5张不同角度的实物照片，并通过拖拽将最清晰的一张放在第1位（封面）。",
-    "Ajoutez votre compte bancaire dans « Mes infos » pour déclencher les virements automatiques après livraison.": "在“我的信息”中添加银行账户，即可在确认收货后自动打款。",
+    "Ajoutez votre compte bancaire dans « Mes infos » pour pouvoir demander un virement après livraison.": "在“我的信息”中添加银行账户，以便在送达后申请转账。",
     "Ajoutez votre RIB ci-dessous pour recevoir vos virements automatiquement après chaque livraison confirmée.": "在下方添加您的银行账户，每次确认送达后即可自动打款。",
     "Ajustez vos quantités dans la limite du stock disponible indiqué par chaque vendeur.": "请在卖家标注的可售库存范围内调整数量。",
     "alerte(s)": "条提醒",
@@ -1829,5 +1829,8 @@
     "Votre avis sur le vendeur (optionnel)": "您对卖家的评价（可选）",
     "Votre avis sur cet article (optionnel)": "您对此商品的评价（可选）",
     "Publier mon avis": "发布我的评价",
-    "Article indisponible": "商品不可用"
+    "Article indisponible": "商品不可用",
+    "Note :note sur 5": "评分 :note（满分 5）",
+    ":count avis|:count avis": ":count 条评价|:count 条评价",
+    "Pas encore d'avis": "暂无评价"
 }

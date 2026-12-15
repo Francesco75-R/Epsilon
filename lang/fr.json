@@ -79,7 +79,7 @@
     "Ajouter dans Mes infos": "Ajouter dans Mes infos",
     "Ajouter mon RIB dans Mes infos": "Ajouter mon RIB dans Mes infos",
     "Ajoutez jusqu'à 5 photos réelles sous plusieurs angles et placez la photo la plus lumineuse en 1ère position (Couverture) grâce au glisser-déposer.": "Ajoutez jusqu'à 5 photos réelles sous plusieurs angles et placez la photo la plus lumineuse en 1ère position (Couverture) grâce au glisser-déposer.",
-    "Ajoutez votre compte bancaire dans « Mes infos » pour déclencher les virements automatiques après livraison.": "Ajoutez votre compte bancaire dans « Mes infos » pour déclencher les virements automatiques après livraison.",
+    "Ajoutez votre compte bancaire dans « Mes infos » pour pouvoir demander un virement après livraison.": "Ajoutez votre compte bancaire dans « Mes infos » pour pouvoir demander un virement après livraison.",
     "Ajoutez votre RIB ci-dessous pour recevoir vos virements automatiquement après chaque livraison confirmée.": "Ajoutez votre RIB ci-dessous pour recevoir vos virements automatiquement après chaque livraison confirmée.",
     "Ajustez vos quantités dans la limite du stock disponible indiqué par chaque vendeur.": "Ajustez vos quantités dans la limite du stock disponible indiqué par chaque vendeur.",
     "alerte(s)": "alerte(s)",
@@ -1829,5 +1829,8 @@
     "Votre avis sur le vendeur (optionnel)": "Votre avis sur le vendeur (optionnel)",
     "Votre avis sur cet article (optionnel)": "Votre avis sur cet article (optionnel)",
     "Publier mon avis": "Publier mon avis",
-    "Article indisponible": "Article indisponible"
+    "Article indisponible": "Article indisponible",
+    "Note :note sur 5": "Note :note sur 5",
+    ":count avis|:count avis": ":count avis|:count avis",
+    "Pas encore d'avis": "Pas encore d'avis"
 }

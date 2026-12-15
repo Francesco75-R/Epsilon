@@ -79,7 +79,7 @@
     "Ajouter dans Mes infos": "In Meine Infos hinzufügen",
     "Ajouter mon RIB dans Mes infos": "Bankdaten in Meine Infos hinzufügen",
     "Ajoutez jusqu'à 5 photos réelles sous plusieurs angles et placez la photo la plus lumineuse en 1ère position (Couverture) grâce au glisser-déposer.": "Fügen Sie bis zu 5 echte Fotos aus verschiedenen Winkeln hinzu und ziehen Sie das beste Foto per Drag & Drop auf Position 1 (Titelbild).",
-    "Ajoutez votre compte bancaire dans « Mes infos » pour déclencher les virements automatiques après livraison.": "Fügen Sie Ihr Bankkonto unter \"Meine Infos\" hinzu, um automatische Auszahlungen auszulösen.",
+    "Ajoutez votre compte bancaire dans « Mes infos » pour pouvoir demander un virement après livraison.": "Fügen Sie Ihr Bankkonto unter \"Meine Infos\" hinzu, um nach der Lieferung eine Auszahlung beantragen zu können.",
     "Ajoutez votre RIB ci-dessous pour recevoir vos virements automatiquement après chaque livraison confirmée.": "Fügen Sie unten Ihr Bankkonto hinzu, um nach jeder bestätigten Lieferung automatisch Auszahlungen zu erhalten.",
     "Ajustez vos quantités dans la limite du stock disponible indiqué par chaque vendeur.": "Passen Sie Ihre Mengen im Rahmen des vom jeweiligen Verkäufer angegebenen Bestands an.",
     "alerte(s)": "Warnung(en)",
@@ -1829,5 +1829,8 @@
     "Votre avis sur le vendeur (optionnel)": "Ihre Bewertung zum Verkäufer (optional)",
     "Votre avis sur cet article (optionnel)": "Ihre Bewertung zu diesem Artikel (optional)",
     "Publier mon avis": "Bewertung veröffentlichen",
-    "Article indisponible": "Artikel nicht verfügbar"
+    "Article indisponible": "Artikel nicht verfügbar",
+    "Note :note sur 5": "Bewertung :note von 5",
+    ":count avis|:count avis": ":count Bewertung|:count Bewertungen",
+    "Pas encore d'avis": "Noch keine Bewertungen"
 }

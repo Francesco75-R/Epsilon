@@ -44,7 +44,7 @@
 
 /* Corps */
 .ac-body{display:flex;flex-direction:column;gap:.5rem;flex:1;padding:1rem 1.1rem 1.1rem}
-.ac-top-meta{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.ac-top-meta{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
 .ac-title{margin:0;font-size:1rem;font-weight:700;line-height:1.35}
 .ac-price{margin:0;font-size:1.25rem;font-weight:700;color:var(--ac-green);font-family:'JetBrains Mono',ui-monospace,monospace}
 .ac-price small{font-size:.75rem;font-weight:600;color:var(--ac-sub)}
@@ -135,6 +135,7 @@
     <div class="ac-body">
         <div class="ac-top-meta">
             <span class="ac-badge ac-badge--stock">{{ __('Stock') }} : {{ $stock }}</span>
+            <x-avis.etoiles :moyenne="$ad->avis_moyenne" :nombre="$ad->avis_count" />
         </div>
 
         <h3 class="ac-title">{{ $ad->titre }}</h3>

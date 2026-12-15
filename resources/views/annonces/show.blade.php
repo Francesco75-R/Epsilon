@@ -77,6 +77,9 @@
                     <span class="text-3xl font-black text-secondary">{{ number_format($annonce->prix, 0, ',', ' ') }}</span>
                     <span class="text-sm font-bold text-slate-500">FCFA</span>
                 </div>
+                <div class="avis-fiche">
+                    <x-avis.etoiles :moyenne="$annonce->avis_moyenne" :nombre="$annonce->avis_count" taille="md" />
+                </div>
 
                 <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 pt-1">
                     <span class="inline-flex items-center gap-1 font-medium text-slate-700">
