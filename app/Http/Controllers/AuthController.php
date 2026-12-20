@@ -326,7 +326,7 @@ class AuthController extends Controller
         $destination = redirect()->intended(route('dashboard'));
 
         return $destination
-            ->with('success', 'Félicitations ' . $user->prenom . ' ! Votre compte a été vérifié et créé avec succès. Bienvenue sur Epsilon !');
+            ->with('success', 'Félicitations ' . $user->prenom . ' ! Votre compte a été vérifié et créé avec succès. Bienvenue sur TogoTroc !');
     }
 
     /**

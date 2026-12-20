@@ -1,6 +1,6 @@
 @extends('layouts.admin', ['activeSection' => 'users'])
 
-@section('title', __('Gestion des Utilisateurs') . ' | Epsilon Admin')
+@section('title', __('Gestion des Utilisateurs') . ' | TogoTroc Admin')
 
 @section('content')
 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">

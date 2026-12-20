@@ -14,7 +14,7 @@
         mb_substr((string) ($adminAccount->prenom ?? 'A'), 0, 1, 'UTF-8')
         . mb_substr((string) ($adminAccount->nom ?? 'E'), 0, 1, 'UTF-8')
     );
-    $adminFullName = trim(($adminAccount->prenom ?? 'Admin') . ' ' . ($adminAccount->nom ?? 'Epsilon'));
+    $adminFullName = trim(($adminAccount->prenom ?? 'Admin') . ' ' . ($adminAccount->nom ?? 'TogoTroc'));
     $pendingKycBadge = (int) ($adminPendingKycCount ?? 0);
     $openSigBadge = (int) ($adminOpenSignalementsCount ?? 0);
     $totalAnnoncesBadge = (int) ($adminTotalAnnoncesCount ?? 0);
@@ -28,12 +28,14 @@
 <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta name="theme-color" content="#00704f" />
+    <meta property="og:site_name" content="TogoTroc" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script>
         window.T = @json($galleryTranslations);
     </script>
     <link rel="stylesheet" href="{{ asset('css/annonces.css') }}">
-    <title>@yield('title', __('Epsilon Admin - Tableau de bord'))</title>
+    <title>@yield('title', __('TogoTroc Admin - Tableau de bord'))</title>
 
     <!-- Restaure immédiatement la luminosité choisie avant le premier rendu -->
     <script>
@@ -322,7 +324,7 @@
 </head>
 
 <body class="admin-canvas min-h-screen antialiased selection:bg-emerald-500 selection:text-white relative overflow-x-hidden">
-    <!-- Halos lumineux floutés d'arrière-plan (Bleu Marine + Vert Émeraude Epsilon) -->
+    <!-- Halos lumineux floutés d'arrière-plan (Bleu Marine + Vert Émeraude TogoTroc) -->
     <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
         <div class="absolute -top-32 -left-20 w-[520px] h-[520px] rounded-full bg-blue-600/20 blur-[130px]"></div>
         <div class="absolute top-1/4 right-0 w-[580px] h-[580px] rounded-full bg-emerald-500/15 blur-[150px]"></div>

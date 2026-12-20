@@ -1,6 +1,6 @@
 @extends('layouts.dashboard', ['activeSection' => 'portefeuille'])
 
-@section('title', __('Portefeuille Vendeur') . ' - Epsilon Marketplace')
+@section('title', __('Portefeuille Vendeur') . ' - TogoTroc Marketplace')
 
 @section('content')
 <div class="space-y-5">

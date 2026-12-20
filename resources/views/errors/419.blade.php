@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ __('Session Expirée - 419 | Epsilon Marketplace') }}</title>
+    <title>{{ __('Session Expirée - 419 | TogoTroc Marketplace') }}</title>
     
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,20 +34,8 @@
     <!-- En-tête simplifié -->
     <header class="w-full bg-white border-b border-slate-200/80 py-4 px-6 sm:px-10">
         <div class="max-w-7xl mx-auto flex items-center justify-between">
-            <a href="{{ route('home') }}" class="flex items-center gap-3 group text-decoration-none">
-                <svg width="36" height="36" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="transition-transform group-hover:scale-105">
-                    <rect width="100" height="100" rx="24" fill="#0A1128" />
-                    <path d="M30 35H66C66 37.7614 63.7614 40 61 40H44V49H57C59.7614 49 62 51.2386 62 54C62 56.7614 59.7614 59 57 59H44V68H66C68.7614 68 71 70.2386 71 73C71 75.7614 68.7614 78 66 78H35C31.134 78 28 74.866 28 71V40C28 37.2386 30 35 30 35Z" fill="#FFFFFF" />
-                    <circle cx="70" cy="35" r="11" fill="#10B981" />
-                    <g transform="translate(52, 47)">
-                        <path d="M0 7H15" stroke="#10B981" stroke-width="5" stroke-linecap="round" />
-                        <path d="M10 2L15 7L10 12" stroke="#10B981" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
-                    </g>
-                </svg>
-                <div class="flex flex-col">
-                    <span class="text-xl font-extrabold text-brand tracking-tight leading-tight">Epsilon</span>
-                    <span class="text-[10px] uppercase font-bold text-accent-dark tracking-widest leading-none">Marketplace</span>
-                </div>
+            <a href="{{ route('home') }}" class="flex items-center gap-3 group text-decoration-none" aria-label="{{ __('TogoTroc Accueil') }}">
+                <x-marque.logo />
             </a>
 
             <div class="flex items-center gap-3">
@@ -105,7 +93,7 @@
 
     <!-- Pied de page -->
     <footer class="w-full py-5 text-center text-xs text-slate-500 border-t border-slate-200 bg-white">
-        © {{ date('Y') }} Epsilon Marketplace Togo • {{ __('Plateforme nationale sécurisée.') }}
+        © {{ date('Y') }} TogoTroc Marketplace Togo • {{ __('Plateforme nationale sécurisée.') }}
     </footer>
 
 </body>

@@ -1,6 +1,6 @@
 @extends('layouts.dashboard', ['activeSection' => 'favoris'])
 
-@section('title', __('Mes favoris') . ' - Epsilon Marketplace')
+@section('title', __('Mes favoris') . ' - TogoTroc Marketplace')
 
 @section('content')
 <div class="space-y-6">
@@ -30,7 +30,7 @@
         </div>
         <h2 class="text-lg font-bold text-slate-800 mb-1">{{ __('Aucun favori enregistré') }}</h2>
         <p class="text-xs text-slate-500 mb-5 leading-relaxed">
-            {{ __('Cliquez sur le cœur d\'une annonce sur Epsilon Marketplace pour la sauvegarder ici et la retrouver rapidement.') }}
+            {{ __('Cliquez sur le cœur d\'une annonce sur TogoTroc Marketplace pour la sauvegarder ici et la retrouver rapidement.') }}
         </p>
         <a href="{{ route('home') }}" class="inline-block bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-sm transition-all">
             {{ __('Découvrir les annonces') }}

@@ -1,6 +1,6 @@
 @extends('layouts.acueil')
 
-@section('title', __('À propos') . ' | Epsilon Marketplace')
+@section('title', __('À propos') . ' | TogoTroc Marketplace')
 
 @push('styles')
 <style>
@@ -23,7 +23,7 @@
                 {{ __('Bâtir la confiance numérique pour le commerce au Togo et en Afrique de l\'Ouest') }}
             </h1>
             <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
-                {{ __('Découvrez la mission d\'Epsilon, son fondateur, nos opportunités de carrière, notre espace presse et nos engagements responsables.') }}
+                {{ __('Découvrez la mission de TogoTroc, son fondateur, nos opportunités de carrière, notre espace presse et nos engagements responsables.') }}
             </p>
         </div>
 
@@ -56,7 +56,7 @@
 
         <div class="space-y-4 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
             <p>
-                {{ __('Epsilon est une marketplace et plateforme de petites annonces nouvelle génération conçue au Togo pour sécuriser les échanges commerciaux entre particuliers et professionnels au Togo et dans la sous-région ouest-africaine. Chaque transaction repose sur un cadre fiable : vérification préalable des vendeurs, messagerie intégrée, paiement sous séquestre et confirmation de remise par QR code ou code unique à 6 chiffres.') }}
+                {{ __('TogoTroc est une marketplace et plateforme de petites annonces nouvelle génération conçue au Togo pour sécuriser les échanges commerciaux entre particuliers et professionnels au Togo et dans la sous-région ouest-africaine. Chaque transaction repose sur un cadre fiable : vérification préalable des vendeurs, messagerie intégrée, paiement sous séquestre et confirmation de remise par QR code ou code unique à 6 chiffres.') }}
             </p>
         </div>
 
@@ -68,7 +68,7 @@
                 </h3>
             </div>
             <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                {{ __('Epsilon a été fondée et développée par Gil Francesco AMENOUGLO, jeune ingénieur en développement d\'applications ayant achevé son parcours de Licence en Développement d\'Applications à l\'École Supérieure des Affaires (ESA) à Lomé.') }}
+                {{ __('TogoTroc a été fondée et développée par Gil Francesco AMENOUGLO, jeune ingénieur en développement d\'applications ayant achevé son parcours de Licence en Développement d\'Applications à l\'École Supérieure des Affaires (ESA) à Lomé.') }}
             </p>
             <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 {{ __('Sa vision technologique est claire : mettre le génie logiciel et le développement web et mobile au service de la confiance numérique, de l\'inclusion économique et de la modernisation durable du commerce local.') }}
@@ -112,7 +112,7 @@
         </div>
 
         <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-            {{ __('Chez Epsilon, nous cultivons l\'innovation pragmatique et l\'exigence technique pour accompagner la croissance du commerce numérique au Togo et en Afrique de l\'Ouest. Nous collaborons avec des profils curieux, rigoureux et motivés par l\'impact réel sur le terrain.') }}
+            {{ __('Chez TogoTroc, nous cultivons l\'innovation pragmatique et l\'exigence technique pour accompagner la croissance du commerce numérique au Togo et en Afrique de l\'Ouest. Nous collaborons avec des profils curieux, rigoureux et motivés par l\'impact réel sur le terrain.') }}
         </p>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -137,13 +137,13 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-3 pt-2">
-            <a href="https://wa.me/22870756785?text={{ rawurlencode(__('Bonjour Epsilon, je souhaite transmettre ma candidature / mon portfolio : ')) }}"
+            <a href="https://wa.me/22870756785?text={{ rawurlencode(__('Bonjour TogoTroc, je souhaite transmettre ma candidature / mon portfolio : ')) }}"
                target="_blank" rel="noopener noreferrer"
                class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-secondary hover:bg-emerald-700 text-white text-sm font-bold transition-colors">
                 <span class="material-symbols-outlined text-[19px]">chat</span>
                 <span>{{ __('Postuler sur WhatsApp') }}</span>
             </a>
-            <a href="mailto:amenouglofrancesco0@gmail.com?subject={{ rawurlencode(__('Candidature Epsilon Marketplace')) }}"
+            <a href="mailto:amenouglofrancesco0@gmail.com?subject={{ rawurlencode(__('Candidature TogoTroc Marketplace')) }}"
                class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-primary dark:text-white text-sm font-bold transition-colors">
                 <span class="material-symbols-outlined text-[19px]">mail</span>
                 <span>{{ __('Envoyer ma candidature par e-mail') }}</span>
@@ -163,11 +163,11 @@
         </div>
 
         <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-            {{ __('Vous êtes journaliste, média technologique, blogueur ou partenaire institutionnel ? Retrouvez ici les repères essentiels sur Epsilon et nos coordonnées directes pour toute demande d\'information ou d\'interview.') }}
+            {{ __('Vous êtes journaliste, média technologique, blogueur ou partenaire institutionnel ? Retrouvez ici les repères essentiels sur TogoTroc et nos coordonnées directes pour toute demande d\'information ou d\'interview.') }}
         </p>
 
         <div class="space-y-3">
-            <h3 class="text-base font-bold text-primary dark:text-white">{{ __('Ce qui distingue Epsilon') }}</h3>
+            <h3 class="text-base font-bold text-primary dark:text-white">{{ __('Ce qui distingue TogoTroc') }}</h3>
             <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
                 <li class="flex items-start gap-2.5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70">
                     <span class="material-symbols-outlined text-secondary dark:text-emerald-400 text-[18px] mt-0.5">check_circle</span>
@@ -192,10 +192,10 @@
             <div class="space-y-1">
                 <h3 class="text-sm sm:text-base font-bold text-primary dark:text-white">{{ __('Kit & Contact Presse') }}</h3>
                 <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-                    {{ __('Le logo officiel Epsilon, des captures d\'écran haute résolution et le dossier de présentation sont disponibles sur simple demande.') }}
+                    {{ __('Le logo officiel TogoTroc, des captures d\'écran haute résolution et le dossier de présentation sont disponibles sur simple demande.') }}
                 </p>
             </div>
-            <a href="https://wa.me/22870756785?text={{ rawurlencode(__('Bonjour Epsilon, demande presse / partenariat : ')) }}"
+            <a href="https://wa.me/22870756785?text={{ rawurlencode(__('Bonjour TogoTroc, demande presse / partenariat : ')) }}"
                target="_blank" rel="noopener noreferrer"
                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary dark:bg-emerald-600 hover:opacity-90 text-white text-xs sm:text-sm font-bold whitespace-nowrap transition-opacity">
                 <span class="material-symbols-outlined text-[18px]">campaign</span>

@@ -94,7 +94,7 @@ class LivraisonController extends Controller
                         'reference' => $sc->commande?->reference,
                         'buyer_masked' => $sc->maskedBuyerName(),
                         'montant_vendeur' => (int) $sc->montant_vendeur,
-                        'vendeur_nom' => $sc->vendeur ? trim("{$sc->vendeur->prenom} {$sc->vendeur->nom}") : 'Vendeur Epsilon',
+                        'vendeur_nom' => $sc->vendeur ? trim("{$sc->vendeur->prenom} {$sc->vendeur->nom}") : 'Vendeur TogoTroc',
                     ],
                 ];
             }
@@ -240,7 +240,7 @@ class LivraisonController extends Controller
         }
 
         return redirect()->back(fallback: route('commandes.index'))
-            ->with('success', __('Litige ouvert pour :ref. Les fonds restent gelés sous séquestre Epsilon jusqu\'à décision de l\'administration.', [
+            ->with('success', __('Litige ouvert pour :ref. Les fonds restent gelés sous séquestre TogoTroc jusqu\'à décision de l\'administration.', [
                 'ref' => $sousCommande->commande?->reference ?? '-',
             ]));
     }

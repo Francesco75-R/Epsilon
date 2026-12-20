@@ -1,6 +1,6 @@
 @extends('layouts.admin', ['activeSection' => 'signalements'])
 
-@section('title', __('Gestion des Signalements | Epsilon Admin'))
+@section('title', __('Gestion des Signalements | TogoTroc Admin'))
 
 @section('content')
 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -120,11 +120,11 @@
         $totalAdReports = (int) ($adStats->total_reports ?? ($ad ? 1 : 0));
         $distinctReporters = (int) ($adStats->distinct_reporters ?? ($ad ? 1 : 0));
         $defaultWarningMsg = $ad
-            ? __("⚠️ Avertissement de l'administration Epsilon : Votre annonce « :title » a fait l'objet d'un signalement pour « :motif ». Merci de vérifier et corriger votre publication sans délai sous peine de suppression ou de suspension de vos droits vendeur.", [
+            ? __("⚠️ Avertissement de l'administration TogoTroc : Votre annonce « :title » a fait l'objet d'un signalement pour « :motif ». Merci de vérifier et corriger votre publication sans délai sous peine de suppression ou de suspension de vos droits vendeur.", [
                 'title' => $ad->titre,
                 'motif' => __($sig->motif),
             ])
-            : __("⚠️ Avertissement de l'administration Epsilon : Votre compte a fait l'objet d'un signalement pour « :motif ». Merci de respecter strictement les règles de la plateforme sous peine de sanction.", [
+            : __("⚠️ Avertissement de l'administration TogoTroc : Votre compte a fait l'objet d'un signalement pour « :motif ». Merci de respecter strictement les règles de la plateforme sous peine de sanction.", [
                 'motif' => __($sig->motif),
             ]);
         @endphp

@@ -273,7 +273,7 @@ class VendeurWalletController extends Controller
         }
 
         return redirect()->route('portefeuille.index')
-            ->with('success', __('Demande de virement #:id (:amount FCFA) enregistrée. L\'administration Epsilon effectuera le virement vers votre compte bancaire.', [
+            ->with('success', __('Demande de virement #:id (:amount FCFA) enregistrée. L\'administration TogoTroc effectuera le virement vers votre compte bancaire.', [
                 'id' => $outcome['payout']->id,
                 'amount' => number_format($montant, 0, ',', ' '),
             ]));
@@ -349,12 +349,12 @@ class VendeurWalletController extends Controller
 
         try {
             $body = "Bonjour {$name},\n\n"
-                . "Un compte bancaire ({$compte->nom_banque} • {$compte->maskedRib()}) vient d'être {$action} sur votre Portefeuille Vendeur Epsilon.\n"
-                . "Si vous n'êtes pas à l'origine de cette modification, contactez immédiatement le support Epsilon.\n";
+                . "Un compte bancaire ({$compte->nom_banque} • {$compte->maskedRib()}) vient d'être {$action} sur votre Portefeuille Vendeur TogoTroc.\n"
+                . "Si vous n'êtes pas à l'origine de cette modification, contactez immédiatement le support TogoTroc.\n";
 
             Mail::raw($body, function ($message) use ($email, $name) {
                 $message->to($email, $name)
-                    ->subject('🔐 Alerte sécurité RIB • Portefeuille Vendeur Epsilon');
+                    ->subject('🔐 Alerte sécurité RIB • Portefeuille Vendeur TogoTroc');
             });
         } catch (\Throwable $e) {
             Log::info('Alerte email RIB non envoyée : ' . $e->getMessage());

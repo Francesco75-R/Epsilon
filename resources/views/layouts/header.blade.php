@@ -12,23 +12,11 @@ $unreadMessagesCount = Auth::check()
 <header class="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-xl border-b border-slate-200/80 shadow-[0_1px_12px_rgba(15,23,42,0.04)]">
     <div class="header-nav-container h-20 flex items-center justify-between gap-2 sm:gap-3 lg:gap-5">
 
-        <!-- 1. GAUCHE: Logo officiel Epsilon & Navigation desktop -->
+        <!-- 1. GAUCHE: Logo officiel TogoTroc & Navigation desktop -->
         <div class="flex items-center gap-2 lg:gap-6 flex-shrink-0 min-w-0">
             <!-- Logo & Marque -->
-            <a class="flex items-center gap-1.5 sm:gap-3 group flex-shrink-0 public-header-logo" href="{{ Auth::check() ? route('page_client') : route('home') }}" aria-label="{{ __('Epsilon Accueil') }}">
-                <svg class="h-8 w-8 flex-shrink-0 object-contain" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="100" height="100" rx="24" fill="#0A1128" />
-                    <path d="M30 35H66C66 35 66 35 66 35C66 37.7614 63.7614 40 61 40H44V49H57C59.7614 49 62 51.2386 62 54C62 56.7614 59.7614 59 57 59H44V68H66C68.7614 68 71 70.2386 71 73C71 75.7614 68.7614 78 66 78H35C31.134 78 28 74.866 28 71V40C28 37.2386 30 35 30 35Z" fill="#FFFFFF" />
-                    <circle cx="70" cy="35" r="11" fill="#10B981" />
-                    <g transform="translate(52, 47)">
-                        <path d="M0 7H15" stroke="#10B981" stroke-width="5" stroke-linecap="round" />
-                        <path d="M10 2L15 7L10 12" stroke="#10B981" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
-                    </g>
-                </svg>
-                <div class="header-brand-text flex flex-col min-w-0">
-                    <span class="font-extrabold text-lg sm:text-2xl tracking-tight text-primary leading-none">Epsilon</span>
-                    <span class="text-[8px] sm:text-[10px] font-semibold text-secondary uppercase tracking-widest leading-tight mt-0.5 truncate">{{ __('Marketplace') }}</span>
-                </div>
+            <a class="flex items-center gap-1.5 sm:gap-3 group flex-shrink-0 public-header-logo" href="{{ Auth::check() ? route('page_client') : route('home') }}" aria-label="{{ __('TogoTroc Accueil') }}">
+                <x-marque.logo />
             </a>
 
             <!-- Liens de navigation (Grand écran) -->
@@ -215,7 +203,7 @@ $unreadMessagesCount = Auth::check()
     <div id="mobile-search-bar" class="hidden md:hidden px-4 py-3 bg-slate-50 border-t border-slate-200">
         <form action="{{ $headerSearchUrl }}#listing-feed" method="GET" class="flex items-center bg-white rounded-xl p-2 shadow-sm border border-slate-200">
             <span class="material-symbols-outlined text-slate-400 text-[20px] mr-2">search</span>
-            <input name="q" value="{{ request('q') }}" class="w-full bg-transparent border-none outline-none text-sm text-slate-900 placeholder:text-slate-400" placeholder="{{ __('Rechercher sur Epsilon...') }}" type="text" />
+            <input name="q" value="{{ request('q') }}" class="w-full bg-transparent border-none outline-none text-sm text-slate-900 placeholder:text-slate-400" placeholder="{{ __('Rechercher sur TogoTroc...') }}" type="text" />
             <button type="submit" class="bg-secondary text-white p-2 rounded-lg flex-shrink-0 ml-1.5" aria-label="{{ __('Valider') }}">
                 <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
             </button>

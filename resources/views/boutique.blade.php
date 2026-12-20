@@ -1,6 +1,6 @@
 @extends('layouts.acueil')
 
-@section('title', __('Boutique de') . ' ' . $vendeur->prenom . ' ' . $vendeur->nom . ' | Epsilon Marketplace')
+@section('title', __('Boutique de') . ' ' . $vendeur->prenom . ' ' . $vendeur->nom . ' | TogoTroc Marketplace')
 
 @section('content')
 <div class="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-14 space-y-8">

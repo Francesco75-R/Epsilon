@@ -20,12 +20,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#00704f">
+    <meta property="og:site_name" content="TogoTroc">
     <script>
         window.T = @json($galleryTranslations);
     </script>
     <link rel="stylesheet" href="{{ asset('css/annonces.css') }}">
-    <meta name="description" content="{{ __('Epsilon Marketplace - Achetez et vendez près de chez vous au Togo en toute sécurité. Des milliers de bonnes affaires vérifiées chaque jour.') }}">
-    <title>@yield('title', __('Epsilon Marketplace | Place de marché nationale n°1 au Togo'))</title>
+    <meta name="description" content="{{ __('TogoTroc Marketplace - Achetez et vendez près de chez vous au Togo en toute sécurité. Des milliers de bonnes affaires vérifiées chaque jour.') }}">
+    <title>@yield('title', __('TogoTroc Marketplace | Place de marché nationale n°1 au Togo'))</title>
 
     <!-- Google Fonts: Plus Jakarta Sans & Material Symbols -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

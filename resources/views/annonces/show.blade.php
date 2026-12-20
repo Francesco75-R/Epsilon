@@ -9,7 +9,7 @@
     $isFav = in_array((int) $annonce->id, $userFavoriIds ?? [], true);
 @endphp
 
-@section('title', $annonce->titre . ' | Epsilon Marketplace')
+@section('title', $annonce->titre . ' | TogoTroc Marketplace')
 
 @section('content')
 <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-12 space-y-8">

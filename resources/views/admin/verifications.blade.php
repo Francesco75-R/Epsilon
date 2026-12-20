@@ -1,6 +1,6 @@
 @extends('layouts.admin', ['activeSection' => 'verifications'])
 
-@section('title', __('Vérifications KYC') . ' | Epsilon Admin')
+@section('title', __('Vérifications KYC') . ' | TogoTroc Admin')
 
 @section('content')
 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">

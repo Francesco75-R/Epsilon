@@ -1,12 +1,12 @@
 @extends('layouts.admin', ['activeSection' => 'overview'])
 
-@section('title', __('Tableau de bord Administrateur') . ' | Epsilon')
+@section('title', __('Tableau de bord Administrateur') . ' | TogoTroc')
 
 @section('content')
 <!-- EN-TÊTE DU CONTENU (Titre + Pilules d'action dont "+ Assigner un vendeur") -->
 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
     <div>
-        <h1 class="text-2xl font-extrabold admin-text-main tracking-tight">{{ __('Tableau de bord Epsilon') }}</h1>
+        <h1 class="text-2xl font-extrabold admin-text-main tracking-tight">{{ __('Tableau de bord TogoTroc') }}</h1>
         <p class="text-xs sm:text-sm admin-text-sub mt-1 font-medium">
             {{ __('Aperçu en temps réel de l\'activité, des vendeurs et des contrôles de conformité') }}
         </p>

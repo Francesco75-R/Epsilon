@@ -1,6 +1,6 @@
 @extends('layouts.dashboard', ['activeSection' => 'remboursements'])
 
-@section('title', __('Remboursements & Litiges') . ' - Epsilon Marketplace')
+@section('title', __('Remboursements & Litiges') . ' - TogoTroc Marketplace')
 
 @section('content')
 <div class="space-y-5">
@@ -13,7 +13,7 @@
 
     <x-dashboard.page-header
         :title="__('Remboursements sur carte bancaire')"
-        :subtitle="__('Règle Epsilon : remboursement immédiat si le colis n\'est pas encore expédié ou en livraison depuis au moins 72h. En deçà de 72h, un Litige Admin est ouvert et gèle le séquestre.')">
+        :subtitle="__('Règle TogoTroc : remboursement immédiat si le colis n\'est pas encore expédié ou en livraison depuis au moins 72h. En deçà de 72h, un Litige Admin est ouvert et gèle le séquestre.')">
         <a href="{{ route('commandes.index') }}" class="px-4 min-h-[44px] py-2 rounded-xl shell-chip client-text-main text-xs font-bold inline-flex items-center gap-1.5 transition">
             <span class="material-symbols-outlined text-[17px]">arrow_back</span>
             <span>{{ __('Mes commandes') }}</span>
@@ -44,7 +44,7 @@
                             @foreach($sousCommandes as $sc)
                                 @php $elig = $sc->refundEligibility(); @endphp
                                 <option value="{{ $sc->id }}" data-reason="{{ $elig['reason'] }}">
-                                    {{ $sc->commande?->reference }} — {{ $sc->vendeur ? trim("{$sc->vendeur->prenom} {$sc->vendeur->nom}") : __('Vendeur Epsilon') }} ({{ number_format((int) $sc->montant, 0, ',', ' ') }} FCFA — {{ $sc->statut }})
+                                    {{ $sc->commande?->reference }} — {{ $sc->vendeur ? trim("{$sc->vendeur->prenom} {$sc->vendeur->nom}") : __('Vendeur TogoTroc') }} ({{ number_format((int) $sc->montant, 0, ',', ' ') }} FCFA — {{ $sc->statut }})
                                 </option>
                             @endforeach
                         </select>
@@ -90,7 +90,7 @@
                         <div class="space-y-0.5">
                             <div class="flex items-center gap-2 flex-wrap">
                                 <span class="text-xs font-extrabold client-text-main">
-                                    {{ $remb->sousCommande?->commande?->reference }} — {{ $remb->sousCommande?->vendeur ? trim("{$remb->sousCommande->vendeur->prenom} {$remb->sousCommande->vendeur->nom}") : __('Vendeur Epsilon') }}
+                                    {{ $remb->sousCommande?->commande?->reference }} — {{ $remb->sousCommande?->vendeur ? trim("{$remb->sousCommande->vendeur->prenom} {$remb->sousCommande->vendeur->nom}") : __('Vendeur TogoTroc') }}
                                 </span>
                                 <x-dashboard.badge tone="emerald" icon="check_circle">{{ __('Remboursé sur carte') }}</x-dashboard.badge>
                             </div>
@@ -123,7 +123,7 @@
                     @endphp
                     <div class="shell-chip rounded-xl p-3.5 space-y-1.5">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-extrabold client-text-main">{{ $litige->sousCommande?->commande?->reference ?? '-' }} • {{ $litige->sousCommande?->vendeur ? trim("{$litige->sousCommande->vendeur->prenom} {$litige->sousCommande->vendeur->nom}") : __('Vendeur Epsilon') }}</span>
+                            <span class="text-xs font-extrabold client-text-main">{{ $litige->sousCommande?->commande?->reference ?? '-' }} • {{ $litige->sousCommande?->vendeur ? trim("{$litige->sousCommande->vendeur->prenom} {$litige->sousCommande->vendeur->nom}") : __('Vendeur TogoTroc') }}</span>
                             <x-dashboard.badge :tone="$lTone" icon="gavel">{{ $litige->statut }}</x-dashboard.badge>
                         </div>
                         <p class="text-xs client-text-sub">{{ $litige->motif }}</p>

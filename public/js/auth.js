@@ -41,7 +41,7 @@ function slideTo(target) {
             subheading.style.opacity = '0';
             setTimeout(() => {
                 const i18n = window.epsilonAuthI18n || {};
-                heading.textContent = i18n.signupHeading || "Créer un compte Epsilon";
+                heading.textContent = i18n.signupHeading || "Créer un compte TogoTroc";
                 subheading.textContent = i18n.signupSubheading || "Rejoignez la communauté et publiez vos annonces gratuitement";
                 heading.style.opacity = '1';
                 subheading.style.opacity = '1';
@@ -62,7 +62,7 @@ function slideTo(target) {
             subheading.style.opacity = '0';
             setTimeout(() => {
                 const i18n = window.epsilonAuthI18n || {};
-                heading.textContent = i18n.loginHeading || "Bienvenue sur Epsilon";
+                heading.textContent = i18n.loginHeading || "Bienvenue sur TogoTroc";
                 subheading.textContent = i18n.loginSubheading || "Accédez à votre espace membre pour gérer vos annonces";
                 heading.style.opacity = '1';
                 subheading.style.opacity = '1';
@@ -334,7 +334,7 @@ window.addEventListener('DOMContentLoaded', () => {
     // Fallback: Paramètres d'URL (ex: ?success=1 ou ?tab=signup)
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('success')) {
-        showToast('success', 'Bienvenue !', 'Votre compte Epsilon a été créé avec succès.');
+        showToast('success', 'Bienvenue !', 'Votre compte TogoTroc a été créé avec succès.');
         targetTab = 'login';
     } else if (urlParams.get('error')) {
         showToast('error', 'Erreur d\'accès', 'Identifiants incorrects. Veuillez réessayer.');

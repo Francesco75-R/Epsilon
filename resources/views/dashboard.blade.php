@@ -12,7 +12,7 @@ $regionPrincipale = $regionPrincipale ?? ($user?->adresse ?: 'Togo National');
 $regionSousTexte = $regionSousTexte ?? 'Diffusion partout au Togo';
 @endphp
 
-@section('title', __('Espace Membre') . ' - Epsilon Marketplace')
+@section('title', __('Espace Membre') . ' - TogoTroc Marketplace')
 
 @push('styles')
 <style>
@@ -128,7 +128,7 @@ $regionSousTexte = $regionSousTexte ?? 'Diffusion partout au Togo';
             </div>
             <div class="mt-2 flex items-center gap-1.5 text-xs text-emerald-700 font-semibold">
                 <span class="material-symbols-outlined text-[16px]">check_circle</span>
-                <span>{{ __('En ligne sur Epsilon') }}</span>
+                <span>{{ __('En ligne sur TogoTroc') }}</span>
             </div>
         </div>
 
@@ -266,11 +266,11 @@ $regionSousTexte = $regionSousTexte ?? 'Diffusion partout au Togo';
 
         <!-- Colonne 4/12 : Conseils & Actions Rapides -->
         <div class="lg:col-span-4 space-y-5">
-            <!-- Carte Conseil Epsilon -->
+            <!-- Carte Conseil TogoTroc -->
             <div class="bg-gradient-to-br from-emerald-800 to-teal-950 text-white rounded-2xl p-5 shadow-sm relative overflow-hidden">
                 <div class="flex items-center gap-2 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-2">
                     <span class="material-symbols-outlined text-[18px]">tips_and_updates</span>
-                    <span>{{ __('Conseil Epsilon') }}</span>
+                    <span>{{ __('Conseil TogoTroc') }}</span>
                 </div>
                 <h3 class="text-base font-bold mb-2">{{ __('Multipliez vos ventes par 3') }}</h3>
                 <p class="text-xs text-emerald-100/90 leading-relaxed mb-4">
@@ -797,7 +797,7 @@ $regionSousTexte = $regionSousTexte ?? 'Diffusion partout au Togo';
 
             <div class="space-y-1.5 sm:col-span-2">
                 <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    {{ __('Adresse e-mail (Compte Epsilon)') }}
+                    {{ __('Adresse e-mail (Compte TogoTroc)') }}
                 </label>
                 <div class="flex items-center justify-between px-4 py-3 rounded-xl bg-slate-100 border border-slate-200 text-sm text-slate-600">
                     <div class="flex items-center gap-2.5">

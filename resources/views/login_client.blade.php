@@ -1,6 +1,6 @@
 @extends('layouts.auth')
 
-@section('title', __('Epsilon Togo | Connexion & Inscription'))
+@section('title', __('TogoTroc Togo | Connexion & Inscription'))
 
 @section('content')
 <div id="page-login" class="page">
@@ -22,27 +22,9 @@
         <!-- ─── CÔTÉ GAUCHE : PRÉSENTATION TRUST EPSILON TOGO ─── -->
         <div class="login-side">
             <div>
-                <div class="login-side-logo">
-                    <a href="{{ route('home') }}" style="text-decoration:none; display:flex; align-items:center;">
-                        <div class="logo-icon">
-                            <svg class="h-8 w-auto object-contain" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <!-- Fond Bleu Marine -->
-                                <rect width="100" height="100" rx="24" fill="#0A1128" />
-
-                                <!-- Lettre E en Blanc -->
-                                <path d="M30 35H66C66 35 66 35 66 35C66 37.7614 63.7614 40 61 40H44V49H57C59.7614 49 62 51.2386 62 54C62 56.7614 59.7614 59 57 59H44V68H66C68.7614 68 71 70.2386 71 73C71 75.7614 68.7614 78 66 78H35C31.134 78 28 74.866 28 71V40C28 37.2386 30 35 30 35Z" fill="#FFFFFF" />
-
-                                <!-- Pastille Verte -->
-                                <circle cx="70" cy="35" r="11" fill="#10B981" />
-
-                                <!-- Flèche Verte -->
-                                <g transform="translate(52, 47)">
-                                    <path d="M0 7H15" stroke="#10B981" stroke-width="5" stroke-linecap="round" />
-                                    <path d="M10 2L15 7L10 12" stroke="#10B981" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
-                                </g>
-                            </svg>
-                        </div>
-                        <span class="logo-name">Epsilon<small class="uemoa-badge">Marketplace</small></span>
+                <div class="login-side-logo dark">
+                    <a href="{{ route('home') }}" style="text-decoration:none; display:inline-flex; align-items:center;" aria-label="{{ __('TogoTroc Accueil') }}">
+                        <x-marque.logo />
                     </a>
                 </div>
 
@@ -50,7 +32,7 @@
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                     </svg>
-                    Epsilon Trust Engine
+                    TogoTroc Trust Engine
                 </div>
 
                 <h2>{!! __("La plateforme n°1 d'annonces <em>vérifiées</em> au Togo") !!}</h2>
@@ -154,7 +136,7 @@
             @endif
 
             <div class="form-header">
-                <h3 id="form-heading">{{ __('Bienvenue sur Epsilon') }}</h3>
+                <h3 id="form-heading">{{ __('Bienvenue sur TogoTroc') }}</h3>
                 <p class="sub" id="form-subheading">{{ __('Accédez à votre espace membre pour gérer vos annonces') }}</p>
             </div>
 
@@ -216,7 +198,7 @@
                             </button>
 
                             <div class="form-bottom">
-                                {{ __('Nouveau sur Epsilon ?') }}
+                                {{ __('Nouveau sur TogoTroc ?') }}
                                 <a href="#" class="link-switch" onclick="slideTo('signup'); return false;">{{ __("S'inscrire gratuitement") }}</a>
                             </div>
                         </form>
@@ -285,7 +267,7 @@
                             </div>
 
                             <button type="submit" class="form-submit">
-                                <span>{{ __('Créer mon compte Epsilon') }}</span>
+                                <span>{{ __('Créer mon compte TogoTroc') }}</span>
                             </button>
 
                             <div class="form-bottom">
@@ -309,9 +291,9 @@
 <script src="{{ asset('js/telephone.js') }}" defer></script>
 <script>
     window.epsilonAuthI18n = {
-        signupHeading: @js(__('Créer un compte Epsilon')),
+        signupHeading: @js(__('Créer un compte TogoTroc')),
         signupSubheading: @js(__('Rejoignez la communauté et publiez vos annonces gratuitement')),
-        loginHeading: @js(__('Bienvenue sur Epsilon')),
+        loginHeading: @js(__('Bienvenue sur TogoTroc')),
         loginSubheading: @js(__('Accédez à votre espace membre pour gérer vos annonces'))
     };
 </script>

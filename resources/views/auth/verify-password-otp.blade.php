@@ -7,7 +7,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ __('Validation du code OTP - Epsilon Marketplace') }}</title>
+    <title>{{ __('Validation du code OTP - TogoTroc Marketplace') }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -129,21 +129,9 @@
 
     <div class="auth-page">
         <div class="auth-container">
-            <!-- Logo Epsilon -->
-            <a href="{{ route('home') }}" class="auth-brand" aria-label="Epsilon Accueil">
-                <svg width="38" height="38" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="100" height="100" rx="24" fill="#0A1128" />
-                    <path d="M30 35H66C66 37.7614 63.7614 40 61 40H44V49H57C59.7614 49 62 51.2386 62 54C62 56.7614 59.7614 59 57 59H44V68H66C68.7614 68 71 70.2386 71 73C71 75.7614 68.7614 78 66 78H35C31.134 78 28 74.866 28 71V40C28 37.2386 30 35 30 35Z" fill="#FFFFFF" />
-                    <circle cx="70" cy="35" r="11" fill="#10B981" />
-                    <g transform="translate(52, 47)">
-                        <path d="M0 7H15" stroke="#10B981" stroke-width="5" stroke-linecap="round" />
-                        <path d="M10 2L15 7L10 12" stroke="#10B981" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
-                    </g>
-                </svg>
-                <div>
-                    <div style="font-weight: 800; font-size: 22px; color: #0A1128; line-height: 1;">Epsilon</div>
-                    <div style="font-size: 10px; font-weight: 600; color: #10B981; letter-spacing: 2px; text-transform: uppercase;">Marketplace</div>
-                </div>
+            <!-- Logo TogoTroc -->
+            <a href="{{ route('home') }}" class="auth-brand" aria-label="{{ __('TogoTroc Accueil') }}">
+                <x-marque.logo />
             </a>
 
             <!-- Progress Step -->

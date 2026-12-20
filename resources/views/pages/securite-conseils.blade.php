@@ -1,6 +1,6 @@
 @extends('layouts.acueil')
 
-@section('title', __('Sécurité & Conseils') . ' | Epsilon Marketplace')
+@section('title', __('Sécurité & Conseils') . ' | TogoTroc Marketplace')
 
 @push('styles')
 <style>
@@ -23,7 +23,7 @@
         </div>
         <div class="space-y-3 max-w-3xl">
             <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-                {{ __('Achetez et vendez en toute sérénité sur Epsilon') }}
+                {{ __('Achetez et vendez en toute sérénité sur TogoTroc') }}
             </h1>
             <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
                 {{ __('Retrouvez nos bonnes pratiques d\'achat, les réflexes anti-arnaques, le fonctionnement de la garantie sous séquestre et les réponses aux questions fréquentes.') }}
@@ -58,7 +58,7 @@
         </div>
 
         <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-            {{ __('Suivez ces quatre étapes simples pour effectuer vos achats en toute confiance sur Epsilon Marketplace.') }}
+            {{ __('Suivez ces quatre étapes simples pour effectuer vos achats en toute confiance sur TogoTroc Marketplace.') }}
         </p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -80,7 +80,7 @@
                 <span class="text-xs font-extrabold uppercase tracking-wider text-secondary dark:text-emerald-400">{{ __('Étape 3') }}</span>
                 <h3 class="font-bold text-primary dark:text-white text-sm sm:text-base">{{ __('Échanger via la messagerie intégrée') }}</h3>
                 <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                    {{ __('Utilisez exclusivement la messagerie intégrée d\'Epsilon pour poser vos questions et conserver une preuve horodatée de vos échanges.') }}
+                    {{ __('Utilisez exclusivement la messagerie intégrée de TogoTroc pour poser vos questions et conserver une preuve horodatée de vos échanges.') }}
                 </p>
             </div>
             <div class="rounded-2xl p-5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 space-y-2">
@@ -127,7 +127,7 @@
                 <span class="material-symbols-outlined text-amber-600 dark:text-amber-400 text-[20px] mt-0.5 flex-shrink-0">report</span>
                 <div>
                     <strong class="block text-primary dark:text-white mb-0.5">{{ __('Méfiez-vous des offres trop belles ou de l\'urgence artificielle') }}</strong>
-                    <span class="text-slate-600 dark:text-slate-300">{{ __('Un prix anormalement bas ou un vendeur qui vous presse de contourner le paiement sécurisé Epsilon est un signal d\'alerte majeur.') }}</span>
+                    <span class="text-slate-600 dark:text-slate-300">{{ __('Un prix anormalement bas ou un vendeur qui vous presse de contourner le paiement sécurisé TogoTroc est un signal d\'alerte majeur.') }}</span>
                 </div>
             </li>
             <li class="flex items-start gap-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70">
@@ -152,7 +152,7 @@
         </div>
 
         <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-            {{ __('La Protection Acheteur & Séquestre Epsilon sécurise l\'intégralité de votre règlement jusqu\'à la remise effective de votre commande.') }}
+            {{ __('La Protection Acheteur & Séquestre TogoTroc sécurise l\'intégralité de votre règlement jusqu\'à la remise effective de votre commande.') }}
         </p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -201,11 +201,11 @@
         <div class="space-y-3">
             <details class="faq-item rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 p-4 sm:p-5">
                 <summary class="flex items-center justify-between gap-3 cursor-pointer font-bold text-sm sm:text-base text-primary dark:text-white">
-                    <span>{{ __('Comment créer et faire valider un compte vendeur sur Epsilon ?') }}</span>
+                    <span>{{ __('Comment créer et faire valider un compte vendeur sur TogoTroc ?') }}</span>
                     <span class="material-symbols-outlined faq-chevron text-slate-400 transition-transform duration-200 flex-shrink-0">expand_more</span>
                 </summary>
                 <p class="mt-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                    {{ __('Après votre inscription en tant que membre, rendez-vous dans votre espace personnel pour soumettre votre dossier de vérification d\'identité (pièce d\'identité et selfie). Une fois validé par l\'équipe Epsilon, votre compte passe au statut vendeur vérifié et vous pouvez publier vos annonces.') }}
+                    {{ __('Après votre inscription en tant que membre, rendez-vous dans votre espace personnel pour soumettre votre dossier de vérification d\'identité (pièce d\'identité et selfie). Une fois validé par l\'équipe TogoTroc, votre compte passe au statut vendeur vérifié et vous pouvez publier vos annonces.') }}
                 </p>
             </details>
 
@@ -215,7 +215,7 @@
                     <span class="material-symbols-outlined faq-chevron text-slate-400 transition-transform duration-200 flex-shrink-0">expand_more</span>
                 </summary>
                 <p class="mt-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                    {{ __('Lorsque vous réglez une commande par carte bancaire, le montant est sécurisé par Epsilon et conservé en attente. Le vendeur est crédité uniquement après la remise de l\'article confirmée par votre QR code ou votre code à 6 chiffres.') }}
+                    {{ __('Lorsque vous réglez une commande par carte bancaire, le montant est sécurisé par TogoTroc et conservé en attente. Le vendeur est crédité uniquement après la remise de l\'article confirmée par votre QR code ou votre code à 6 chiffres.') }}
                 </p>
             </details>
 
@@ -245,13 +245,13 @@
                     <span class="material-symbols-outlined faq-chevron text-slate-400 transition-transform duration-200 flex-shrink-0">expand_more</span>
                 </summary>
                 <p class="mt-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                    {{ __('Dès qu\'une livraison est validée, le montant passe en solde disponible dans le portefeuille du vendeur. En enregistrant son RIB dans la rubrique Mes infos, le vendeur reçoit ses versements par virement bancaire traité par l\'équipe Epsilon.') }}
+                    {{ __('Dès qu\'une livraison est validée, le montant passe en solde disponible dans le portefeuille du vendeur. En enregistrant son RIB dans la rubrique Mes infos, le vendeur reçoit ses versements par virement bancaire traité par l\'équipe TogoTroc.') }}
                 </p>
             </details>
 
             <details class="faq-item rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 p-4 sm:p-5">
                 <summary class="flex items-center justify-between gap-3 cursor-pointer font-bold text-sm sm:text-base text-primary dark:text-white">
-                    <span>{{ __('Comment contacter le support client Epsilon ?') }}</span>
+                    <span>{{ __('Comment contacter le support client TogoTroc ?') }}</span>
                     <span class="material-symbols-outlined faq-chevron text-slate-400 transition-transform duration-200 flex-shrink-0">expand_more</span>
                 </summary>
                 <p class="mt-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">

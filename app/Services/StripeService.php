@@ -57,7 +57,7 @@ class StripeService
                     'currency' => $currency,
                     'unit_amount' => (int) $commande->montant_total,
                     'product_data' => [
-                        'name' => "Commande Epsilon {$commande->reference}",
+                        'name' => "Commande TogoTroc {$commande->reference}",
                     ],
                 ],
                 'quantity' => 1,

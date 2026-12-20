@@ -1,7 +1,7 @@
 <style>
     :root,
     html.dark {
-        /* Palette Epsilon existante : Bleu nuit #061124 / #0A1128 / #0F2952, Vert émeraude #047857 / #10B981, Bleu royal #1D4ED8 */
+        /* Palette TogoTroc existante : Bleu nuit #061124 / #0A1128 / #0F2952, Vert émeraude #047857 / #10B981, Bleu royal #1D4ED8 */
         --epsilon-canvas-bg: linear-gradient(135deg, #061124 0%, #0A1128 52%, #0F2952 100%);
         --shell-bg: color-mix(in srgb, #0A1128 58%, transparent);
         --shell-border: rgba(255, 255, 255, 0.18);

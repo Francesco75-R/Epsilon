@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ __('Trop de requêtes - 429 | Epsilon Marketplace') }}</title>
+    <title>{{ __('Trop de requêtes - 429 | TogoTroc Marketplace') }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -55,20 +55,8 @@
 
     <header class="relative z-10 w-full border-b border-slate-200/80 dark:border-white/10 bg-white/75 dark:bg-[#0B1D3A]/60 backdrop-blur-xl py-4 px-5 sm:px-10">
         <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
-            <a href="{{ route('home') }}" class="flex items-center gap-3 group">
-                <svg width="36" height="36" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="transition-transform group-hover:scale-105 flex-shrink-0">
-                    <rect width="100" height="100" rx="24" fill="#0A1128" />
-                    <path d="M30 35H66C66 37.7614 63.7614 40 61 40H44V49H57C59.7614 49 62 51.2386 62 54C62 56.7614 59.7614 59 57 59H44V68H66C68.7614 68 71 70.2386 71 73C71 75.7614 68.7614 78 66 78H35C31.134 78 28 74.866 28 71V40C28 37.2386 30 35 30 35Z" fill="#FFFFFF" />
-                    <circle cx="70" cy="35" r="11" fill="#10B981" />
-                    <g transform="translate(52, 47)">
-                        <path d="M0 7H15" stroke="#10B981" stroke-width="5" stroke-linecap="round" />
-                        <path d="M10 2L15 7L10 12" stroke="#10B981" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
-                    </g>
-                </svg>
-                <div class="flex flex-col">
-                    <span class="text-xl font-extrabold text-[#0A1128] dark:text-white tracking-tight leading-tight">Epsilon</span>
-                    <span class="text-[10px] uppercase font-bold text-emerald-700 dark:text-emerald-400 tracking-widest leading-none">{{ __('Marketplace') }}</span>
-                </div>
+            <a href="{{ route('home') }}" class="flex items-center gap-3 group" aria-label="{{ __('TogoTroc Accueil') }}">
+                <x-marque.logo />
             </a>
 
             <a href="{{ route('home') }}" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold px-4 py-2 rounded-xl bg-slate-900/5 hover:bg-slate-900/10 dark:bg-white/10 dark:hover:bg-white/15 text-slate-800 dark:text-white transition">
@@ -99,7 +87,7 @@
                     {{ __('Trop de requêtes effectuées') }}
                 </h2>
                 <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-md mx-auto">
-                    {{ __('Afin de protéger la plateforme Epsilon contre les sollicitations excessives, votre accès a été temporairement mis en pause.') }}
+                    {{ __('Afin de protéger la plateforme TogoTroc contre les sollicitations excessives, votre accès a été temporairement mis en pause.') }}
                 </p>
                 <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900/5 dark:bg-white/10 border border-slate-200/80 dark:border-white/15 text-xs font-bold text-slate-700 dark:text-slate-200">
                     <span class="material-symbols-outlined text-[18px] text-emerald-600 dark:text-emerald-400">hourglass_top</span>
@@ -125,7 +113,7 @@
     </main>
 
     <footer class="relative z-10 py-4 px-6 text-center text-xs text-slate-500 dark:text-slate-400">
-        &copy; {{ date('Y') }} Epsilon Marketplace • {{ __('Protection active des services') }}
+        &copy; {{ date('Y') }} TogoTroc Marketplace • {{ __('Protection active des services') }}
     </footer>
 </body>
 </html>

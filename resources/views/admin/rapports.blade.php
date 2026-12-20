@@ -1,13 +1,13 @@
 @extends('layouts.admin', ['activeSection' => 'rapports'])
 
-@section('title', __('Rapports & Statistiques') . ' | Epsilon Admin')
+@section('title', __('Rapports & Statistiques') . ' | TogoTroc Admin')
 
 @section('content')
 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
     <div>
         <h1 class="text-2xl font-extrabold admin-text-main tracking-tight">{{ __('Rapports & Statistiques') }}</h1>
         <p class="text-xs sm:text-sm admin-text-sub mt-1">
-            {{ __('Analyse détaillée des comptes, du catalogue par catégorie et de la modération sur Epsilon.') }}
+            {{ __('Analyse détaillée des comptes, du catalogue par catégorie et de la modération sur TogoTroc.') }}
         </p>
     </div>
     <a href="{{ route('admin.dashboard') }}" class="admin-pill-secondary inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold">

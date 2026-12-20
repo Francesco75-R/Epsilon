@@ -1,6 +1,6 @@
 @extends('layouts.admin', ['activeSection' => 'journal'])
 
-@section('title', __("Journal d'activité | Epsilon Admin"))
+@section('title', __("Journal d'activité | TogoTroc Admin"))
 
 @section('content')
 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">

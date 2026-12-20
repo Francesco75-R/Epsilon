@@ -62,11 +62,11 @@ class Transaction extends Model
     protected static function booted(): void
     {
         static::updating(function () {
-            throw new LogicException('Les écritures du journal financier Epsilon sont immuables et ne peuvent pas être modifiées.');
+            throw new LogicException('Les écritures du journal financier TogoTroc sont immuables et ne peuvent pas être modifiées.');
         });
 
         static::deleting(function () {
-            throw new LogicException('Les écritures du journal financier Epsilon sont immuables et ne peuvent pas être supprimées.');
+            throw new LogicException('Les écritures du journal financier TogoTroc sont immuables et ne peuvent pas être supprimées.');
         });
     }
 

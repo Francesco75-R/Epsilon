@@ -1,11 +1,11 @@
 @extends('layouts.admin', ['activeSection' => 'portefeuille'])
 
-@section('title', __('Portefeuille Epsilon | Admin Finances'))
+@section('title', __('Portefeuille TogoTroc | Admin Finances'))
 
 @section('content')
 <div class="space-y-5">
     <x-dashboard.page-header
-        :title="__('Portefeuille Plateforme Epsilon')"
+        :title="__('Portefeuille Plateforme TogoTroc')"
         :subtitle="__('Supervision globale des fonds sous séquestre Stripe, commissions et virements bancaires à exécuter.')">
         <span id="reconcile-status-badge"
               class="px-3.5 min-h-[44px] py-2 rounded-full text-xs font-extrabold border inline-flex items-center gap-1.5 {{ $reconcile['ok'] ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/35' : 'bg-rose-500/20 text-rose-800 dark:text-rose-300 border-rose-500/40' }}">
@@ -38,7 +38,7 @@
             :hint="__('Dont part vendeurs : :v FCFA', ['v' => number_format((int) ($sellerAggregate->total_sequestre ?? 0), 0, ',', ' ')])" />
 
         <x-dashboard.stat
-            :label="__('Commissions acquises Epsilon')"
+            :label="__('Commissions acquises TogoTroc')"
             :value="number_format((int) $platformWallet->commissions, 0, ',', ' ') . ' FCFA'"
             value-id="platform-commissions"
             tone="emerald"

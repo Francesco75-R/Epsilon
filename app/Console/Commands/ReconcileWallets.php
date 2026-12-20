@@ -9,13 +9,13 @@ class ReconcileWallets extends Command
 {
     protected $signature = 'wallet:reconcile';
 
-    protected $description = 'Vérifie la cohérence mathématique entre le portefeuille Epsilon, les portefeuilles vendeurs, les payouts et le journal de transactions.';
+    protected $description = 'Vérifie la cohérence mathématique entre le portefeuille TogoTroc, les portefeuilles vendeurs, les payouts et le journal de transactions.';
 
     public function handle(): int
     {
         $report = LedgerService::reconcileReport();
 
-        $this->info('=== Rapport de réconciliation Epsilon Wallet ===');
+        $this->info('=== Rapport de réconciliation TogoTroc Wallet ===');
         foreach ($report['summary'] as $key => $val) {
             $this->line(" - {$key}: {$val}");
         }

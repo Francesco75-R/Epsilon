@@ -1,6 +1,6 @@
 @extends('layouts.dashboard', ['activeSection' => 'commandes'])
 
-@section('title', __('Mes commandes') . ' - Epsilon Marketplace')
+@section('title', __('Mes commandes') . ' - TogoTroc Marketplace')
 
 @section('content')
 @php
@@ -130,7 +130,7 @@
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <span class="text-xs font-extrabold client-text-main">
-                                        {{ $sc->vendeur ? trim("{$sc->vendeur->prenom} {$sc->vendeur->nom}") : __('Vendeur Epsilon') }} • {{ $commande->reference }}
+                                        {{ $sc->vendeur ? trim("{$sc->vendeur->prenom} {$sc->vendeur->nom}") : __('Vendeur TogoTroc') }} • {{ $commande->reference }}
                                     </span>
                                     <x-dashboard.badge :tone="$scTone" icon="local_shipping">{{ $scLabel }}</x-dashboard.badge>
                                 </div>

@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ __('Vérification du Compte Vendeur') }} | Epsilon Marketplace</title>
+    <title>{{ __('Vérification du Compte Vendeur') }} | TogoTroc Marketplace</title>
 
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -35,17 +35,8 @@
     <!-- Barre de navigation supérieure -->
     <header class="h-16 bg-white/95 backdrop-blur-md sticky top-0 z-30 border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between">
         <div class="flex items-center gap-3">
-            <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 group">
-                <svg class="h-8 w-auto object-contain" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="100" height="100" rx="24" fill="#0A1128" />
-                    <path d="M30 35H66C66 35 66 35 66 35C66 37.7614 63.7614 40 61 40H44V49H57C59.7614 49 62 51.2386 62 54C62 56.7614 59.7614 59 57 59H44V68H66C68.7614 68 71 70.2386 71 73C71 75.7614 68.7614 78 66 78H35C31.134 78 28 74.866 28 71V40C28 37.2386 30 35 30 35Z" fill="#FFFFFF" />
-                    <circle cx="70" cy="35" r="11" fill="#10B981" />
-                    <g transform="translate(52, 47)">
-                        <path d="M0 7H15" stroke="#10B981" stroke-width="5" stroke-linecap="round" />
-                        <path d="M10 2L15 7L10 12" stroke="#10B981" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
-                    </g>
-                </svg>
-                <span class="font-extrabold text-xl tracking-tight text-primary">Epsilon</span>
+            <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 group" aria-label="{{ __('TogoTroc Accueil') }}">
+                <x-marque.logo :sous-titre="false" />
             </a>
             <span class="text-slate-300 hidden sm:inline">|</span>
             <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full hidden sm:inline-block">
@@ -109,7 +100,7 @@
                     </div>
                     <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">{{ __('Vérifiez votre identité') }}</h1>
                     <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                        {{ __('Pour garantir la sécurité des transactions sur Epsilon Marketplace et débloquer la publication d\'annonces, veuillez fournir une photo claire de votre visage (selfie) ainsi qu\'une photo lisible de votre pièce d\'identité.') }}
+                        {{ __('Pour garantir la sécurité des transactions sur TogoTroc Marketplace et débloquer la publication d\'annonces, veuillez fournir une photo claire de votre visage (selfie) ainsi qu\'une photo lisible de votre pièce d\'identité.') }}
                     </p>
                 </div>
 
@@ -183,7 +174,7 @@
                 </div>
                 <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">{{ __('Votre profil Vendeur est déjà actif') }}</h2>
                 <p class="text-xs sm:text-sm text-slate-600 max-w-lg mx-auto leading-relaxed">
-                    {{ __('Votre identité a été vérifiée et validée par l\'administration Epsilon. Vous pouvez publier vos annonces et configurer vos coordonnées de paiement.') }}
+                    {{ __('Votre identité a été vérifiée et validée par l\'administration TogoTroc. Vous pouvez publier vos annonces et configurer vos coordonnées de paiement.') }}
                 </p>
                 <div class="pt-2">
                     <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md transition-all">
@@ -295,7 +286,7 @@
             <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="flex items-start gap-2.5 text-xs text-slate-500 max-w-md">
                     <span class="material-symbols-outlined text-emerald-600 text-[18px] flex-shrink-0 mt-0.5">lock</span>
-                    <span>{{ __('Vos documents sont chiffrés et utilisés exclusivement par l\'équipe Epsilon pour certifier votre statut de Vendeur.') }}</span>
+                    <span>{{ __('Vos documents sont chiffrés et utilisés exclusivement par l\'équipe TogoTroc pour certifier votre statut de Vendeur.') }}</span>
                 </div>
 
                 <div class="flex items-center gap-3 self-end sm:self-auto">

@@ -23,7 +23,7 @@
             @else
                 <h3 class="text-xl font-extrabold text-primary mb-2">{{ __('Aucune annonce publiée pour le moment') }}</h3>
                 <p class="text-sm text-on-surface-variant mb-6 leading-relaxed">
-                    {{ __('Soyez le premier à profiter de la marketplace Epsilon pour mettre en vente vos biens et services auprès de milliers d\'acheteurs.') }}
+                    {{ __('Soyez le premier à profiter de la marketplace TogoTroc pour mettre en vente vos biens et services auprès de milliers d\'acheteurs.') }}
                 </p>
                 <a href="{{ route('dashboard', ['tab' => 'publier']) }}" class="inline-flex items-center gap-2 bg-secondary hover:bg-on-secondary-container text-white font-bold text-sm px-6 py-3 rounded-xl shadow-md hover:shadow-lg transition-all">
                     <span class="material-symbols-outlined text-[20px]">add_circle</span>

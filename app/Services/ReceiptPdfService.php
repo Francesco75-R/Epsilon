@@ -23,7 +23,7 @@ class ReceiptPdfService
         $totalFmt = number_format((int) $commande->montant_total, 0, ',', ' ');
         $payeeDate = $commande->payee_at?->format('d/m/Y à H:i') ?? now()->format('d/m/Y à H:i');
         $secureBadge = __('Paiement sécurisé sous séquestre Stripe');
-        $receiptTitle = __('Reçu de Paiement • Epsilon Marketplace');
+        $receiptTitle = __('Reçu de Paiement • TogoTroc Marketplace');
         $referenceLabel = __('Référence commande');
         $dateLabel = __('Date');
         $customerLabel = __('Client');
@@ -35,7 +35,7 @@ class ReceiptPdfService
         $totalLabel = __('Total');
         $sellerSubtotal = __('Sous-total vendeur');
         $totalPaidLabel = __('MONTANT TOTAL PAYÉ');
-        $pdfFooter = __('Epsilon Marketplace • Les codes de livraison à 6 chiffres et QR Codes figurent dans votre e-mail et dans votre espace « Mes commandes ».');
+        $pdfFooter = __('TogoTroc Marketplace • Les codes de livraison à 6 chiffres et QR Codes figurent dans votre e-mail et dans votre espace « Mes commandes ».');
 
         $rowsHtml = '';
         foreach ($commande->sousCommandes as $sc) {
@@ -121,8 +121,20 @@ class ReceiptPdfService
 </head>
 <body>
     <div class="header">
-        <span class="badge">{$secureBadge}</span>
-        <h1 style="margin:10px 0 4px 0;font-size:20px;">{$receiptTitle}</h1>
+        <table style="width:100%;margin-top:0;margin-bottom:8px;border-collapse:collapse;">
+            <tr>
+                <td style="padding:0;vertical-align:middle;">
+                    <span style="display:inline-block;background:#ffffff;border-radius:8px;padding:4px 10px;">
+                        <span style="font-size:15px;font-weight:bold;color:#0A1128;">Togo</span><span style="display:inline-block;background:#00704f;color:#ffffff;font-size:14px;font-weight:bold;padding:1px 7px;border-radius:99px;margin-left:2px;">Troc</span>
+                        <span style="font-size:8px;font-weight:bold;letter-spacing:1.5px;color:#475569;margin-left:5px;">MARKETPLACE</span>
+                    </span>
+                </td>
+                <td style="padding:0;text-align:right;vertical-align:middle;">
+                    <span class="badge">{$secureBadge}</span>
+                </td>
+            </tr>
+        </table>
+        <h1 style="margin:6px 0 4px 0;font-size:20px;">{$receiptTitle}</h1>
         <p style="margin:0;font-size:11px;color:#cbd5e1;">{$referenceLabel} : <strong>{$commande->reference}</strong> • {$dateLabel} : {$payeeDate}</p>
     </div>
 

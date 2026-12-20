@@ -7,7 +7,7 @@
     @php
         $adminUser = Auth::guard('admin')->user();
         $adminPrenom = $adminUser->prenom ?? 'Admin';
-        $adminNom = $adminUser->nom ?? 'Epsilon';
+        $adminNom = $adminUser->nom ?? 'TogoTroc';
         $adminFullName = trim($adminPrenom . ' ' . $adminNom);
         $adminInitials = strtoupper(substr($adminPrenom, 0, 1) . substr($adminNom, 0, 1));
         $pendingKycBadge = (int) ($adminPendingKycCount ?? 0);
@@ -23,17 +23,11 @@
     <aside id="admin-sidebar"
            class="shell-sidebar-panel fixed lg:sticky lg:top-5 lg:bottom-auto lg:h-[calc(100vh-3.5rem)] lg:left-auto z-50 lg:w-[264px] flex-shrink-0 flex flex-col justify-start lg:justify-between rounded-[22px] p-4 sm:p-5 transition-transform duration-300 -translate-x-[115%] lg:translate-x-0 overflow-y-auto no-scrollbar">
         <div class="space-y-5">
-            <!-- Marque Epsilon Admin -->
+            <!-- Marque TogoTroc Admin -->
             <div class="flex items-center justify-between gap-2 pb-3 border-b admin-border-divider">
-                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 min-w-0 group">
-                    <div class="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg relative overflow-hidden flex-shrink-0"
-                         style="background: linear-gradient(135deg, #047857 0%, #0A1128 50%, #1D4ED8 100%);">
-                        <span class="material-symbols-outlined text-white text-[22px]">token</span>
-                    </div>
-                    <div class="flex flex-col min-w-0">
-                        <span class="text-base font-extrabold admin-text-main tracking-tight leading-tight truncate">{{ __('Epsilon Admin') }}</span>
-                        <span class="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 tracking-wider uppercase">{{ __('Centre de contrôle') }}</span>
-                    </div>
+                <a href="{{ route('admin.dashboard') }}" class="flex flex-col gap-1 min-w-0 group" aria-label="{{ __('TogoTroc Admin') }}">
+                    <x-marque.logo :sous-titre="false" />
+                    <span class="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 tracking-wider uppercase">{{ __('Centre de contrôle') }}</span>
                 </a>
                 <button type="button" onclick="toggleAdminSidebar()" aria-label="{{ __('Fermer le menu') }}" class="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl shell-chip admin-text-muted cursor-pointer">
                     <span class="material-symbols-outlined text-[20px]">close</span>
@@ -86,7 +80,7 @@
                     <a href="{{ route('admin.portefeuille') }}" id="admin-nav-portefeuille"
                        class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl transition min-w-0 {{ $activeSection === 'portefeuille' ? 'admin-nav-active font-semibold' : 'admin-nav-link font-medium' }}">
                         <span class="material-symbols-outlined text-[19px] flex-shrink-0 {{ $activeSection === 'portefeuille' ? 'text-white' : 'text-emerald-500' }}">account_balance</span>
-                        <span class="flex-1 truncate">{{ __('Portefeuille Epsilon') }}</span>
+                        <span class="flex-1 truncate">{{ __('Portefeuille TogoTroc') }}</span>
                     </a>
                     <a href="{{ route('admin.transactions') }}" id="admin-nav-transactions"
                        class="flex items-center gap-3 px-3 min-h-[44px] rounded-xl transition min-w-0 {{ $activeSection === 'transactions' ? 'admin-nav-active font-semibold' : 'admin-nav-link font-medium' }}">
@@ -198,16 +192,9 @@
            class="shell-sidebar-panel fixed lg:sticky lg:top-5 lg:bottom-auto lg:min-h-[calc(100vh-3.5rem)] lg:max-h-[calc(100vh-2.5rem)] lg:left-auto z-50 lg:w-[264px] flex-shrink-0 flex flex-col justify-start lg:justify-between rounded-[22px] p-4 transition-transform duration-300 -translate-x-[115%] lg:translate-x-0 overflow-y-auto no-scrollbar">
         <div class="flex flex-col space-y-3">
             <div class="pb-3 border-b client-border-divider flex items-center justify-between">
-                <a href="{{ route('home') }}" class="flex items-center gap-2.5 group">
-                    <svg class="h-8 w-auto object-contain" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect width="100" height="100" rx="24" fill="#0A1128" />
-                        <path d="M30 35H66C66 35 66 35 66 35C66 37.7614 63.7614 40 61 40H44V49H57C59.7614 49 62 51.2386 62 54C62 56.7614 59.7614 59 57 59H44V68H66C68.7614 68 71 70.2386 71 73C71 75.7614 68.7614 78 66 78H35C31.134 78 28 74.866 28 71V40C28 37.2386 30 35 30 35Z" fill="#FFFFFF" />
-                        <circle cx="70" cy="35" r="11" fill="#10B981" />
-                    </svg>
-                    <div class="flex flex-col">
-                        <span class="font-extrabold text-lg tracking-tight client-text-main leading-none">Epsilon</span>
-                        <span class="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 tracking-wider uppercase mt-0.5">{{ __('Espace Membre') }}</span>
-                    </div>
+                <a href="{{ route('home') }}" class="flex flex-col gap-1 group" aria-label="{{ __('TogoTroc Accueil') }}">
+                    <x-marque.logo :sous-titre="false" />
+                    <span class="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 tracking-wider uppercase">{{ __('Espace Membre') }}</span>
                 </a>
                 <button type="button" class="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl shell-chip client-text-muted cursor-pointer" onclick="toggleSidebar()" aria-label="{{ __('Fermer le menu') }}">
                     <span class="material-symbols-outlined text-[20px]">close</span>
@@ -404,13 +391,13 @@
                 <a href="{{ url('/') }}" title="{{ __('Aller sur le site public') }}" aria-label="{{ __('Aller sur le site public') }}" class="w-11 h-11 rounded-full shell-chip client-text-sub hover:text-white hover:bg-blue-700 flex items-center justify-center transition">
                     <span class="material-symbols-outlined text-[18px]">public</span>
                 </a>
-                <button type="button" onclick="partagerEpsilon()" title="{{ __('Partager Epsilon') }}" aria-label="{{ __('Partager Epsilon') }}" class="w-11 h-11 rounded-full shell-chip client-text-sub hover:text-white hover:bg-emerald-700 flex items-center justify-center transition cursor-pointer">
+                <button type="button" onclick="partagerEpsilon()" title="{{ __('Partager TogoTroc') }}" aria-label="{{ __('Partager TogoTroc') }}" class="w-11 h-11 rounded-full shell-chip client-text-sub hover:text-white hover:bg-emerald-700 flex items-center justify-center transition cursor-pointer">
                     <span class="material-symbols-outlined text-[18px]">share</span>
                 </button>
-                <a href="mailto:amenouglofrancesco0@gmail.com?subject=Assistance%20Client%20Epsilon" title="{{ __('Contacter l\'assistance par e-mail') }}" aria-label="{{ __('Contacter l\'assistance par e-mail') }}" class="w-11 h-11 rounded-full shell-chip client-text-sub hover:text-white hover:bg-blue-600 flex items-center justify-center transition">
+                <a href="mailto:amenouglofrancesco0@gmail.com?subject=Assistance%20Client%20TogoTroc" title="{{ __('Contacter l\'assistance par e-mail') }}" aria-label="{{ __('Contacter l\'assistance par e-mail') }}" class="w-11 h-11 rounded-full shell-chip client-text-sub hover:text-white hover:bg-blue-600 flex items-center justify-center transition">
                     <span class="material-symbols-outlined text-[18px]">mail</span>
                 </a>
-                <a href="https://wa.me/22870756785?text=Bonjour%20l'assistance%20Epsilon,%20j'ai%20besoin%20d'aide." target="_blank" rel="noopener noreferrer" title="{{ __('Assistance WhatsApp') }}" aria-label="{{ __('Assistance WhatsApp') }}" class="w-11 h-11 rounded-full shell-chip text-emerald-700 dark:text-emerald-400 hover:bg-[#047857] hover:text-white flex items-center justify-center transition">
+                <a href="https://wa.me/22870756785?text=Bonjour%20l'assistance%20TogoTroc,%20j'ai%20besoin%20d'aide." target="_blank" rel="noopener noreferrer" title="{{ __('Assistance WhatsApp') }}" aria-label="{{ __('Assistance WhatsApp') }}" class="w-11 h-11 rounded-full shell-chip text-emerald-700 dark:text-emerald-400 hover:bg-[#047857] hover:text-white flex items-center justify-center transition">
                     <span class="material-symbols-outlined text-[18px]">support_agent</span>
                 </a>
             </div>

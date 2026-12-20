@@ -15,7 +15,7 @@
         : 0;
 @endphp
 
-@section('title', ($isVendorShop && $client) ? (__('Annonces de') . ' ' . $client->prenom . ' ' . $client->nom . ' | Epsilon Marketplace') : __('Espace Client - Toutes les annonces | Epsilon Marketplace'))
+@section('title', ($isVendorShop && $client) ? (__('Annonces de') . ' ' . $client->prenom . ' ' . $client->nom . ' | TogoTroc Marketplace') : __('Espace Client - Toutes les annonces | TogoTroc Marketplace'))
 
 @section('content')
 <div class="flex flex-col w-full">
@@ -112,7 +112,7 @@
 
                         <div id="discover-dropdown-menu" class="hidden absolute left-1/2 -translate-x-1/2 mt-2 w-72 sm:w-80 bg-white rounded-2xl shadow-2xl border border-slate-200/80 py-2 z-40 transition-all">
                             <div class="px-4 py-2 border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                                {{ $isVendorShop ? __('Annonces du vendeur') : __('Catalogue Epsilon') }} ({{ $totalCount }})
+                                {{ $isVendorShop ? __('Annonces du vendeur') : __('Catalogue TogoTroc') }} ({{ $totalCount }})
                             </div>
 
                             <a href="{{ request()->fullUrlWithQuery(['all' => 1, 'limit' => null]) }}#listing-feed"
@@ -215,7 +215,7 @@
         <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10">
             <div class="text-center max-w-2xl mx-auto mb-14">
                 <span class="text-xs font-bold text-secondary uppercase tracking-widest block mb-2">{{ __('Confiance & Sécurité') }}</span>
-                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-primary">{{ __('Pourquoi commercer sur Epsilon ?') }}</h2>
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-primary">{{ __('Pourquoi commercer sur TogoTroc ?') }}</h2>
                 <p class="text-sm sm:text-base text-on-surface-variant mt-3 leading-relaxed">
                     {{ __('Nous établissons le nouveau standard de confiance du commerce de proximité grâce à des processus stricts et des outils protecteurs.') }}
                 </p>

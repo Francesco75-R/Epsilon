@@ -1,6 +1,6 @@
 @extends('layouts.dashboard', ['activeSection' => 'mes-infos'])
 
-@section('title', __('Mes infos') . ' - Epsilon Marketplace')
+@section('title', __('Mes infos') . ' - TogoTroc Marketplace')
 
 @section('content')
 <div class="space-y-5">
@@ -150,7 +150,7 @@
                         {{ __('Mot de passe actuel (confirmation de sécurité)') }}
                     </label>
                     <input type="password" id="mes-infos-current-password" name="current_password" required autocomplete="current-password"
-                           placeholder="{{ __('Saisissez votre mot de passe Epsilon') }}"
+                           placeholder="{{ __('Saisissez votre mot de passe TogoTroc') }}"
                            class="shell-input w-full min-h-[44px] rounded-xl px-3.5 py-2 text-xs outline-none focus:border-emerald-400" />
                 </div>
                 <button type="submit" id="btn-save-mes-infos-rib" class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white font-bold text-xs cursor-pointer transition shadow inline-flex items-center justify-center gap-2">

@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
- * Contrôleur principal de l'espace d'administration Glassmorphism Epsilon.
+ * Contrôleur principal de l'espace d'administration Glassmorphism TogoTroc.
  * Connecté en direct aux tables `users`, `annonces`, `verifications` et `signalements`.
  */
 class AdminDashboardController extends Controller
@@ -541,7 +541,7 @@ class AdminDashboardController extends Controller
         }
 
         return User::create([
-            'nom' => 'Epsilon',
+            'nom' => 'TogoTroc',
             'prenom' => 'Administration',
             'email' => 'moderation@epsilon.local',
             'profil' => 'admin',

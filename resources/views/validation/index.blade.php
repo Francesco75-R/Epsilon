@@ -1,6 +1,6 @@
 @extends('layouts.dashboard', ['activeSection' => 'validation'])
 
-@section('title', __('Validation') . ' - Epsilon Marketplace')
+@section('title', __('Validation') . ' - TogoTroc Marketplace')
 
 @section('content')
 <div class="space-y-5">
@@ -69,7 +69,7 @@
                 $ref = $sc->commande?->reference ?? '-';
                 $courierUrl = $sc->validationUrl();
                 $waMessage = $courierUrl
-                    ? __('Bonjour, voici le lien de validation Epsilon pour la remise de la commande :ref (:buyer) : :url', [
+                    ? __('Bonjour, voici le lien de validation TogoTroc pour la remise de la commande :ref (:buyer) : :url', [
                         'ref' => $ref,
                         'buyer' => $buyerFull,
                         'url' => $courierUrl,
@@ -161,7 +161,7 @@
 
                             <button type="button" onclick="partagerDepuisBouton(this)"
                                     data-lien="{{ $courierUrl }}"
-                                    data-titre="{{ __('Validation Epsilon • :ref', ['ref' => $ref]) }}"
+                                    data-titre="{{ __('Validation TogoTroc • :ref', ['ref' => $ref]) }}"
                                     data-texte="{{ __('Lien livreur pour :buyer', ['buyer' => $buyerFull]) }}"
                                     class="share-native-btn hidden px-3.5 py-2.5 rounded-xl shell-chip client-text-main font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer min-h-[44px]">
                                 <span class="material-symbols-outlined text-[17px]">ios_share</span>

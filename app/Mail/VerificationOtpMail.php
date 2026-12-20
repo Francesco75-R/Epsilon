@@ -21,9 +21,9 @@ class VerificationOtpMail extends Mailable
     public function envelope(): Envelope
     {
         $subject = match ($this->contexte) {
-            'activation' => __("Code d'activation de votre compte Epsilon"),
-            'renvoi' => __("Nouveau code de vérification Epsilon"),
-            default => __("Code de vérification de votre compte Epsilon"),
+            'activation' => __("Code d'activation de votre compte TogoTroc"),
+            'renvoi' => __("Nouveau code de vérification TogoTroc"),
+            default => __("Code de vérification de votre compte TogoTroc"),
         };
 
         return new Envelope(subject: $subject);

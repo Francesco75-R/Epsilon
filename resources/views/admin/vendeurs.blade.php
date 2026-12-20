@@ -1,13 +1,13 @@
 @extends('layouts.admin', ['activeSection' => 'vendeurs'])
 
-@section('title', __('Vendeurs vérifiés') . ' | Epsilon Admin')
+@section('title', __('Vendeurs vérifiés') . ' | TogoTroc Admin')
 
 @section('content')
 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
     <div>
         <h1 class="text-2xl font-extrabold admin-text-main tracking-tight">{{ __('Vendeurs vérifiés') }}</h1>
         <p class="text-xs sm:text-sm admin-text-sub mt-1">
-            {{ __('Répertoire des comptes autorisés à publier et vendre sur Epsilon Marketplace.') }}
+            {{ __('Répertoire des comptes autorisés à publier et vendre sur TogoTroc Marketplace.') }}
         </p>
     </div>
     <button type="button"

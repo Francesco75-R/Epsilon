@@ -75,7 +75,7 @@ class CheckoutController extends Controller
 
         return response($pdfBinary, 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="Recu-Epsilon-' . $commande->reference . '.pdf"',
+            'Content-Disposition' => 'attachment; filename="Recu-TogoTroc-' . $commande->reference . '.pdf"',
         ]);
     }
 
@@ -258,11 +258,11 @@ class CheckoutController extends Controller
         if (!empty($notices)) {
             return redirect()->route('commandes.index')
                 ->with('warning', implode(' ', $notices))
-                ->with('success', __('Paiement par carte confirmé ! Vos fonds sont sous séquestre Epsilon et votre code de livraison a été envoyé par e-mail.'));
+                ->with('success', __('Paiement par carte confirmé ! Vos fonds sont sous séquestre TogoTroc et votre code de livraison a été envoyé par e-mail.'));
         }
 
         return redirect()->route('commandes.index')
-            ->with('success', __('Paiement par carte confirmé ! Vos fonds sont sous séquestre Epsilon et votre code de livraison (avec QR Code + reçu PDF) vient d\'être envoyé par e-mail.'));
+            ->with('success', __('Paiement par carte confirmé ! Vos fonds sont sous séquestre TogoTroc et votre code de livraison (avec QR Code + reçu PDF) vient d\'être envoyé par e-mail.'));
     }
 
     /**

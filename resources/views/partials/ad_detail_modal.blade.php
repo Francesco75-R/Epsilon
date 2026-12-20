@@ -5,21 +5,12 @@
     <div class="bg-white rounded-[20px] shadow-2xl border border-slate-100 max-w-lg w-full max-h-[92vh] overflow-y-auto animate-[fadeIn_0.2s_ease-out] transform transition-all" onclick="event.stopPropagation()">
         <!-- En-tête modale -->
         <div class="p-5 sm:p-6 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex items-center justify-between">
-        <div class="flex items-center gap-2.5 min-w-0">
-            <svg class="w-10 h-10 flex-shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <rect width="100" height="100" rx="24" fill="#0A1128" />
-                <path d="M30 35H66C66 35 66 35 66 35C66 37.7614 63.7614 40 61 40H44V49H57C59.7614 49 62 51.2386 62 54C62 56.7614 59.7614 59 57 59H44V68H66C68.7614 68 71 70.2386 71 73C71 75.7614 68.7614 78 66 78H35C31.134 78 28 74.866 28 71V40C28 37.2386 30 35 30 35Z" fill="#FFFFFF" />
-                <circle cx="70" cy="35" r="11" fill="#10B981" />
-                <g transform="translate(52, 47)">
-                    <path d="M0 7H15" stroke="#10B981" stroke-width="5" stroke-linecap="round" />
-                    <path d="M10 2L15 7L10 12" stroke="#10B981" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
-                </g>
-            </svg>
+        <div class="dark flex items-center gap-3 min-w-0">
+            <x-marque.logo :sous-titre="false" />
             <div class="min-w-0">
-                <h3 class="font-bold text-sm sm:text-base text-white">Epsilon</h3>
                 <p id="cart-modal-header-title" class="text-xs sm:text-sm text-slate-300 truncate">{{ __('Titre de l\'annonce') }}</p>
-                </div>
             </div>
+        </div>
             <button type="button" onclick="closeAddToCartModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer" title="{{ __('Fermer') }}">
                 <span class="material-symbols-outlined text-[20px]">close</span>
             </button>

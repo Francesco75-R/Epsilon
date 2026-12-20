@@ -15,7 +15,7 @@ class AppsScriptTransport extends AbstractTransport
         private string $url,
         private string $secret,
         private int $timeout = 25,
-        private string $fromName = 'Epsilon',
+        private string $fromName = 'TogoTroc',
     ) {
         parent::__construct();
     }

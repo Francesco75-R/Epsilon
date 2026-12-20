@@ -118,10 +118,10 @@ class SousCommande extends Model
         $this->loadMissing('commande.client');
         $client = $this->commande?->client;
         if (!$client) {
-            return __('Client Epsilon');
+            return __('Client TogoTroc');
         }
 
-        return trim(($client->prenom ?? '') . ' ' . ($client->nom ?? '')) ?: __('Client Epsilon');
+        return trim(($client->prenom ?? '') . ' ' . ($client->nom ?? '')) ?: __('Client TogoTroc');
     }
 
     public function maskedBuyerName(): string
@@ -129,14 +129,14 @@ class SousCommande extends Model
         $this->loadMissing('commande.client');
         $client = $this->commande?->client;
         if (!$client) {
-            return __('Client Epsilon');
+            return __('Client TogoTroc');
         }
 
         $prenom = trim((string) ($client->prenom ?? ''));
         $nom = trim((string) ($client->nom ?? ''));
         $initial = $nom !== '' ? mb_strtoupper(mb_substr($nom, 0, 1)) . '.' : '';
 
-        return trim("{$prenom} {$initial}") ?: __('Client Epsilon');
+        return trim("{$prenom} {$initial}") ?: __('Client TogoTroc');
     }
 
     /**

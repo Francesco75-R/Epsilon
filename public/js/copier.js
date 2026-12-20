@@ -1,5 +1,5 @@
 /**
- * Utilitaire unique de copie de lien Epsilon.
+ * Utilitaire unique de copie de lien TogoTroc.
  * Priorité : Clipboard API (contexte sécurisé) -> textarea execCommand -> modale manuelle sélectionnée.
  */
 (function (global) {
@@ -7,7 +7,7 @@
 
     function notifyCopy(ok, message) {
         if (typeof global.showToast === 'function') {
-            global.showToast(ok ? 'success' : 'error', ok ? 'Epsilon' : 'Copie', message);
+            global.showToast(ok ? 'success' : 'error', ok ? 'TogoTroc' : 'Copie', message);
             return;
         }
         var existing = document.getElementById('epsilon-copy-toast');
@@ -139,7 +139,7 @@
     async function partagerDepuisBouton(btn) {
         if (!btn) return;
         var lien = btn.getAttribute('data-lien') || '';
-        var titre = btn.getAttribute('data-titre') || 'Epsilon Livraison';
+        var titre = btn.getAttribute('data-titre') || 'TogoTroc Livraison';
         var texte = btn.getAttribute('data-texte') || '';
         if (global.navigator && typeof global.navigator.share === 'function') {
             try {

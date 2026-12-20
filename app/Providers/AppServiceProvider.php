@@ -53,7 +53,7 @@ class AppServiceProvider extends ServiceProvider
                 (string) config('services.apps_script.url'),
                 (string) config('services.apps_script.secret'),
                 max(25, (int) config('services.apps_script.timeout', 10)),
-                (string) config('mail.from.name', 'Epsilon'),
+                (string) config('mail.from.name', 'TogoTroc'),
             );
         });
 
@@ -246,7 +246,7 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Configure les limiteurs de débit (Rate Limiting) applicatifs sur Epsilon.
+     * Configure les limiteurs de débit (Rate Limiting) applicatifs sur TogoTroc.
      */
     private function configureRateLimiting(): void
     {

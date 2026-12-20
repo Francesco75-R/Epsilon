@@ -7,6 +7,10 @@
 <body style="font-family:'Plus Jakarta Sans',Arial,sans-serif;background:#f8fafc;margin:0;padding:24px;color:#0f172a;">
     <div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:18px;overflow:hidden;">
         <div style="background:#047857;padding:24px;text-align:center;">
+            <div style="display:inline-block;background:#ffffff;border-radius:12px;padding:7px 14px;margin-bottom:10px;">
+                <span style="display:inline-block;width:10px;height:10px;border-radius:999px;background:#00704f;margin-right:6px;vertical-align:middle;"></span><span style="font-size:18px;font-weight:800;color:#0A1128;vertical-align:middle;">Togo</span><span style="display:inline-block;background:#00704f;color:#ffffff;font-size:16px;font-weight:800;padding:2px 8px;border-radius:999px;margin-left:3px;vertical-align:middle;">Troc</span>
+                <div style="font-size:9px;font-weight:700;letter-spacing:2.4px;text-transform:uppercase;color:#475569;margin-top:3px;">MARKETPLACE</div>
+            </div>
             <h1 style="color:#ffffff;margin:0;font-size:20px;font-weight:800;">
                 {{ __('Virement bancaire effectué') }}
             </h1>

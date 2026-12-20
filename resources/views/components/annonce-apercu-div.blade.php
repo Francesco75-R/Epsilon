@@ -158,7 +158,7 @@
         <header class="apercu-head">
             <span class="ep-prev-brand">
                 <span class="ep-prev-logo">E</span>
-                <span>Epsilon</span>
+                <span>TogoTroc</span>
             </span>
             <h2 id="{{ $apercuId }}-titre" class="apercu-titre">{{ $annonce->titre }}</h2>
             <button type="button" class="apercu-fermer" data-fermer aria-label="{{ __('Fermer') }}">

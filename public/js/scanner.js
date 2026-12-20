@@ -3,14 +3,14 @@
 
     const DEFAULT_I18N = {
         preTitle: 'Scanner le QR Code du client',
-        preDesc: 'Epsilon a besoin de la caméra pour scanner le QR Code du client et confirmer la remise du colis.',
+        preDesc: 'TogoTroc a besoin de la caméra pour scanner le QR Code du client et confirmer la remise du colis.',
         allowBtn: 'Autoriser la caméra',
         closeBtn: 'Fermer',
         manualBtn: 'Saisir les 6 chiffres à la place',
         torchOn: 'Allumer la torche',
         torchOff: 'Éteindre la torche',
         scanningHint: 'Placez le QR Code du client dans le cadre ci-dessus.',
-        invalidQr: 'QR Code non reconnu : seul un code à 6 chiffres Epsilon est accepté.',
+        invalidQr: 'QR Code non reconnu : seul un code à 6 chiffres TogoTroc est accepté.',
         detectedTitle: 'QR Code scanné ✅',
         confirmBtn: 'Valider',
         cancelBtn: 'Annuler',

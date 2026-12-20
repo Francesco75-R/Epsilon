@@ -114,7 +114,7 @@ class LedgerService
             ],
         ]);
 
-        // 2. Écriture Plateforme Epsilon (fonds_sequestre + totalEncaisse)
+        // 2. Écriture Plateforme TogoTroc (fonds_sequestre + totalEncaisse)
         $platformWallet = self::getOrCreatePlatformWalletLocked();
         $platformWallet->fonds_sequestre = (int) $platformWallet->fonds_sequestre + $totalEncaisse;
         $platformWallet->save();
@@ -130,7 +130,7 @@ class LedgerService
             'solde_apres' => $platformWallet->fonds_sequestre,
             'commande_id' => $commande->id,
             'stripe_ref' => $commande->stripe_payment_intent,
-            'libelle' => "Mise sous séquestre Epsilon • Commande {$commande->reference}",
+            'libelle' => "Mise sous séquestre TogoTroc • Commande {$commande->reference}",
         ]);
 
         // 3. Écritures par Vendeur (solde_sequestre + montant_vendeur)
@@ -226,7 +226,7 @@ class LedgerService
             'solde_apres' => $platformWallet->fonds_sequestre,
             'commande_id' => $sc->commande_id,
             'sous_commande_id' => $sc->id,
-            'libelle' => "Sortie séquestre Epsilon suite à livraison • {$ref}",
+            'libelle' => "Sortie séquestre TogoTroc suite à livraison • {$ref}",
         ]);
 
         self::append([
@@ -240,7 +240,7 @@ class LedgerService
             'solde_apres' => $platformWallet->commissions,
             'commande_id' => $sc->commande_id,
             'sous_commande_id' => $sc->id,
-            'libelle' => "Commission Epsilon acquise • {$ref}",
+            'libelle' => "Commission TogoTroc acquise • {$ref}",
         ]);
     }
 
@@ -318,7 +318,7 @@ class LedgerService
             'sous_commande_id' => $sc->id,
             'remboursement_id' => $remb->id,
             'stripe_ref' => $remb->stripe_refund_id,
-            'libelle' => "Sortie séquestre Epsilon (remboursement carte) • {$ref}",
+            'libelle' => "Sortie séquestre TogoTroc (remboursement carte) • {$ref}",
         ]);
     }
 
@@ -568,7 +568,7 @@ class LedgerService
             'montant' => $montant,
             'solde_apres' => $platformWallet->retraits_a_verser,
             'payout_id' => $payout->id,
-            'libelle' => "Sortie trésorerie Epsilon • Virement vendeur #{$payout->id} ({$payout->reference_virement})",
+            'libelle' => "Sortie trésorerie TogoTroc • Virement vendeur #{$payout->id} ({$payout->reference_virement})",
             'meta' => ['admin_id' => $adminId, 'reference_virement' => $payout->reference_virement],
         ]);
     }
@@ -659,7 +659,7 @@ class LedgerService
         $sellerWallets = Wallet::where('type', 'vendeur')->get();
 
         if (!$platformWallet) {
-            $discrepancies[] = 'Portefeuille plateforme Epsilon introuvable.';
+            $discrepancies[] = 'Portefeuille plateforme TogoTroc introuvable.';
         }
 
         $sumSellerEscrow = (int) $sellerWallets->sum('solde_sequestre');

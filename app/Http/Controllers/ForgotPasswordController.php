@@ -61,25 +61,25 @@ class ForgotPasswordController extends Controller
             $html = '
             <div style="font-family: \'Plus Jakarta Sans\', Arial, sans-serif; max-width: 560px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.05);">
                 <div style="background: #0A1128; padding: 24px; text-align: center;">
-                    <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 800;">Epsilon Marketplace</h1>
+                    <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 800;">TogoTroc Marketplace</h1>
                     <p style="color: #10B981; margin: 4px 0 0 0; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Sécurité du compte</p>
                 </div>
                 <div style="padding: 32px 28px;">
                     <p style="font-size: 15px; color: #1e293b; margin-top: 0;">Bonjour <strong>' . htmlspecialchars($user->prenom) . '</strong>,</p>
-                    <p style="font-size: 14px; color: #475569; line-height: 1.6;">Vous avez demandé la réinitialisation de votre mot de passe sur la plateforme Epsilon. Voici votre code de vérification à 6 chiffres :</p>
+                    <p style="font-size: 14px; color: #475569; line-height: 1.6;">Vous avez demandé la réinitialisation de votre mot de passe sur la plateforme TogoTroc. Voici votre code de vérification à 6 chiffres :</p>
                     <div style="text-align: center; margin: 28px 0;">
                         <span style="display: inline-block; font-size: 32px; font-weight: 800; letter-spacing: 8px; color: #006c4a; background: #ecfdf5; border: 2px dashed #10b981; padding: 14px 28px; border-radius: 12px;">' . $otp . '</span>
                     </div>
                     <p style="font-size: 13px; color: #64748b; line-height: 1.5;">Ce code est valable pendant <strong>15 minutes</strong>. Si vous n\'êtes pas à l\'origine de cette demande, vous pouvez ignorer cet e-mail en toute sécurité.</p>
                 </div>
                 <div style="background: #f8fafc; padding: 16px; text-align: center; border-top: 1px solid #e2e8f0; font-size: 12px; color: #94a3b8;">
-                    © ' . date('Y') . ' Epsilon Marketplace Togo. Tous droits réservés.
+                    © ' . date('Y') . ' TogoTroc Marketplace Togo. Tous droits réservés.
                 </div>
             </div>';
 
             Mail::html($html, function ($message) use ($email, $user, $otp) {
                 $message->to($email, $user->prenom . ' ' . $user->nom)
-                        ->subject('Code de réinitialisation Epsilon : ' . $otp);
+                        ->subject('Code de réinitialisation TogoTroc : ' . $otp);
             });
         } catch (\Throwable $e) {
             Log::error('Erreur SMTP Outlook lors de la réinitialisation : ' . $e->getMessage());

@@ -19,7 +19,7 @@
                 </div>
                 <div>
                     <h3 class="font-bold text-base sm:text-lg text-white">{{ __('Signaler cette annonce') }}</h3>
-                    <p class="text-xs text-red-100/90">{{ __('Aidez-nous à maintenir Epsilon Marketplace sûr') }}</p>
+                    <p class="text-xs text-red-100/90">{{ __('Aidez-nous à maintenir TogoTroc Marketplace sûr') }}</p>
                 </div>
             </div>
 
@@ -38,7 +38,7 @@
                 <img id="sig-modal-annonce-photo" src="{{ asset('photo/default.png') }}" alt="{{ __('Annonce signalée') }}" class="w-14 h-14 rounded-xl object-cover border border-slate-200 flex-shrink-0">
                 <div class="min-w-0 flex-1">
                     <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">{{ __('Annonce signalée') }}</span>
-                    <p id="sig-modal-annonce-title" class="text-sm font-bold text-slate-900 truncate">{{ __('Article Epsilon') }}</p>
+                    <p id="sig-modal-annonce-title" class="text-sm font-bold text-slate-900 truncate">{{ __('Article TogoTroc') }}</p>
                 </div>
             </div>
 

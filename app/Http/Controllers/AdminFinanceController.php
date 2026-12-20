@@ -28,7 +28,7 @@ class AdminFinanceController extends Controller
     }
 
     /**
-     * Portefeuille Plateforme Epsilon : séquestre total, commissions, retraits à verser & santé du grand livre.
+     * Portefeuille Plateforme TogoTroc : séquestre total, commissions, retraits à verser & santé du grand livre.
      */
     public function portefeuille()
     {
@@ -69,7 +69,7 @@ class AdminFinanceController extends Controller
     }
 
     /**
-     * Journal complet multi-parties des transactions Epsilon (client / vendeur / plateforme) + CSV.
+     * Journal complet multi-parties des transactions TogoTroc (client / vendeur / plateforme) + CSV.
      */
     public function transactions(Request $request)
     {
@@ -293,7 +293,7 @@ class AdminFinanceController extends Controller
                 $montantStr = number_format((int) $ok->montant, 0, ',', ' ');
                 $mesInfosUrl = Route::has('mes-infos.index') ? route('mes-infos.index') : route('portefeuille.index');
                 Mail::raw(
-                    "Bonjour {$nom},\n\nVotre virement bancaire de {$montantStr} FCFA (retrait #{$ok->id}) a été rejeté pour le motif suivant :\n{$motif}\n\nLe montant a été restitué sur votre solde disponible Epsilon. Vous pouvez vérifier ou mettre à jour votre RIB depuis « Mes infos » : {$mesInfosUrl}\n\n— Epsilon",
+                    "Bonjour {$nom},\n\nVotre virement bancaire de {$montantStr} FCFA (retrait #{$ok->id}) a été rejeté pour le motif suivant :\n{$motif}\n\nLe montant a été restitué sur votre solde disponible TogoTroc. Vous pouvez vérifier ou mettre à jour votre RIB depuis « Mes infos » : {$mesInfosUrl}\n\n— TogoTroc",
                     fn($m) => $m->to($ok->user->email, $nom)->subject("⚠️ Virement rejeté • Retrait #{$ok->id}")
                 );
             } catch (\Throwable $e) {

@@ -1,6 +1,6 @@
 @extends('layouts.dashboard', ['activeSection' => 'messages'])
 
-@section('title', __('Messagerie') . ' - Epsilon Marketplace')
+@section('title', __('Messagerie') . ' - TogoTroc Marketplace')
 
 @section('content')
 @php
@@ -146,7 +146,7 @@
                         <span class="material-symbols-outlined text-[34px]">mark_chat_unread</span>
                     </div>
                     <div>
-                        <h3 class="text-base font-extrabold client-text-main">{{ __('Votre messagerie Epsilon') }}</h3>
+                        <h3 class="text-base font-extrabold client-text-main">{{ __('Votre messagerie TogoTroc') }}</h3>
                         <p class="text-xs client-text-muted max-w-md mt-1 leading-relaxed">
                             {{ __('Sélectionnez une conversation à gauche ou cliquez sur « Contacter le vendeur » sur n\'importe quelle annonce pour négocier directement et mentionner des articles.') }}
                         </p>
@@ -175,13 +175,13 @@
 
                     $buildWaMessage = static function ($article) use ($activePartner): string {
                         if ($article) {
-                            return __('Bonjour :name, je vous contacte depuis Epsilon concernant votre article : :title (:price FCFA).', [
+                            return __('Bonjour :name, je vous contacte depuis TogoTroc concernant votre article : :title (:price FCFA).', [
                                 'name' => $activePartner->prenom,
                                 'title' => $article->titre,
                                 'price' => number_format((float) $article->prix, 0, ',', ' '),
                             ]);
                         }
-                        return __('Bonjour :name, je vous contacte depuis la plateforme Epsilon.', [
+                        return __('Bonjour :name, je vous contacte depuis la plateforme TogoTroc.', [
                             'name' => $activePartner->prenom,
                         ]);
                     };
@@ -220,7 +220,7 @@
                                data-wa-phone="{{ $cleanPhone }}"
                                data-partner-name="{{ $activePartner->prenom }}"
                                data-default-msg="{{ $defaultWaMessage }}"
-                               data-article-tpl="{{ __('Bonjour :name, je vous contacte depuis Epsilon concernant votre article : :title (:price FCFA).') }}"
+                               data-article-tpl="{{ __('Bonjour :name, je vous contacte depuis TogoTroc concernant votre article : :title (:price FCFA).') }}"
                                target="_blank"
                                rel="noopener noreferrer"
                                title="{{ __('Discuter sur WhatsApp') }} ({{ $activePartner->telephone }})"

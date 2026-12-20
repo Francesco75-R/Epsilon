@@ -1,5 +1,5 @@
 /**
- * Epsilon Marketplace - Client-side Interactions
+ * TogoTroc Marketplace - Client-side Interactions
  * Follows design.json and DESIGN.md specifications
  */
 

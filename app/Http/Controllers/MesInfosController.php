@@ -158,8 +158,8 @@ class MesInfosController extends Controller
             try {
                 $name = trim("{$user->prenom} {$user->nom}");
                 Mail::raw(
-                    "Bonjour {$name},\n\nVotre compte bancaire ({$bankName} • {$masked}) vient d'être supprimé depuis « Mes infos ».\nSi vous n'êtes pas à l'origine de cette action, contactez immédiatement le support Epsilon.\n",
-                    fn ($message) => $message->to($user->email, $name)->subject('🔐 Alerte sécurité RIB • Epsilon')
+                    "Bonjour {$name},\n\nVotre compte bancaire ({$bankName} • {$masked}) vient d'être supprimé depuis « Mes infos ».\nSi vous n'êtes pas à l'origine de cette action, contactez immédiatement le support TogoTroc.\n",
+                    fn ($message) => $message->to($user->email, $name)->subject('🔐 Alerte sécurité RIB • TogoTroc')
                 );
             } catch (\Throwable $e) {
                 Log::info('Alerte email suppression RIB non envoyée : ' . $e->getMessage());
@@ -188,12 +188,12 @@ class MesInfosController extends Controller
 
         try {
             $body = "Bonjour {$name},\n\n"
-                . "Un compte bancaire ({$compte->nom_banque} • {$compte->maskedRib()}) vient d'être {$action} dans « Mes infos » sur Epsilon.\n"
-                . "Si vous n'êtes pas à l'origine de cette modification, contactez immédiatement le support Epsilon.\n";
+                . "Un compte bancaire ({$compte->nom_banque} • {$compte->maskedRib()}) vient d'être {$action} dans « Mes infos » sur TogoTroc.\n"
+                . "Si vous n'êtes pas à l'origine de cette modification, contactez immédiatement le support TogoTroc.\n";
 
             Mail::raw($body, function ($message) use ($email, $name) {
                 $message->to($email, $name)
-                    ->subject('🔐 Alerte sécurité RIB • Epsilon');
+                    ->subject('🔐 Alerte sécurité RIB • TogoTroc');
             });
         } catch (\Throwable $e) {
             Log::info('Alerte email RIB non envoyée : ' . $e->getMessage());

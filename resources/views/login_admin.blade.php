@@ -1,6 +1,6 @@
 @extends('layouts.auth')
 
-@section('title', __('Epsilon Togo | Portail Administrateur'))
+@section('title', __('TogoTroc Togo | Portail Administrateur'))
 
 @section('content')
 <div id="page-login" class="page">
@@ -22,20 +22,10 @@
         <!-- ─── CÔTÉ GAUCHE : PRÉSENTATION ESPACE ADMINISTRATION ─── -->
         <div class="login-side">
             <div>
-                <div class="login-side-logo">
-                    <a href="{{ route('home') }}" style="text-decoration:none; display:flex; align-items:center;">
-                        <div class="logo-icon">
-                            <svg class="h-8 w-auto object-contain" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <rect width="100" height="100" rx="24" fill="#0A1128" />
-                                <path d="M30 35H66C66 35 66 35 66 35C66 37.7614 63.7614 40 61 40H44V49H57C59.7614 49 62 51.2386 62 54C62 56.7614 59.7614 59 57 59H44V68H66C68.7614 68 71 70.2386 71 73C71 75.7614 68.7614 78 66 78H35C31.134 78 28 74.866 28 71V40C28 37.2386 30 35 30 35Z" fill="#FFFFFF" />
-                                <circle cx="70" cy="35" r="11" fill="#10B981" />
-                                <g transform="translate(52, 47)">
-                                    <path d="M0 7H15" stroke="#10B981" stroke-width="5" stroke-linecap="round" />
-                                    <path d="M10 2L15 7L10 12" stroke="#10B981" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
-                                </g>
-                            </svg>
-                        </div>
-                        <span class="logo-name">Epsilon<small class="uemoa-badge">Administration</small></span>
+                <div class="login-side-logo dark">
+                    <a href="{{ route('home') }}" style="text-decoration:none; display:inline-flex; align-items:center; gap:0.6rem;" aria-label="{{ __('TogoTroc Accueil') }}">
+                        <x-marque.logo :sous-titre="false" />
+                        <small class="uemoa-badge">{{ __('Administration') }}</small>
                     </a>
                 </div>
 
@@ -43,10 +33,10 @@
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                     </svg>
-                    Epsilon Security Core
+                    TogoTroc Security Core
                 </div>
 
-                <h2>{!! __("Portail d'Administration <em>Sécurisé</em> Epsilon") !!}</h2>
+                <h2>{!! __("Portail d'Administration <em>Sécurisé</em> TogoTroc") !!}</h2>
                 <p class="hero-desc">{{ __('Console centrale réservée aux administrateurs pour la supervision des annonces, le contrôle anti-fraude et la vérification des comptes vendeurs.') }}</p>
 
                 <!-- 5 Piliers Administration -->
@@ -112,7 +102,7 @@
                         </div>
                         <div class="trust-text">
                             <h4>{{ __('Équipe Opérationnelle') }}</h4>
-                            <p>{{ __("Gestion collaborative des droits et accès pour l'équipe support Epsilon.") }}</p>
+                            <p>{{ __("Gestion collaborative des droits et accès pour l'équipe support TogoTroc.") }}</p>
                         </div>
                     </div>
                 </div>
@@ -141,7 +131,7 @@
 
             <div class="form-header">
                 <h3 id="form-heading">{{ __('Portail Administrateur') }}</h3>
-                <p class="sub" id="form-subheading">{{ __('Accédez à votre console de gestion et validation Epsilon') }}</p>
+                <p class="sub" id="form-subheading">{{ __('Accédez à votre console de gestion et validation TogoTroc') }}</p>
             </div>
 
             <div class="tabs-container">
@@ -280,10 +270,10 @@
 
             if (target === 'signup') {
                 if (heading) heading.textContent = @js(__('Créer un compte Administrateur'));
-                if (subheading) subheading.textContent = @js(__("Enregistrement d'un nouvel administrateur Epsilon"));
+                if (subheading) subheading.textContent = @js(__("Enregistrement d'un nouvel administrateur TogoTroc"));
             } else {
                 if (heading) heading.textContent = @js(__('Portail Administrateur'));
-                if (subheading) subheading.textContent = @js(__('Accédez à votre console de gestion et validation Epsilon'));
+                if (subheading) subheading.textContent = @js(__('Accédez à votre console de gestion et validation TogoTroc'));
             }
         };
 

@@ -1,5 +1,5 @@
 /**
- * Epsilon Marketplace - Client-side Interactions (Public Standalone)
+ * TogoTroc Marketplace - Client-side Interactions (Public Standalone)
  * Gestion des favoris, recherche, galerie photos et formulaire flottant "Mettre au panier"
  */
 
@@ -289,7 +289,7 @@ function openSignalementFromDetail() {
 
     if (sigForm) sigForm.reset();
     if (annonceIdInput) annonceIdInput.value = currentCartItem.id;
-    if (titleEl) titleEl.innerText = currentCartItem.titre || 'Annonce Epsilon';
+    if (titleEl) titleEl.innerText = currentCartItem.titre || 'Annonce TogoTroc';
     if (photoEl) photoEl.src = currentCartItem.photo || (window.assetBaseUrl + 'photo/default.png');
 
     closeAddToCartModal();
@@ -667,8 +667,8 @@ function fallbackShareCopy(text) {
 
 async function partagerEpsilon() {
     const shareData = {
-        title: 'Epsilon',
-        text: 'Découvrez mon espace sur Epsilon',
+        title: 'TogoTroc',
+        text: 'Découvrez mon espace sur TogoTroc',
         url: window.location.origin
     };
 

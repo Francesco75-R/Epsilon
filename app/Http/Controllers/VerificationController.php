@@ -156,7 +156,7 @@ class VerificationController extends Controller
             $html = '
             <div style="font-family: \'Plus Jakarta Sans\', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
                 <div style="background: #0A1128; padding: 28px 24px; text-align: center;">
-                    <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.5px;">Epsilon Marketplace</h1>
+                    <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.5px;">TogoTroc Marketplace</h1>
                     <p style="color: #10B981; margin: 6px 0 0 0; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Félicitations • Compte Vendeur Validé</p>
                 </div>
                 <div style="padding: 32px 28px; background: #ffffff;">
@@ -168,7 +168,7 @@ class VerificationController extends Controller
                         Bonjour <strong>' . htmlspecialchars($nomComplet) . '</strong>,
                     </p>
                     <p style="font-size: 14px; color: #475569; line-height: 1.7; margin: 0 0 20px 0;">
-                        Nous avons le grand plaisir de vous informer que votre statut sur Epsilon Marketplace a été <strong>activé en tant que Vendeur Certifié</strong> par notre équipe d\'administration.
+                        Nous avons le grand plaisir de vous informer que votre statut sur TogoTroc Marketplace a été <strong>activé en tant que Vendeur Certifié</strong> par notre équipe d\'administration.
                     </p>
                     <div style="background: #f8fafc; border-left: 4px solid #10B981; padding: 16px 20px; border-radius: 0 10px 10px 0; margin-bottom: 24px;">
                         <p style="font-size: 13.5px; color: #1e293b; margin: 0; line-height: 1.6;">
@@ -186,14 +186,14 @@ class VerificationController extends Controller
                     </p>
                 </div>
                 <div style="background: #f8fafc; padding: 18px 24px; text-align: center; border-top: 1px solid #e2e8f0; font-size: 12px; color: #64748b;">
-                    © ' . date('Y') . ' Epsilon Marketplace Togo. Tous droits réservés.<br>
+                    © ' . date('Y') . ' TogoTroc Marketplace Togo. Tous droits réservés.<br>
                     Transactions directes, locales et sécurisées.
                 </div>
             </div>';
 
             Mail::html($html, function ($message) use ($user, $nomComplet) {
                 $message->to($user->email, $nomComplet)
-                    ->subject('🎉 Félicitations ! Votre compte Vendeur a été validé sur Epsilon');
+                    ->subject('🎉 Félicitations ! Votre compte Vendeur a été validé sur TogoTroc');
             });
 
             return true;
@@ -219,7 +219,7 @@ class VerificationController extends Controller
             $html = '
             <div style="font-family: \'Plus Jakarta Sans\', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
                 <div style="background: #0A1128; padding: 28px 24px; text-align: center;">
-                    <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.5px;">Epsilon Marketplace</h1>
+                    <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.5px;">TogoTroc Marketplace</h1>
                     <p style="color: #ef4444; margin: 6px 0 0 0; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Statut de votre demande de vérification</p>
                 </div>
                 <div style="padding: 32px 28px; background: #ffffff;">
@@ -246,14 +246,14 @@ class VerificationController extends Controller
                     </div>
                 </div>
                 <div style="background: #f8fafc; padding: 18px 24px; text-align: center; border-top: 1px solid #e2e8f0; font-size: 12px; color: #64748b;">
-                    © ' . date('Y') . ' Epsilon Marketplace Togo. Tous droits réservés.<br>
+                    © ' . date('Y') . ' TogoTroc Marketplace Togo. Tous droits réservés.<br>
                     Notre équipe reste à votre disposition pour toute question.
                 </div>
             </div>';
 
             Mail::html($html, function ($message) use ($user, $nomComplet) {
                 $message->to($user->email, $nomComplet)
-                    ->subject('Mise à jour concernant votre demande de statut Vendeur - Epsilon');
+                    ->subject('Mise à jour concernant votre demande de statut Vendeur - TogoTroc');
             });
 
             return true;

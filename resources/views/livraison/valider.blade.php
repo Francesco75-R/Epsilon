@@ -3,7 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ __('Validation Livreur | Epsilon Marketplace') }}</title>
+    <meta name="theme-color" content="#00704f">
+    <meta property="og:site_name" content="TogoTroc">
+    <title>{{ __('Validation Livreur | TogoTroc Marketplace') }}</title>
     <script>
         (function () {
             try {
@@ -56,14 +58,9 @@
 <body class="p-4 sm:p-6 flex items-center justify-center">
     <div class="w-full max-w-lg space-y-5">
         <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-xl bg-[#047857] text-white flex items-center justify-center shadow-lg">
-                    <span class="material-symbols-outlined text-[22px]">verified_user</span>
-                </div>
-                <div>
-                    <div class="text-base font-extrabold tracking-tight">Epsilon Livraison</div>
-                    <div class="text-[11px] font-semibold" style="color: var(--text-sub);">{{ __('Validation sécurisée sous séquestre') }}</div>
-                </div>
+            <div class="flex flex-col gap-1">
+                <x-marque.logo :sous-titre="false" />
+                <div class="text-[11px] font-semibold" style="color: var(--text-sub);">{{ __('TogoTroc Livraison') }} • {{ __('Validation sécurisée sous séquestre') }}</div>
             </div>
             <button type="button" onclick="toggleCourierTheme(event)"
                     class="w-11 h-11 rounded-xl glass-panel flex items-center justify-center cursor-pointer"
@@ -201,14 +198,14 @@
     <script>
         window.EPSILON_SCANNER_I18N = {
             preTitle: @js(__('Scanner le QR Code du client')),
-            preDesc: @js(__('Epsilon a besoin de la caméra pour scanner le QR Code du client et confirmer la remise du colis.')),
+            preDesc: @js(__('TogoTroc a besoin de la caméra pour scanner le QR Code du client et confirmer la remise du colis.')),
             allowBtn: @js(__('Autoriser la caméra')),
             closeBtn: @js(__('Fermer')),
             manualBtn: @js(__('Saisir les 6 chiffres à la place')),
             torchOn: @js(__('Allumer la torche')),
             torchOff: @js(__('Éteindre la torche')),
             scanningHint: @js(__('Placez le QR Code du client dans le cadre ci-dessus.')),
-            invalidQr: @js(__('QR Code non reconnu : seul un code à 6 chiffres Epsilon est accepté.')),
+            invalidQr: @js(__('QR Code non reconnu : seul un code à 6 chiffres TogoTroc est accepté.')),
             detectedTitle: @js(__('QR Code scanné ✅')),
             confirmBtn: @js(__('Valider')),
             cancelBtn: @js(__('Annuler')),

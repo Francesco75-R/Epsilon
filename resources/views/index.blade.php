@@ -12,7 +12,7 @@
         : 0;
 @endphp
 
-@section('title', __('Epsilon Marketplace | Place de marché nationale n°1 au Togo'))
+@section('title', __('TogoTroc Marketplace | Place de marché nationale n°1 au Togo'))
 
 @section('content')
 <div class="flex flex-col w-full">
@@ -224,7 +224,7 @@
         <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10">
             <div class="text-center max-w-2xl mx-auto mb-14">
                 <span class="text-xs font-bold text-secondary uppercase tracking-widest block mb-2">{{ __('Confiance & Sécurité') }}</span>
-                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-primary">{{ __('Pourquoi commercer sur Epsilon ?') }}</h2>
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-primary">{{ __('Pourquoi commercer sur TogoTroc ?') }}</h2>
                 <p class="text-sm sm:text-base text-on-surface-variant mt-3 leading-relaxed">
                     {{ __('Nous établissons le nouveau standard de confiance du commerce de proximité grâce à des processus stricts et des outils protecteurs.') }}
                 </p>

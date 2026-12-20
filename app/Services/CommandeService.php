@@ -251,7 +251,7 @@ class CommandeService
         }
 
         $buyerName = $sc->fullBuyerName();
-        $vendeurName = trim(($vendeur->prenom ?? '') . ' ' . ($vendeur->nom ?? '')) ?: __('Vendeur Epsilon');
+        $vendeurName = trim(($vendeur->prenom ?? '') . ' ' . ($vendeur->nom ?? '')) ?: __('Vendeur TogoTroc');
         $validationUrl = $sc->validationUrl();
         if (!$validationUrl) {
             return false;
@@ -304,7 +304,7 @@ class CommandeService
         $payout = $payoutId ? \App\Models\Payout::find($payoutId) : null;
         $hasRib = (bool) $payout;
         $maskedRib = $payout ? $payout->maskedRibSnapshot() : null;
-        $vendeurName = trim(($vendeur->prenom ?? '') . ' ' . ($vendeur->nom ?? '')) ?: __('Vendeur Epsilon');
+        $vendeurName = trim(($vendeur->prenom ?? '') . ' ' . ($vendeur->nom ?? '')) ?: __('Vendeur TogoTroc');
         $buyerName = $sc->fullBuyerName();
         $appUrl = rtrim((string) config('app.url'), '/');
         $mesInfosUrl = ($appUrl !== '' ? $appUrl : url('/')) . '/dashboard/mes-infos';
@@ -353,7 +353,7 @@ class CommandeService
             return false;
         }
 
-        $vendeurName = trim(($vendeur->prenom ?? '') . ' ' . ($vendeur->nom ?? '')) ?: __('Vendeur Epsilon');
+        $vendeurName = trim(($vendeur->prenom ?? '') . ' ' . ($vendeur->nom ?? '')) ?: __('Vendeur TogoTroc');
         $maskedRib = $payout->maskedRibSnapshot();
 
         for ($attempt = 1; $attempt <= 3; $attempt++) {
@@ -419,7 +419,7 @@ class CommandeService
                 foreach ($activeSubOrders as $sc) {
                     $vendeurName = $sc->vendeur
                         ? htmlspecialchars(trim("{$sc->vendeur->prenom} {$sc->vendeur->nom}"))
-                        : 'Vendeur Epsilon';
+                        : 'Vendeur TogoTroc';
                     $montantFmt = number_format((int) $sc->montant, 0, ',', ' ');
                     $cid = $message->embedData($qrBinaries[$sc->id], "qr-sc-{$sc->id}.png", 'image/png');
 
@@ -468,13 +468,13 @@ class CommandeService
                 $html = "
                 <div style=\"font-family:'Plus Jakarta Sans',Arial,sans-serif;max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:20px;overflow:hidden;\">
                     <div style=\"background:#0A1128;padding:28px 24px;text-align:center;\">
-                        <h1 style=\"color:#ffffff;margin:0;font-size:22px;font-weight:800;\">Epsilon Marketplace • Paiement Séquestre Confirmé</h1>
+                        <h1 style=\"color:#ffffff;margin:0;font-size:22px;font-weight:800;\">TogoTroc Marketplace • Paiement Séquestre Confirmé</h1>
                         <p style=\"color:#10B981;margin:6px 0 0 0;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;\">Commande {$commande->reference} • {$totalFmt} FCFA</p>
                     </div>
                     <div style=\"padding:28px 24px;\">
                         <p style=\"font-size:14px;color:#1e293b;line-height:1.6;\">Bonjour <strong>{$clientName}</strong>,</p>
                         <p style=\"font-size:13.5px;color:#475569;line-height:1.6;\">
-                            Votre paiement par carte bancaire de <strong>{$totalFmt} FCFA</strong> a été validé et placé <strong>sous séquestre sécurisé Epsilon</strong>. Vous trouverez ci-dessous, pour chaque commande vendeur, le <strong>QR Code en haut</strong> et le <strong>code à 6 chiffres en bas</strong>, ainsi que votre reçu PDF en pièce jointe :
+                            Votre paiement par carte bancaire de <strong>{$totalFmt} FCFA</strong> a été validé et placé <strong>sous séquestre sécurisé TogoTroc</strong>. Vous trouverez ci-dessous, pour chaque commande vendeur, le <strong>QR Code en haut</strong> et le <strong>code à 6 chiffres en bas</strong>, ainsi que votre reçu PDF en pièce jointe :
                         </p>
                         {$noticesHtml}
                         {$blocsVendeurs}
@@ -482,9 +482,9 @@ class CommandeService
                 </div>";
 
                 $message->to($client->email, $clientName)
-                    ->subject("🔒 Code, QR & Reçu PDF Epsilon • Commande {$commande->reference}")
+                    ->subject("🔒 Code, QR & Reçu PDF TogoTroc • Commande {$commande->reference}")
                     ->html($html)
-                    ->attachData($pdfBinary, "Recu-Epsilon-{$commande->reference}.pdf", [
+                    ->attachData($pdfBinary, "Recu-TogoTroc-{$commande->reference}.pdf", [
                         'mime' => 'application/pdf',
                     ]);
             });

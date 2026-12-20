@@ -3,14 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>@yield('title', __('Epsilon Togo - Petites Annonces en Ligne'))</title>
+    <meta name="theme-color" content="#00704f">
+    <meta property="og:site_name" content="TogoTroc">
+    <title>@yield('title', __('TogoTroc Togo - Petites Annonces en Ligne'))</title>
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
-    <!-- CSS Epsilon -->
+    <!-- CSS TogoTroc -->
     <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
     <script>
         window.T = Object.assign(window.T || {}, {
@@ -64,7 +66,7 @@
         @yield('content')
     </main>
 
-    <!-- JS Epsilon -->
+    <!-- JS TogoTroc -->
     <script src="{{ asset('js/auth.js') }}"></script>
 </body>
 </html>

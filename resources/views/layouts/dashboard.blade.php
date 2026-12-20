@@ -20,11 +20,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#00704f">
+    <meta property="og:site_name" content="TogoTroc">
     <script>
         window.T = @json($galleryTranslations);
     </script>
     <link rel="stylesheet" href="{{ asset('css/annonces.css') }}">
-    <title>@yield('title', __('Espace Membre - Epsilon Marketplace'))</title>
+    <title>@yield('title', __('Espace Membre - TogoTroc Marketplace'))</title>
 
     <!-- Script inline anti-flash : restaure la luminosité choisie avant l'affichage -->
     <script>
@@ -659,16 +661,16 @@
                 ta.select();
                 document.execCommand('copy');
                 document.body.removeChild(ta);
-                showToast('success', @js(__('Partage Epsilon')), @js(__('Lien copié dans le presse-papiers !')));
+                showToast('success', @js(__('Partage TogoTroc')), @js(__('Lien copié dans le presse-papiers !')));
             } catch (err) {
-                showToast('info', @js(__('Partager Epsilon')), text);
+                showToast('info', @js(__('Partager TogoTroc')), text);
             }
         }
 
         async function partagerEpsilon() {
             const shareData = {
-                title: 'Epsilon',
-                text: @js(__('Découvrez mon espace sur Epsilon')),
+                title: 'TogoTroc',
+                text: @js(__('Découvrez mon espace sur TogoTroc')),
                 url: window.location.origin
             };
 
@@ -684,7 +686,7 @@
             if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
                 try {
                     await navigator.clipboard.writeText(window.location.origin);
-                    showToast('success', @js(__('Partage Epsilon')), @js(__('Lien copié dans le presse-papiers !')));
+                    showToast('success', @js(__('Partage TogoTroc')), @js(__('Lien copié dans le presse-papiers !')));
                     return;
                 } catch (e) {}
             }
@@ -733,14 +735,14 @@
     <script>
         window.EPSILON_SCANNER_I18N = {
             preTitle: @js(__('Scanner le QR Code du client')),
-            preDesc: @js(__('Epsilon a besoin de la caméra pour scanner le QR Code du client et confirmer la remise du colis.')),
+            preDesc: @js(__('TogoTroc a besoin de la caméra pour scanner le QR Code du client et confirmer la remise du colis.')),
             allowBtn: @js(__('Autoriser la caméra')),
             closeBtn: @js(__('Fermer')),
             manualBtn: @js(__('Saisir les 6 chiffres à la place')),
             torchOn: @js(__('Allumer la torche')),
             torchOff: @js(__('Éteindre la torche')),
             scanningHint: @js(__('Placez le QR Code du client dans le cadre ci-dessus.')),
-            invalidQr: @js(__('QR Code non reconnu : seul un code à 6 chiffres Epsilon est accepté.')),
+            invalidQr: @js(__('QR Code non reconnu : seul un code à 6 chiffres TogoTroc est accepté.')),
             detectedTitle: @js(__('QR Code scanné ✅')),
             confirmBtn: @js(__('Valider')),
             cancelBtn: @js(__('Annuler')),

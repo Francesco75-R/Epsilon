@@ -5,7 +5,7 @@
 @section('content')
 <div class="space-y-5">
     <x-dashboard.page-header
-        :title="__('Journal des transactions Epsilon')"
+        :title="__('Journal des transactions TogoTroc')"
         :subtitle="__('Grand livre comptable immuable multi-parties (Client / Vendeur / Plateforme).')">
         <a href="{{ route('admin.transactions', array_merge(request()->query(), ['export' => 'csv'])) }}"
            class="px-4 min-h-[44px] py-2 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow transition">
@@ -81,7 +81,7 @@
                         <td data-label="{{ __('Référence') }}" class="py-2.5 px-2 font-mono font-bold admin-text-main whitespace-nowrap">{{ $tx->reference }}</td>
                         <td data-label="{{ __('Partie / Compte') }}" class="py-2.5 px-2 whitespace-nowrap">
                             <x-dashboard.badge :tone="$partieTone">{{ $tx->partie }}</x-dashboard.badge>
-                            <div class="text-[11px] admin-text-sub mt-0.5">{{ $tx->user ? "{$tx->user->prenom} {$tx->user->nom}" : 'Epsilon' }}</div>
+                            <div class="text-[11px] admin-text-sub mt-0.5">{{ $tx->user ? "{$tx->user->prenom} {$tx->user->nom}" : 'TogoTroc' }}</div>
                         </td>
                         <td data-label="{{ __('Type / Compartiment') }}" class="py-2.5 px-2 whitespace-nowrap">
                             <div class="font-bold admin-text-main">{{ $tx->type }}</div>
